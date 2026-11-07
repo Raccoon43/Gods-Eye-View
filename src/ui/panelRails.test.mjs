@@ -251,6 +251,19 @@ for (const side of ['left', 'right']) {
     );
     assert.equal(f.first.getAttribute('aria-hidden'), undefined);
   });
+  test(`${side} settled mobile layout makes no stack writes its own observer would see`, () => {
+    const f = fixture(side, { mobile: true });
+    f.run();
+    const writes = [];
+    const remove = f.stack.classList.remove;
+    f.stack.classList.remove = (name) => (writes.push(name), remove(name));
+    f.stack.dataset = new Proxy(f.stack.dataset, {
+      set: (target, key, value) => (writes.push(key), (target[key] = value), true),
+    });
+    f.run();
+    assert.deepEqual(writes, []);
+    assert.equal(f.stack.dataset.layoutMode, 'mobile');
+  });
   test(`${side} constrained layout keeps the preferred panel without another pass`, () => {
     const f = fixture(side);
     f.expand(f.first, 900);

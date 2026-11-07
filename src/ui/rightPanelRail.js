@@ -109,12 +109,14 @@ export function layoutRightPanelRail({
   }
 
   if (isMobile) {
-    stack.classList.remove('layout-focus');
+    // No-op writes still queue mutations that re-trigger this layout (see left rail).
+    if (stack.classList.contains('layout-focus'))
+      stack.classList.remove('layout-focus');
     stack.style.removeProperty('--right-stack-safe-top');
     stack.style.removeProperty('--right-stack-max-height');
     for (const panel of panels)
       panel.style.removeProperty('--right-panel-allocated-height');
-    stack.dataset.layoutMode = 'mobile';
+    if (stack.dataset.layoutMode !== 'mobile') stack.dataset.layoutMode = 'mobile';
     return;
   }
 

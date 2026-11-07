@@ -54,14 +54,15 @@ export function layoutLeftPanelRail({
   // Keep this desktop lane engine from fighting those dedicated rules.
   const isMobile = windowRef.matchMedia('(max-width: 720px)').matches;
   if (isMobile) {
-    stack.classList.remove('layout-focus');
-    stack.classList.remove('layout-tail');
+    // Write only real changes: even a no-op classList.remove or dataset write
+    // queues a mutation, and the stack's own observer would relayout every frame.
+    for (const name of ['layout-focus', 'layout-tail', 'layout-exclusive'])
+      if (stack.classList.contains(name)) stack.classList.remove(name);
     stack.style.removeProperty('--left-stack-safe-top');
     stack.style.removeProperty('--left-stack-safe-bottom');
     stack.style.removeProperty('--left-stack-centered-height');
     stack.style.removeProperty('--panel-rail-offset');
-    stack.classList.remove('layout-exclusive');
-    stack.dataset.layoutMode = 'mobile';
+    if (stack.dataset.layoutMode !== 'mobile') stack.dataset.layoutMode = 'mobile';
     settleSideAccordion({ panels, enabled: false, onCollapse });
     for (const panel of panels) {
       panel.removeAttribute('aria-hidden');

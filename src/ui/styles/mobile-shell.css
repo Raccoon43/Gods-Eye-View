@@ -154,6 +154,23 @@ body.mobile-shell[data-mobile-sheet='more'] #right-context-rail {
   transform: none;
 }
 
+/* The sheet is the scroller. A nested auto/contain list that never overflows
+   still joins Chrome's scroll chain and swallows swipes that start on it. */
+body.mobile-shell #left-panel-stack .data-toggle-list {
+  overflow-y: visible;
+  overscroll-behavior: auto;
+}
+
+/* Panels keep their full height in the Layers sheet; shrunk to fit, their
+   content spilled over the next panel. */
+body.mobile-shell[data-mobile-sheet='layers']
+  #left-panel-stack
+  > :is(#data-panel, #utilities-panel, #scene-panel) {
+  flex: 0 0 auto;
+  height: auto;
+  max-height: none;
+}
+
 body.mobile-shell #left-panel-stack > *,
 body.mobile-shell #right-context-rail > *,
 /* Rail rules show expanded Weather and Recent Imagery by id; on phones they
