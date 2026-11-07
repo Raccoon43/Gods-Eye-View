@@ -13,61 +13,13 @@ import {
   readVaultSnapshot,
   resolveBackendBase,
   stripKeylessBasemapFromHash,
-  bindKeySetupPlacement,
   waitForChatGptOAuth,
   initKeySetup,
 } from './keySetup.js';
-import { describeUnsavedWork } from './i18n/index.js';
+import { createPinia } from 'pinia';
+import { useProviderSettingsStore } from './ui/stores/providerSettings.js';
 
-test('setup placement moves the same button only in Cyber and disconnects on teardown', () => {
-  const home = {
-    prepend: (node) => {
-      node.parentNode = home;
-    },
-  };
-  const chip = { parentNode: home, hidden: true };
-  let moves = 0;
-  const toolbar = {
-    append: (node) => {
-      moves++;
-      node.parentNode = toolbar;
-    },
-  };
-  const theme = { dataset: { uiTheme: 'tactical' } };
-  let notify,
-    disconnected = false;
-  class Observer {
-    constructor(callback) {
-      notify = callback;
-    }
-    observe(target, options) {
-      assert.equal(target, theme);
-      assert.deepEqual(options.attributeFilter, ['data-ui-theme']);
-    }
-    disconnect() {
-      disconnected = true;
-    }
-  }
-  const dispose = bindKeySetupPlacement(
-    {
-      documentElement: theme,
-      getElementById: () => toolbar,
-      defaultView: { MutationObserver: Observer },
-    },
-    chip,
-  );
-  assert.equal(chip.parentNode, home);
-  for (const variant of ['cyber', 'operator', 'cyber', 'minimal']) {
-    theme.dataset.uiTheme = variant;
-    notify();
-    assert.equal(chip.parentNode, variant === 'cyber' ? toolbar : home);
-    notify();
-  }
-  assert.equal(moves, 2, 'identical theme sync does not reparent again');
-  assert.equal(chip.hidden, true, 'placement cannot reveal a retired button');
-  dispose();
-  assert.equal(disconnected, true);
-});
+const freshStore = () => useProviderSettingsStore(createPinia());
 
 test('the chip counts what is missing, and retires the count at zero', () => {
   assert.equal(
@@ -219,18 +171,15 @@ test('the first Google key strips ONLY the keyless OSM basemap from the share ha
 });
 
 test('aborting pending setup removes its surface and ignores a late response', async () => {
-  const { initKeySetup } = await import('./keySetup.js');
-  const removed = [];
-  const chip = { remove: () => removed.push('chip') };
-  const root = { dataset: {}, remove: () => removed.push('root') };
+  const store = freshStore();
+  const root = { dataset: {} };
   let resolveResponse;
   let requestSignal;
   const controller = new AbortController();
   const pending = initKeySetup({
-    documentRef: {
-      getElementById: (id) => (id === 'key-setup-chip' ? chip : root),
-    },
+    documentRef: { getElementById: (id) => (id === 'key-setup' ? root : null) },
     signal: controller.signal,
+    store,
     fetchImpl: (_url, { signal }) => {
       requestSignal = signal;
       return new Promise((resolve) => {
@@ -238,51 +187,14 @@ test('aborting pending setup removes its surface and ignores a late response', a
       });
     },
   });
+  assert.equal(store.controls !== null, true);
   controller.abort();
   assert.equal(requestSignal.aborted, true);
-  assert.deepEqual(removed, ['chip', 'root']);
+  assert.equal(store.view.available, false);
+  assert.equal(store.controls, null);
   resolveResponse({ ok: true, json: async () => ({ keys: [] }) });
   assert.equal(await pending, null);
-});
-
-test('a pasted, unsaved key makes the language switch ask first until teardown', async () => {
-  const node = () => ({
-    dataset: {},
-    addEventListener() {},
-    removeEventListener() {},
-    setAttribute() {},
-    querySelector: () => null,
-    remove() {},
-  });
-  const chip = node();
-  const input = { dataset: { envVar: 'GOOGLE_MAPS_API_KEY' }, value: '' };
-  const root = {
-    ...node(),
-    querySelectorAll: (selector) =>
-      selector === 'input[data-env-var]' ? [input] : [],
-  };
-  const controller = new AbortController();
-  const setup = await initKeySetup({
-    documentRef: {
-      getElementById: (id) => (id === 'key-setup-chip' ? chip : root),
-      addEventListener() {},
-      removeEventListener() {},
-    },
-    signal: controller.signal,
-    fetchImpl: async () => ({
-      ok: true,
-      json: async () => ({ keys: [], setCount: 0, total: 1 }),
-    }),
-  });
-  assert.ok(setup);
-  assert.deepEqual(describeUnsavedWork(), []);
-  input.value = '   ';
-  assert.deepEqual(describeUnsavedWork(), []);
-  input.value = 'AIza-pasted';
-  assert.deepEqual(describeUnsavedWork(), ['unsaved provider keys']);
-  // The field still holds the key, so only teardown dropping the check clears it.
-  controller.abort();
-  assert.deepEqual(describeUnsavedWork(), []);
+  assert.equal(store.view.available, false);
 });
 
 /** Minimal fake DOM for the Capacitor backend-URL surface. */
@@ -560,20 +472,21 @@ test('mirrorApiBaseToLocalStorage tracks the resolved base for the boot seam', (
 test('web without a dev server still removes the setup surface', async () => {
   const { initKeySetup } = await import('./keySetup.js');
   const documentRef = fakeBackendDocument({ capacitor: false });
-  const chip = fakeBackendElement('button');
   const root = fakeBackendElement('aside');
   root.dataset = {};
-  documentRef._ids.set('key-setup-chip', chip);
   documentRef._ids.set('key-setup', root);
+  const store = freshStore();
   const result = await initKeySetup({
     documentRef,
+    store,
     fetchImpl: async () => {
       throw new Error('no dev server on web prod');
     },
   });
   assert.equal(result, null);
-  assert.equal(chip._removed, true);
-  assert.equal(root._removed, true);
+  // The view drops the chip and dialog once the owner reports unavailable.
+  assert.equal(store.view.available, false);
+  assert.equal(store.controls, null);
 });
 
 test('capacitor without a dev server shows the backend field and saves through storage', async () => {
@@ -589,9 +502,11 @@ test('capacitor without a dev server shows the backend field and saves through s
     removeItem: (key) => mirror.delete(key),
   };
   let reloads = 0;
+  const store = freshStore();
   try {
     const controls = await initKeySetup({
       documentRef: harness.documentRef,
+      store,
       fetchImpl: async () => {
         throw new Error('no dev server in the shell');
       },
@@ -601,18 +516,19 @@ test('capacitor without a dev server shows the backend field and saves through s
       },
     });
     assert.ok(controls, 'surface survives under Capacitor');
-    assert.equal(harness.chip.hidden, false);
-    assert.equal(harness.chipLabel.textContent, 'SET BACKEND');
+    assert.equal(store.view.available, true);
+    assert.equal(store.view.chip.hidden, false);
+    assert.equal(store.view.chip.label, 'SET BACKEND');
     const input = harness.root.querySelector(
       'input[data-env-var="GEV_API_BASE"]',
     );
     assert.equal(input.value, 'https://home:4173');
 
-    harness.chip.fire('click');
-    assert.equal(harness.root.hidden, false);
+    store.controls.open();
+    assert.equal(store.view.dialog.hidden, false);
 
     input.value = 'https://gev-backend.example:4173/';
-    harness.applyButton.fire('click');
+    await store.controls.apply();
     await flushAsyncHandlers();
     assert.equal(
       harness.storage.values.get('GEV_API_BASE'),
@@ -625,7 +541,7 @@ test('capacitor without a dev server shows the backend field and saves through s
     assert.equal(reloads, 1);
 
     input.value = 'http://localhost:9999/evil?.js';
-    harness.applyButton.fire('click');
+    await store.controls.apply();
     await flushAsyncHandlers();
     assert.equal(harness.storage.values.has('GEV_API_BASE'), false);
     assert.equal(mirror.has('GEV_API_BASE'), false);
@@ -707,8 +623,10 @@ test('capacitor merges the backend row into the keys dialog when status succeeds
   const { initKeySetup } = await import('./keySetup.js');
   const harness = makeMergedHarness({ stored: 'https://home:4173' });
   let reloads = 0;
+  const store = freshStore();
   const controls = await initKeySetup({
     documentRef: harness.documentRef,
+    store,
     fetchImpl: harness.fetchImpl,
     apiBaseStorage: harness.storage,
     reloadImpl: () => {
@@ -717,15 +635,11 @@ test('capacitor merges the backend row into the keys dialog when status succeeds
   });
   assert.ok(controls, 'surface survives with keys available');
   // The metered key row (with its cost notice) sits next to the backend row.
-  const keyInput = harness.root.querySelector(
-    'input[data-env-var="GOOGLE_MAPS_API_KEY"]',
-  );
-  assert.ok(keyInput, 'key row rendered');
-  const metered = harness.root
-    .querySelectorAll('span')
-    .find((node) => node.textContent === '🔴');
-  assert.ok(metered, 'metered-cost notice rendered');
-  assert.match(metered.title, /Metered/);
+  const keyRow = store.view.rows.find((row) => row.id === 'google-maps');
+  assert.ok(keyRow, 'key row presented');
+  assert.deepEqual(keyRow.envVars, ['GOOGLE_MAPS_API_KEY']);
+  assert.equal(keyRow.tierDot, '🔴', 'metered-cost notice presented');
+  assert.match(keyRow.tierTitle, /Metered/);
   const backendInput = findBackendInput(harness.root);
   assert.ok(backendInput, 'backend row merged alongside keys');
   assert.equal(backendInput.value, 'https://home:4173');
@@ -733,9 +647,9 @@ test('capacitor merges the backend row into the keys dialog when status succeeds
   assert.equal(backendInput.inputMode, 'url');
 
   // Saving a key plus a new backend persists both, without POSTing the base.
-  keyInput.value = 'AIza-test';
+  store.controls.setField('GOOGLE_MAPS_API_KEY', 'AIza-test');
   backendInput.value = 'https://lan-backend.example:4173/';
-  harness.applyButton.fire('click');
+  await store.controls.apply();
   await flushAsyncHandlers();
   const posts = harness.calls.filter((call) => call.init.method === 'POST');
   assert.equal(posts.length, 1);
@@ -761,7 +675,7 @@ test('capacitor merges the backend row into the keys dialog when status succeeds
     'in-progress backend edit survives the key-save re-render',
   );
   freshBackend.value = 'https://other-backend.example';
-  harness.applyButton.fire('click');
+  await store.controls.apply();
   await flushAsyncHandlers();
   assert.equal(
     harness.calls.filter((call) => call.init.method === 'POST').length,
@@ -780,17 +694,17 @@ test('web success path renders keys with no backend row', async () => {
   const { initKeySetup } = await import('./keySetup.js');
   const harness = makeMergedHarness({ capacitor: false });
   let reloads = 0;
+  const store = freshStore();
   const controls = await initKeySetup({
     documentRef: harness.documentRef,
+    store,
     fetchImpl: harness.fetchImpl,
     reloadImpl: () => {
       reloads += 1;
     },
   });
   assert.ok(controls);
-  assert.ok(
-    harness.root.querySelector('input[data-env-var="GOOGLE_MAPS_API_KEY"]'),
-  );
+  assert.ok(store.view.rows.some((row) => row.id === 'google-maps'));
   assert.equal(findBackendInput(harness.root), null);
   assert.equal(
     harness.root.querySelector('[data-vault-section="true"]'),
@@ -902,6 +816,7 @@ test('capacitor merged dialog renders vault presence with a banner', async () =>
   const harness = makeMergedHarness({ stored: 'https://home:4173' });
   const controls = await initKeySetup({
     documentRef: harness.documentRef,
+    store: freshStore(),
     fetchImpl: harness.fetchImpl,
     apiBaseStorage: harness.storage,
     reloadImpl: () => {},

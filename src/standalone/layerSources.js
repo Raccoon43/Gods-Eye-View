@@ -19,6 +19,7 @@ import { createWeatherSource } from '../layers/weather/source.js';
 import { createCycloneSource } from '../layers/cyclones/source.js';
 import { createWindSource } from '../layers/wind/source.js';
 import { createFirmsSource } from '../layers/firms/source.js';
+import { createGhostMapsSource } from '../layers/ghostMaps/source.js';
 import { createMapillarySource } from '../layers/streetLevel/providers/mapillary/source.js';
 import { createReferenceSources } from '../sources/reference.js';
 import { shouldUseDirect } from '../mobile/sourcePolicy.js';
@@ -55,6 +56,7 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
     getKey,
     direct,
     mapillaryToken: mapillaryTokenOption,
+    createMapTiles = createOpenFreeMapSource,
   } = options ?? {};
   // On-device without a backend, keyless sources fetch upstreams directly;
   // everywhere else the legacy same-origin proxies are built untouched.
@@ -87,7 +89,12 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
           budget: tomtomBudget,
         })
       : undefined;
-  const mapTiles = createOpenFreeMapSource();
+  const trafficTiles = createMapTiles({
+    selectDecoded: ({ roads }) => ({ roads }),
+  });
+  const installationTiles = createMapTiles({
+    selectDecoded: ({ military }) => ({ military }),
+  });
   const defaults = {
     ...createReferenceSources(),
     ...(useDirect
@@ -123,15 +130,15 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
       : createRadioSource(transport),
     traffic:
       useDirect && tomtomFetch
-        ? createTrafficSource({ fetchImpl: tomtomFetch, mapTiles })
-        : createTrafficSource({ mapTiles }),
+        ? createTrafficSource({ fetchImpl: tomtomFetch, mapTiles: trafficTiles })
+        : createTrafficSource({ mapTiles: trafficTiles }),
     transit: useDirect
       ? createTransitDirectLayerSource(transport)
       : createTransitSource(),
     bikeshare: useDirect
       ? createGbfsDirectSource(transport)
       : createBikeshareSource(transport),
-    installations: createInstallationSource({ mapTiles }),
+    installations: createInstallationSource({ mapTiles: installationTiles }),
     satellites: useDirect
       ? createSatelliteSource({
           ...transport,
@@ -143,6 +150,7 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
     firms: useDirect
       ? createFirmsDirectSource({ ...transport, getKey: firmsKey })
       : createFirmsSource(transport),
+    's2-ghostmaps': createGhostMapsSource(),
     wind: useDirect
       ? createWindDirectLayerSource(transport)
       : createWindSource(),
