@@ -28,6 +28,25 @@ const renderer = (file) =>
 const compatibilityEdge = (from, to) =>
   from === 'server/providers/local.js' &&
   to === 'server/standalone/key-setup.js';
+// The Android shell has no server: its AI adapter bundles these pure provider
+// request/reply modules. The browser walk still descends into them, so Node
+// builtins or any other server module they reach are reported.
+const phoneAiShared = new Set(
+  [
+    'openai/chatRequest.js',
+    'openai/instructions.js',
+    'openai/tools.js',
+    'openai/toolDescriptions.js',
+    'openai/constants.js',
+    'gemini/chatRequest.js',
+    'gemini/config.js',
+    'common/textTools.js',
+    'common/textInstructions.js',
+  ].map((file) => `server/providers/${file}`),
+);
+const phoneAiEdge = (from, to) =>
+  (from === 'src/mobile/adapters/aiDirect.js' || phoneAiShared.has(from)) &&
+  phoneAiShared.has(to);
 const portableExport = (key) =>
   key.startsWith('./sources/') ||
   /\/source$/.test(key) ||
@@ -131,7 +150,7 @@ export function checkImportDirections(root) {
         continue;
       }
       record.edges.push(to);
-      if (file.startsWith('src/') && to.startsWith('server/'))
+      if (file.startsWith('src/') && to.startsWith('server/') && !phoneAiEdge(file, to))
         report(file, `Browser imports server: ${to}`);
       if (
         !compatibilityEdge(file, to) &&
@@ -169,7 +188,7 @@ export function checkImportDirections(root) {
         report(file, `Browser graph reaches Node builtin: ${specifier}`);
     }
     for (const to of info.edges) {
-      if (to.startsWith('server/') || tests(to))
+      if ((to.startsWith('server/') && !phoneAiEdge(file, to)) || tests(to))
         report(file, `Browser graph reaches non-runtime owner: ${to}`);
       else browser(to);
     }

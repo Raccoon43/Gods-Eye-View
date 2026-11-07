@@ -2,6 +2,8 @@ import { createStandaloneApplication } from './standalone/application.js';
 import { describeError } from './standalone/errors.js';
 import { t } from './i18n/index.js';
 import { installSameOriginXhrBypassWhenReady } from './mobile/capacitorXhrBypass.js';
+import { installAiFetchShim } from './mobile/adapters/aiDirect.js';
+import { createApplicationKeyReader } from './mobile/vaultKeys.js';
 
 // Capacitor's native bridge patches XHR without a same-origin bypass (its
 // fetch patch has one): absolute same-origin asset URLs would be proxied to
@@ -11,6 +13,9 @@ import { installSameOriginXhrBypassWhenReady } from './mobile/capacitorXhrBypass
 // evaluated late inside the installer, never here at module-eval time.
 // Fire-and-forget; resolves false on web with no behavior change.
 void installSameOriginXhrBypassWhenReady();
+// The phone has no local server: answer typed chat and voice-token routes
+// on-device with the keys saved in the vault.
+installAiFetchShim({ getKey: createApplicationKeyReader() });
 
 // The Vite boundary exposes only undefined, null, or a validated URL.
 const photonSetting = import.meta.env.PHOTON_URL;

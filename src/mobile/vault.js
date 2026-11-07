@@ -28,6 +28,7 @@ import { INSECURE_BACKEND, storageBackend } from './secureStorage.js';
 /** Provider key ids the vault owns, in contract order. */
 export const KEY_IDS = Object.freeze([
   'OPENAI_API_KEY',
+  'GEMINI_API_KEY',
   'AISSTREAM_API_KEY',
   'FIRMS_MAP_KEY',
   'TOMTOM_API_KEY',

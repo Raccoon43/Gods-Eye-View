@@ -32,6 +32,7 @@ const CANARY = 'CANARY_SENTINEL_7Q9Z';
 test('KEY_IDS lists every on-device provider key in contract order', () => {
   assert.deepEqual(KEY_IDS, [
     'OPENAI_API_KEY',
+    'GEMINI_API_KEY',
     'AISSTREAM_API_KEY',
     'FIRMS_MAP_KEY',
     'TOMTOM_API_KEY',

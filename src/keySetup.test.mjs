@@ -775,6 +775,7 @@ test('readVaultSnapshot reports presence fail-closed', async () => {
     Object.fromEntries(
       [
         'OPENAI_API_KEY',
+        'GEMINI_API_KEY',
         'AISSTREAM_API_KEY',
         'FIRMS_MAP_KEY',
         'TOMTOM_API_KEY',
