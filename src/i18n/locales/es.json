@@ -9,6 +9,7 @@
   "LOAD COMPLETE": "CARGA COMPLETA",
   "LOAD FAILED": "CARGA FALLIDA",
   "LOAD CANCELLED": "CARGA CANCELADA",
+  "This layer is heavy: it can use a lot of memory and data and may slow the phone. Turn it on?": "Esta capa es pesada: puede usar mucha memoria y datos y ralentizar el teléfono. ¿Activarla?",
   "syncing road network": "sincronizando la red vial",
   "retrying in {seconds}s": "reintento en {seconds} s",
   "retry pending": "reintento pendiente",
@@ -749,8 +750,10 @@
   "ESC to dismiss": "ESC para cerrar",
   "Tip: the GEV MIC button in the dock lets you talk to the map.": "Consejo: el botón GEV MIC del dock te permite hablar con el mapa.",
   "Close key setup": "Cerrar la configuración de claves",
+  "The globe already flies keyless. Each key below switches on another real feed. Keys stay on this phone in an encrypted vault. Some providers bill per use, so restrict each key at its provider.": "El globo ya funciona sin claves. Cada clave de abajo activa otra fuente real. Las claves se quedan en este teléfono, en una bóveda cifrada. Algunos proveedores cobran por uso, así que restringe cada clave en su proveedor.",
   "The globe already flies keyless. Every key below switches on another real feed — paste one and it's saved into this app's local configuration, then the server restarts itself. Server-side keys stay on this machine; Google Maps and Cesium ion run in the browser and must be provider-restricted. Keys you configured elsewhere are shown but never touched.": "El globo ya funciona sin claves. Cada clave de abajo activa otra fuente real — pega una y queda guardada en la configuración local de esta app, y luego el servidor se reinicia solo. Las claves del servidor se quedan en esta máquina; Google Maps y Cesium ion funcionan en el navegador y sus claves deben restringirse en la consola del proveedor. Las claves que configuraste en otro lugar se muestran, pero nunca se modifican.",
   "ESC to close": "ESC para cerrar",
+  "About & license": "Acerca de y licencia",
   "The Google Maps key buys the photorealistic planet — everything else stacks on top.": "La clave de Google Maps activa el planeta fotorrealista; todo lo demás se superpone.",
   "DEL": "BORRAR",
   "UPDATE SHOT": "ACTUALIZAR PLANO",
@@ -3281,5 +3284,9 @@
   "Maximum event age: {days}d; undated markers are kept": "Antigüedad máxima: {days} días; se conservan los marcadores sin fecha",
   "event age filter|All": "Todos",
   "Event age": "Antigüedad",
-  "Event age: {days}d · undated kept": "Antigüedad: {days} días · se conservan los marcadores sin fecha"
+  "Event age: {days}d · undated kept": "Antigüedad: {days} días · se conservan los marcadores sin fecha",
+  "Remove this key from your saved configuration?": "¿Eliminar esta clave de tu configuración guardada?",
+  "Show my location": "Mostrar mi ubicación",
+  "Could not get your location": "No se pudo obtener tu ubicación",
+  "Location is not available on this device": "La ubicación no está disponible en este dispositivo"
 }

@@ -352,7 +352,8 @@ export function applicationViewerOptions(creditContainer) {
     // which would also stop CesiumWidget from creating the Sun and Moon.
     skyBox: new StarrySky(),
     creditContainer,
-    msaaSamples: 4,
+    // Phone GPUs share memory and power with everything else; 2x is enough on dense screens.
+    msaaSamples: globalThis.Capacitor?.isNativePlatform?.() === true ? 2 : 4,
     contextOptions: { webgl: { preserveDrawingBuffer: true } },
   };
 }

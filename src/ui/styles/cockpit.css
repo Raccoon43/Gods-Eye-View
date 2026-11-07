@@ -2010,6 +2010,7 @@ body.cockpit-mode
     #share-btn,
     #tilt-map-view,
     #north-up-view,
+    #locate-me,
     #reset-globe-view
   ) {
   display: none !important;

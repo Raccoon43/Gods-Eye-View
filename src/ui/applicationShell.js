@@ -1657,6 +1657,7 @@ export class StyleManager extends ShellFacade {
     const token = store.connect({
       tilt: () => controls.tilt(),
       northUp: () => controls.northUp(),
+      locate: () => this._locateMe(),
     });
     this._orientationToken = token;
     // A newer shell's controls own what the buttons show.
@@ -1675,6 +1676,43 @@ export class StyleManager extends ShellFacade {
       showToast: (message) => this._showToast(message),
     });
     this._cameraOrientationControls = controls;
+  }
+
+  /** Fly once to the device's position; nothing is watched or stored. */
+  _locateMe(retried = false) {
+    const geo = globalThis.navigator?.geolocation;
+    if (!geo) {
+      this._showToast(t('Location is not available on this device'));
+      return;
+    }
+    const fail = () => {
+      if (!this._disposed) this._showToast(t('Could not get your location'));
+    };
+    geo.getCurrentPosition(
+      ({ coords }) => {
+        if (this._disposed) return;
+        this.applyCameraState({
+          lat: coords.latitude,
+          lon: coords.longitude,
+          alt: 3000,
+          pitch: -60,
+        });
+      },
+      // The first request can fail while the Android permission dialog is
+      // open; once permission is granted, ask once more instead of failing.
+      async () => {
+        if (this._disposed) return;
+        let state = null;
+        try {
+          state = (await globalThis.navigator.permissions?.query({ name: 'geolocation' }))?.state;
+        } catch {
+          // Permissions API missing: fall through to the message.
+        }
+        if (!retried && state === 'granted') this._locateMe(true);
+        else fail();
+      },
+      { enableHighAccuracy: false, timeout: 15_000, maximumAge: 60_000 },
+    );
   }
 
   // ── Share Button ─────────────────────────────

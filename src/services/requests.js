@@ -195,10 +195,13 @@ export function createApplicationRequestServices({
         summaryCapability ??= request(`${urls.summary}/status`, {
           signal: AbortSignal.timeout(3000),
         }).then(
-          (response) =>
-            response.ok && typeof response.data?.configured === 'boolean'
-              ? response.data.configured
-              : null,
+          (response) => {
+            if (response.ok && typeof response.data?.configured === 'boolean')
+              return response.data.configured;
+            // A 200 that is not JSON is a static host's page (the Android
+            // shell's asset server), not a summary service.
+            return response.ok && response.data === null ? false : null;
+          },
           (error) => {
             if (lifetime?.aborted) throw error;
             return null;

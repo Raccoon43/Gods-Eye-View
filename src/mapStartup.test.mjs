@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createGoogleTokenSource } from './maps/googleTokens.js';
+import { resolveSceneKeys } from './mobile/vaultKeys.js';
 import {
   loadPhotorealisticTileset,
   selectMapStartupRoute,
@@ -77,6 +78,10 @@ async function standaloneStartup(Cesium, credentials, fetchImpl) {
     createStandaloneCatalog: () => ({}),
     createGoogleTokenSource: () => createGoogleTokenSource({ fetchImpl }),
     selectMapStartupRoute,
+    // Desktop path: no on-device vault, so build credentials stand.
+    resolveSceneKeys,
+    createApplicationKeyReader: () => null,
+    shouldUseDirect: () => false,
     // The real scene forwards these credentials to this same loader.
     createStandaloneScene: async (options) => ({
       ...(await loadPhotorealisticTileset(Cesium, options)),

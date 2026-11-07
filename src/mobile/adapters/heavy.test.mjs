@@ -1135,10 +1135,18 @@ test('standalone selection: web keeps legacy sources, direct selects adapters', 
     Object.keys(direct.weather).sort(),
     Object.keys(web.weather).sort(),
   );
-  assert.deepEqual(
-    Object.keys(direct.wind).sort(),
-    Object.keys(web.wind).sort(),
-  );
+  // Sources with no on-device route are omitted so their layers read unavailable.
+  for (const name of [
+    'wind',
+    'launches',
+    's2-ghostmaps',
+    'drone-airspace',
+    'wildlife-sightings',
+    'gnss-integrity',
+  ]) {
+    assert.equal(direct[name], null, name);
+    assert.notEqual(web[name], null, name);
+  }
   assert.deepEqual(
     Object.keys(direct.flights).sort(),
     Object.keys(web.flights).sort(),

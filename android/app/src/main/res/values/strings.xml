@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">God\'s Eye View</string>
-    <string name="title_activity_main">God\'s Eye View</string>
-    <string name="package_name">ai.halfpixel.gev</string>
-    <string name="custom_url_scheme">ai.halfpixel.gev</string>
+    <string name="app_name">World View</string>
+    <string name="title_activity_main">World View</string>
+    <string name="package_name">com.worldview.android</string>
+    <string name="custom_url_scheme">com.worldview.android</string>
 </resources>

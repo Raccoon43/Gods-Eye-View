@@ -14,6 +14,8 @@ const globe = useGlobeActionsStore();
 const { clearBusy, resetBusy, camera } = storeToRefs(globe);
 const { act } = globe;
 const tilted = computed(() => Boolean(camera.value?.tilted));
+// Only the Android shell shows "my location"; desktop keeps its bar as it is.
+const nativeShell = globalThis.Capacitor?.isNativePlatform?.() === true;
 </script>
 
 <template>
@@ -28,6 +30,9 @@ const tilted = computed(() => Boolean(camera.value?.tilted));
     <span class="material-symbols-outlined" aria-hidden="true">view_in_ar</span>
   </button>
   <GlobeCompass @click="act('northUp')" />
+  <button v-if="nativeShell" id="locate-me" type="button" :aria-label="t('Show my location')" :title="t('Show my location')" @click="act('locate')">
+    <span class="material-symbols-outlined" aria-hidden="true">my_location</span>
+  </button>
   <button id="reset-globe-view" type="button" :aria-label="resetBusy ? t('Resetting to full globe view') : t('Reset to full globe view')" :title="t('Reset camera and return to full globe view')" @click="act('reset')">
     <span class="material-symbols-outlined" aria-hidden="true">public</span>
   </button>

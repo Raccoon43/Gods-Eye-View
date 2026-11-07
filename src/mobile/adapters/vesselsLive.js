@@ -132,7 +132,7 @@ function envelopePosition(envelope) {
 
 /**
  * Create the on-device AISStream live source.
- * @param {{ getKey?: Function, createSocket?: Function, url?: string, boundingBoxes?: Array, filterMessageTypes?: Array|null, clock?: Function|{ now: Function }, onVessel?: Function, onStatus?: Function }} options Vault reader, socket factory, endpoint/URL overrides, clock, and event hooks.
+ * @param {{ getKey?: Function, createSocket?: Function, url?: string, boundingBoxes?: Array, filterMessageTypes?: Array|null, clock?: Function|{ now: Function }, onVessel?: Function, onStatus?: Function, visibilityTarget?: EventTarget|null }} options Vault reader, socket factory, endpoint/URL overrides, clock, event hooks, and the document whose hidden state closes the socket.
  * @returns {{ connect: Function, dispose: Function, tick: Function, snapshot: Function, getTrack: Function, vesselCount: Function, noteKeyChanged: Function }} Live source handle.
  */
 export function createVesselsLiveSource({
@@ -149,6 +149,7 @@ export function createVesselsLiveSource({
   clock,
   onVessel = null,
   onStatus = null,
+  visibilityTarget = globalThis.document,
 } = {}) {
   const now =
     typeof clock === 'function' ? clock : (clock?.now ?? (() => Date.now()));
@@ -194,6 +195,14 @@ export function createVesselsLiveSource({
       // A half-open socket owes us nothing.
     }
   }
+
+  // In the background the stream only costs data; the next poll's connect() reopens it.
+  const onVisibility = () => {
+    if (disposed || !socket || visibilityTarget?.visibilityState !== 'hidden') return;
+    closeSocket();
+    setStatus('idle');
+  };
+  visibilityTarget?.addEventListener?.('visibilitychange', onVisibility);
 
   /**
    * Apply one decoded text frame: classify, credit liveness, grow the ring.
@@ -356,6 +365,7 @@ export function createVesselsLiveSource({
      */
     dispose() {
       disposed = true;
+      visibilityTarget?.removeEventListener?.('visibilitychange', onVisibility);
       closeSocket();
       setStatus('idle');
     },

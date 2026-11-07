@@ -68,7 +68,7 @@ export function createTransitDirectSource({
             headers: {
               Accept:
                 'application/x-protobuf, application/octet-stream;q=0.9, */*;q=0.1',
-              'Accept-Encoding': 'gzip',
+              // No explicit Accept-Encoding: setting it stops Android HttpURLConnection from gunzipping the body.
               ...(feed.headers || {}),
             },
             redirect: 'manual',

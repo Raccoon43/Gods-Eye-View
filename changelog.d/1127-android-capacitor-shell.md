@@ -1,10 +1,10 @@
-- Add an experimental Android shell via Capacitor (app ID `ai.halfpixel.gev`,
-  `compileSdk`/`targetSdk` 37, `minSdk` 24). `scripts/mobile/build-apk.sh`
+- Add an experimental Android shell via Capacitor (app ID `com.worldview.android`,
+  `compileSdk`/`targetSdk` 36, `minSdk` 24). `scripts/mobile/build-apk.sh`
   builds the web bundle, syncs it into `android/` and assembles
   `app-debug.apk`; `scripts/mobile/smoke-check.mjs` asserts the static
   surface (bundled `dist/index.html`, SDK pins, `INTERNET` permission) and
-  requires the APK with `--require-apk` on an SDK-37-capable runner.
-  `android-37` is available locally and the APK assembles. The manifest sets
+  requires the APK with `--require-apk` on an SDK-36-capable runner.
+  `android-36` is available locally and the APK assembles. The manifest sets
   no orientation or aspect locks and the launcher activity handles unfold
   resizes in place via `configChanges`. Provider Settings gains a Backend URL
   row persisted through `src/mobile/keyStore.js` (Preferences plugin on-device,

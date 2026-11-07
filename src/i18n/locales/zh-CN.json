@@ -2725,9 +2725,11 @@
   "GROUND STATION · PROVIDER SETTINGS": "地面站 · 服务商设置",
   "Close key setup": "关闭密钥设置",
   "Power up the globe": "增强地球",
+  "The globe already flies keyless. Each key below switches on another real feed. Keys stay on this phone in an encrypted vault. Some providers bill per use, so restrict each key at its provider.": "地球无需密钥即可运行。下面每个密钥都会开启另一个真实数据源。密钥保存在本手机的加密保险库中。部分服务商按用量计费，请在服务商处限制每个密钥。",
   "The globe already flies keyless. Every key below switches on another real feed — paste one and it's saved into this app's local configuration, then the server restarts itself. Server-side keys stay on this machine; Google Maps and Cesium ion run in the browser and must be provider-restricted. Keys you configured elsewhere are shown but never touched.": "地球无需密钥即可运行。下面的每个密钥都会启用一个新的真实数据源：粘贴后会保存到本应用的本地配置，随后服务器自动重启。服务端密钥只保存在本机；Google Maps 和 Cesium ion 在浏览器中运行，必须设置服务商限制。你在其他位置配置的密钥会显示，但不会被改动。",
   "SAVE KEYS": "保存密钥",
   "ESC to close": "按 ESC 关闭",
+  "About & license": "关于与许可",
   "The Google Maps key buys the photorealistic planet — everything else stacks on top.": "Google Maps 密钥提供照片级逼真 3D 地球，其余数据源都叠加在其上。",
   "NO PLACE LEFT BEHIND": "不遗漏任何地方",
   "ACTIVE STYLE": "当前样式",
@@ -3131,5 +3133,10 @@
   "Maximum event age: {days}d; undated markers are kept": "事件最长保留时间：{days}天；保留无日期标记",
   "event age filter|All": "全部",
   "Event age": "事件时间",
-  "Event age: {days}d · undated kept": "事件时间：{days}天内 · 保留无日期标记"
+  "Event age: {days}d · undated kept": "事件时间：{days}天内 · 保留无日期标记",
+  "Remove this key from your saved configuration?": "要从已保存的配置中移除此密钥吗？",
+  "This layer is heavy: it can use a lot of memory and data and may slow the phone. Turn it on?": "此图层较重：可能占用大量内存和流量，并让手机变慢。要开启吗？",
+  "Show my location": "显示我的位置",
+  "Could not get your location": "无法获取你的位置",
+  "Location is not available on this device": "此设备无法使用位置信息"
 }

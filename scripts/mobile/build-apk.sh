@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build the installable Android debug APK for God's Eye View.
+# Build the installable Android debug APK for World View.
 #
 # Usage: ./scripts/mobile/build-apk.sh
 #
 # Runs the web build, syncs it into the Capacitor shell, then assembles the
 # debug APK with Gradle. Requires a JDK and the Android SDK
-# (`ANDROID_HOME` or `ANDROID_SDK_ROOT` pointing at platform-37 plus
+# (`ANDROID_HOME` or `ANDROID_SDK_ROOT` pointing at platform-36 plus
 # build-tools). Output: android/app/build/outputs/apk/debug/app-debug.apk.
 set -euo pipefail
 

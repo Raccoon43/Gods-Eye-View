@@ -5,7 +5,7 @@
  * Run: `node scripts/mobile/smoke-check.mjs [--require-apk]`.
  *
  * Asserts `dist/index.html` exists, the pinned SDK versions
- * (`compileSdk`/`targetSdk` 37, `minSdk` 24), the `INTERNET`
+ * (`compileSdk`/`targetSdk` 36, `minSdk` 24), the `INTERNET`
  * permission, and the static Fold resizability surface in
  * `AndroidManifest.xml` (no orientation/aspect locks, `configChanges`
  * present on the launcher activity). The debug APK assertion is
@@ -85,14 +85,14 @@ const gradleText = [
   readIfExists(path.join('android', 'build.gradle')) ?? '',
 ].join('\n');
 check(
-  'compileSdk 37 pinned',
-  /compileSdk(?:Version)?\s*[= ]\s*37\b/.test(gradleText),
-  'expected compileSdk 37 in android/variables.gradle or build.gradle',
+  'compileSdk 36 pinned',
+  /compileSdk(?:Version)?\s*[= ]\s*36\b/.test(gradleText),
+  'expected compileSdk 36 in android/variables.gradle or build.gradle',
 );
 check(
-  'targetSdk 37 pinned',
-  /targetSdk(?:Version)?\s*[= ]\s*37\b/.test(gradleText),
-  'expected targetSdk 37 in android/variables.gradle or build.gradle',
+  'targetSdk 36 pinned',
+  /targetSdk(?:Version)?\s*[= ]\s*36\b/.test(gradleText),
+  'expected targetSdk 36 in android/variables.gradle or build.gradle',
 );
 check(
   'minSdk 24 pinned',

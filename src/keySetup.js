@@ -8,6 +8,7 @@ import {
 } from './mobile/runtimeConfig.js';
 import { readApiBase, writeApiBase } from './mobile/keyStore.js';
 import { KEY_IDS, createVault } from './mobile/vault.js';
+import { buildAboutSection } from './mobile/about.js';
 import {
   SECURE_BACKEND,
   insecureBridge,
@@ -1309,6 +1310,13 @@ export async function initKeySetup({
         } catch {
           // Presence is a nicety; the backend field must still render.
         }
+        let licenseText = '';
+        try {
+          licenseText = (await import('./mobile/aboutLicense.js')).default;
+        } catch {
+          // Credit text still renders; only the full license block is skipped.
+        }
+        rowsHost.append(buildAboutSection(documentRef, licenseText));
       }
     } catch {
       backendBase = null;

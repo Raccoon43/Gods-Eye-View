@@ -368,6 +368,29 @@ test('vessels live subscribes with the vault key and tracks 64-sample rings', as
   source.dispose();
 });
 
+test('vessels live closes its socket in the background and reopens on the next connect', async () => {
+  const host = stubSocketHost();
+  const page = new EventTarget();
+  page.visibilityState = 'visible';
+  const source = createVesselsLiveSource({
+    getKey: async () => 'vault-secret',
+    createSocket: host.createSocket,
+    visibilityTarget: page,
+  });
+  await source.connect();
+  page.visibilityState = 'hidden';
+  page.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(host.sockets[0].closed, true);
+  assert.equal(source.snapshot().status, 'idle');
+  source.tick();
+  assert.equal(host.sockets.length, 1);
+  page.visibilityState = 'visible';
+  await source.connect();
+  assert.equal(host.sockets.length, 2);
+  assert.equal(host.sockets[1].closed, false);
+  source.dispose();
+});
+
 test('vessels live recycles a silent socket after 120s (5s-5min backoff)', async () => {
   let nowMs = 1_790_000_000_000;
   const host = stubSocketHost();

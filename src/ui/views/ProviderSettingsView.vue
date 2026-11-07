@@ -9,6 +9,9 @@ import { useLocaleStore } from '../stores/locale.js';
 import { useProviderSettingsStore } from '../stores/providerSettings.js';
 import LocalePicker from './panels/LocalePicker.vue';
 
+// The Android shell has no server to restart; keys live in its on-device vault.
+const nativeShell = globalThis.Capacitor?.isNativePlatform?.() === true;
+
 const { picker } = storeToRefs(useLocaleStore());
 // The key setup owner (src/keySetup.js) presents the chip, the dialog and its
 // rows; until it does, the chip stays hidden and the dialog closed. When the
@@ -42,6 +45,9 @@ const statusText = computed(() => ({
     t('The Google Maps key buys the photorealistic planet — everything else stacks on top.'),
   seq: view.value?.statusSeq ?? 0,
 }));
+// On the phone the About section (src/mobile/about.js) sits below every key row.
+const showAbout = () =>
+  document.querySelector('#key-setup [data-about]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 const removeTitle = (title) =>
   t("Remove {title} from this app's saved keys", { title });
 </script>
@@ -72,7 +78,7 @@ const removeTitle = (title) =>
       </button>
     </header>
     <h2 id="key-setup-title">{{ t('Power up the globe') }}</h2>
-    <p id="key-setup-description">{{ t('The globe already flies keyless. Every key below switches on another real feed — paste one and it\'s saved into this app\'s local configuration, then the server restarts itself. Server-side keys stay on this machine; Google Maps and Cesium ion run in the browser and must be provider-restricted. Keys you configured elsewhere are shown but never touched.') }}</p>
+    <p id="key-setup-description">{{ nativeShell ? t('The globe already flies keyless. Each key below switches on another real feed. Keys stay on this phone in an encrypted vault. Some providers bill per use, so restrict each key at its provider.') : t('The globe already flies keyless. Every key below switches on another real feed — paste one and it\'s saved into this app\'s local configuration, then the server restarts itself. Server-side keys stay on this machine; Google Maps and Cesium ion run in the browser and must be provider-restricted. Keys you configured elsewhere are shown but never touched.') }}</p>
     <div class="key-setup-rows ui-scroll" data-key-setup-rows>
       <section v-for="key in view?.rows ?? []" :key="`${key.id}:${view.generation}`" class="key-setup-row" :data-key-id="key.id" :data-set="String(key.set)" :data-managed="key.managed || undefined">
         <div class="key-setup-row-head">
@@ -96,7 +102,8 @@ const removeTitle = (title) =>
     </div>
     <div class="key-setup-footer">
       <button type="button" class="key-setup-apply" data-key-setup-apply :aria-disabled="view?.saving == null ? undefined : String(view.saving)" @click="controls?.apply()">{{ t('SAVE KEYS') }}</button>
-      <span class="key-setup-hint">{{ t('ESC to close') }}</span>
+      <button v-if="nativeShell" type="button" class="key-setup-about-link" data-key-setup-about-link @click="showAbout">{{ t('About & license') }}</button>
+      <span v-else class="key-setup-hint">{{ t('ESC to close') }}</span>
     </div>
     <p class="key-setup-note" data-key-setup-status role="status" aria-live="polite" v-status-text="statusText"></p>
   </aside>

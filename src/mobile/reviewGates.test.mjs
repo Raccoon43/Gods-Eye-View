@@ -26,10 +26,11 @@ test('Google 3D stays off by default with a key-guided notice', () => {
     (source) => source.descriptor.kind === 'photoreal',
   );
   assert.equal(photoreal.available, false);
-  assert.match(photoreal.unavailableReason, /GOOGLE_MAPS_API_KEY/);
+  // Read when shown, so it follows the locale.
+  assert.match(photoreal.unavailableReason(), /GOOGLE_MAPS_API_KEY/);
   assert.equal(
     photorealUnavailableReason(false),
-    photoreal.unavailableReason,
+    photoreal.unavailableReason(),
     'enabling copy points at the key, not a dead end',
   );
 });
@@ -45,11 +46,12 @@ test('the Google key carries the metered-cost notice', () => {
 });
 
 test('mic denial surfaces an error state with the denial message', () => {
+  // The view takes keyed updates; words arrive as functions for the locale.
+  const parts = {};
   const ui = {
-    root: { dataset: {}, classList: { remove() {} } },
-    status: { textContent: '' },
-    detail: { textContent: '', title: '' },
-    errorDetail: { textContent: '' },
+    update(part, props) {
+      parts[part] = { ...parts[part], ...props };
+    },
   };
   const session = {
     ui,
@@ -68,9 +70,9 @@ test('mic denial surfaces an error state with the denial message', () => {
     'error',
     'Permission denied by user',
   );
-  assert.equal(ui.root.dataset.status, 'error');
-  assert.equal(ui.detail.textContent, 'VOICE UNAVAILABLE');
-  assert.equal(ui.errorDetail.textContent, 'Permission denied by user');
+  assert.equal(parts.root.status, 'error');
+  assert.equal(parts.detail.text(), 'VOICE UNAVAILABLE');
+  assert.equal(parts.error.text(), 'Permission denied by user');
   assert.deepEqual(session.lastEvent, {
     type: 'state',
     state: 'error',

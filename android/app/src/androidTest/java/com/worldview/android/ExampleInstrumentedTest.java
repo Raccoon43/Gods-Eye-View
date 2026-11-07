@@ -1,4 +1,4 @@
-package ai.halfpixel.gev;
+package com.worldview.android;
 
 import static org.junit.Assert.*;
 
@@ -21,6 +21,6 @@ public class ExampleInstrumentedTest {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
 
-        assertEquals("ai.halfpixel.gev", appContext.getPackageName());
+        assertEquals("com.worldview.android", appContext.getPackageName());
     }
 }

@@ -1,15 +1,16 @@
 # Mobile (Android Capacitor shell)
 
-Experimental: God's Eye View wrapped as an installable Android app via
-Capacitor. App ID `ai.halfpixel.gev`, `capacitor.config.ts` at the repo root,
+Experimental: World View (an unofficial port of God's Eye View) wrapped as an installable Android app via
+Capacitor. App ID `com.worldview.android`, `capacitor.config.ts` at the repo root,
 native shell under `android/`.
 
 ## Status
  
-- SDK pins: `compileSdk` 37, `targetSdk` 37, `minSdk` 24
+- SDK pins: `compileSdk` 36, `targetSdk` 36, `minSdk` 24
   (`android/variables.gradle`, consumed by `android/app/build.gradle`).
-- APK assembly works: `android-37` is installed locally; `./scripts/mobile/build-apk.sh`
-  produces `android/app/build/outputs/apk/debug/app-debug.apk`. Keep the 37 pins.
+- APK assembly works: `android-36` is installed locally; `./scripts/mobile/build-apk.sh`
+  produces `android/app/build/outputs/apk/debug/app-debug.apk`. Keep the 36 pins:
+  AGP 8.13 looks for `android-37`, and the SDK only offers `android-37.0`.
 - The WebGL2 fallback probe (`src/mobile/webglSupport.js`) exists but is
   UNWIRED: nothing in the boot path calls it yet. Wiring it in is Plan 3
   work. On a device without WebGL2 the globe behavior is unchanged from the
@@ -21,7 +22,7 @@ Toolchain note: `package.json` pins Capacitor `^8.5.3` (not 7). The
 `android/` shell was generated against the SDK-37-era toolchain, so
 downgrading to 7 would re-work `android/` for no functional gain.
 
-Prerequisites: JDK, and (once published) the Android SDK with platform-37
+Prerequisites: JDK 21, and the Android SDK with platform-36
 plus build-tools (`ANDROID_HOME` or `ANDROID_SDK_ROOT`).
 
 ```sh
@@ -31,7 +32,7 @@ adb install android/app/build/outputs/apk/debug/app-debug.apk
 
 `build-apk.sh` runs `npm run build`, `npx cap sync android`, then
 `./gradlew assembleDebug`. `adb install` reinstalls over the previous
-debug build; uninstall first (`adb uninstall ai.halfpixel.gev`) if the
+debug build; uninstall first (`adb uninstall com.worldview.android`) if the
 signing key changed.
 
 ## Smoke check and release pipeline
@@ -41,18 +42,18 @@ node scripts/mobile/smoke-check.mjs [--require-apk]
 ```
 
 Without flags it asserts the static surface: `dist/index.html` exists, the
-`android/` project exists, the 37/37/24 SDK pins, the `INTERNET`
+`android/` project exists, the 36/36/24 SDK pins, the `INTERNET`
 permission, and the Fold resizability contract (no `screenOrientation`, no
 `maxAspectRatio`, no `resizeableActivity=false`, `configChanges` with the
 unfold tokens on the launcher activity). With `--require-apk` (or automatically when an Android SDK is
 detected) it additionally requires
 `android/app/build/outputs/apk/debug/app-debug.apk` to exist.
 
-Release pipeline: on an SDK-37-capable runner, CI builds with
+Release pipeline: on an SDK-36-capable runner, CI builds with
 `./scripts/mobile/build-apk.sh` and gates the release on
 `node scripts/mobile/smoke-check.mjs --require-apk`, attaching the
 resulting `app-debug.apk` to the GitHub Release for sideloading. Status:
-`android-37` is available locally; the static checks pass and the APK
+`android-36` is available locally; the static checks pass and the APK
 assembles (`./scripts/mobile/build-apk.sh` runs to completion). Documented
 Play path (not yet executed):
 graduate the debug APK to a signed release bundle, declare microphone and
@@ -152,7 +153,7 @@ Capacitor HTTP, encrypted key storage, and the OpenAI realtime token flow
 without a Node server) is **complete and verified**. The checklist below
 tracks items that still need live-device confirmation.
 
-These items require a real Fold device (or Pixel Fold emulator API 37) with
+These items require a real Fold device (or Pixel Fold emulator API 36) with
 the Capacitor shell installed, the secure-storage plugin functional, and a
 network connection (Wi-Fi preferred). Do not claim they are verified until
 each line has been observed on-device.

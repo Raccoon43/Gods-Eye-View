@@ -96,6 +96,28 @@ test('allowed host+path passes through to the transport', async () => {
   assert.equal(await response.text(), '{"a":1}');
 });
 
+test('Android raw-text bodies (error status, unparsable JSON) decode as text, not base64', async () => {
+  // HttpRequestHandler.readData hands back raw text for these instead of base64.
+  const rawTransport = (status, headers, data) => ({
+    request: async (options) => ({ data, headers, status, url: options.url }),
+  });
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=1&longitude=2';
+  const errorPage = await createNativeFetch({
+    transport: rawTransport(503, { 'Content-Type': 'text/html' }, '<h1>Down</h1>'),
+  })(url);
+  assert.equal(errorPage.status, 503);
+  assert.equal(await errorPage.text(), '<h1>Down</h1>');
+  const badJson = await createNativeFetch({
+    transport: rawTransport(200, { 'Content-Type': 'application/json' }, 'not json'),
+  })(url);
+  assert.equal(await badJson.text(), 'not json');
+  await assert.rejects(badJson.json());
+  const parsed = await createNativeFetch({
+    transport: rawTransport(200, { 'Content-Type': 'application/json' }, { a: 1 }),
+  })(url);
+  assert.deepEqual(await parsed.json(), { a: 1 });
+});
+
 test('unlisted host is refused before any network traffic', async () => {
   const transport = createStubTransport({ text: '{}' });
   const fetchImpl = createNativeFetch({ transport });

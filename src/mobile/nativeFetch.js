@@ -128,11 +128,16 @@ function base64ToBytes(base64) {
 /**
  * Normalize a transport `data` payload to bytes. Real `CapacitorHttp`
  * `arraybuffer` responses arrive base64-encoded; objects and text are
- * accepted defensively for stub transports.
+ * accepted defensively for stub transports. Android's HttpRequestHandler
+ * ignores `arraybuffer` for error statuses and JSON content types: it returns
+ * parsed JSON, or the raw body text when parsing fails, so those strings are
+ * text, not base64.
  * @param {*} data Transport response payload.
+ * @param {number} status HTTP status.
+ * @param {Headers} headers Response headers.
  * @returns {Uint8Array} Response body bytes.
  */
-function transportDataToBytes(data) {
+function transportDataToBytes(data, status, headers) {
   if (data === null || data === undefined) return new Uint8Array(0);
   if (data instanceof Uint8Array) return data;
   if (data instanceof ArrayBuffer) return new Uint8Array(data);
@@ -140,6 +145,9 @@ function transportDataToBytes(data) {
     return new TextEncoder().encode(JSON.stringify(data));
   }
   if (data === '') return new Uint8Array(0);
+  if (status >= 400 || /json/i.test(headers.get('content-type') ?? '')) {
+    return new TextEncoder().encode(data);
+  }
   return base64ToBytes(data);
 }
 
@@ -206,9 +214,9 @@ export function createNativeFetch({
       // reach the transport instead of being silently followed.
       redirect: init.redirect ?? 'follow',
     });
-    const bytes = transportDataToBytes(result?.data);
     const status = Number(result?.status);
     const headers = toHeaders(result?.headers);
+    const bytes = transportDataToBytes(result?.data, status, headers);
     const bodyOf = () => new Response(bytes, { headers });
     return {
       status,

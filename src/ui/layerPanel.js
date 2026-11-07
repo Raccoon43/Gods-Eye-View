@@ -254,6 +254,17 @@ export function presentLayerToggle(layer) {
 }
 
 /** Layer row presentation over supplied state and actions; no layer imports. */
+// Layers that cost a phone hundreds of MB or a long cold start (measured on
+// desktop: cables 412 MiB, datacenters 328 MiB, CCTV 19.6 s, FIRMS 100k
+// points, AIS 12k vessels). The Android shell asks before turning one on.
+const PHONE_HEAVY_LAYERS = new Set([
+  'telegeography-submarine-cables',
+  'local-datacenters',
+  'cctv',
+  'local-firms',
+  'ais-live-vessels',
+]);
+
 export class LayerPanel {
   constructor({
     getLayers,
@@ -532,6 +543,17 @@ export class LayerPanel {
       !layer ||
       this._pending.has(id) ||
       presentLayerToggle(layer).ariaDisabled
+    )
+      return;
+    if (
+      !this.isEnabled(id) &&
+      PHONE_HEAVY_LAYERS.has(id) &&
+      globalThis.Capacitor?.isNativePlatform?.() === true &&
+      !globalThis.confirm?.(
+        t(
+          'This layer is heavy: it can use a lot of memory and data and may slow the phone. Turn it on?',
+        ),
+      )
     )
       return;
     this._pending.add(id);

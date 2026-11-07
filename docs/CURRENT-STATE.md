@@ -328,7 +328,7 @@ field. Existing whole-link size limits still apply.
 ## Android shell (Capacitor) — October 2026
  
 An experimental Android shell wraps the web build via Capacitor (app ID
-`ai.halfpixel.gev`, `capacitor.config.ts`, native project in `android/`).
+`com.worldview.android`, `capacitor.config.ts`, native project in `android/`).
 The mobile web seam is `src/mobile/`: `runtimeConfig.js` resolves the
 backend base (`GEV_API_BASE`, `http(s)://host` only, fail-closed to
 same-origin), `keyStore.js` persists it through an injected
@@ -341,7 +341,7 @@ plugin seam, `src/mobile/secureStorage.js`); the vault ciphertext persists
 across app restarts and never leaves the device.
 `scripts/mobile/build-apk.sh` produces `app-debug.apk` and
 `scripts/mobile/smoke-check.mjs` gates the static surface plus the APK with
-`--require-apk`; `android-37` is installed locally and the APK assembles.
+`--require-apk`; `android-36` is installed locally and the APK assembles.
 The manifest carries no orientation or aspect locks and the launcher activity
 resizes in place on unfold; the Pixel Fold device matrix is verified on
 Pixel 9 Pro Fold and Pixel 10 Pro Fold (Android 17): cover display portrait,

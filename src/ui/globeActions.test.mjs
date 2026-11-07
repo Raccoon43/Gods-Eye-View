@@ -173,3 +173,19 @@ test('the cockpit reset asks the reset owner and shows its reset', async (t) => 
     'Resetting cockpit to full globe view',
   );
 });
+
+test('the location button shows only in the Android shell and calls its owner', (t) => {
+  const saved = globalThis.Capacitor;
+  t.after(() => {
+    globalThis.Capacitor = saved;
+  });
+  globalThis.Capacitor = undefined;
+  mount(t);
+  assert.equal($('locate-me'), null);
+  globalThis.Capacitor = { isNativePlatform: () => true };
+  const { store } = mount(t);
+  const located = [];
+  store.connect({ locate: () => located.push('locate') });
+  $('locate-me').click();
+  assert.deepEqual(located, ['locate']);
+});

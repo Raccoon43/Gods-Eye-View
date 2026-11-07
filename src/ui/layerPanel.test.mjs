@@ -452,3 +452,61 @@ test('without the Utilities list, Directions stays in Data Layers under Utilitie
     restore();
   }
 });
+
+test('the Android shell asks before turning a heavy layer on', async () => {
+  const { LayerPanel } = await import('./layerPanel.js');
+  document.body.replaceChildren();
+  const container = document.body.appendChild(document.createElement('div'));
+  const layers = ['local-datacenters', 'flights'].map((id) => ({
+    id,
+    name: id,
+    icon: '*',
+    source: 'Source',
+    enabled: false,
+    showInTogglePanel: true,
+    stats: {},
+  }));
+  const calls = [];
+  const asked = [];
+  let answer = false;
+  const saved = { Capacitor: globalThis.Capacitor, confirm: globalThis.confirm };
+  globalThis.Capacitor = { isNativePlatform: () => true };
+  globalThis.confirm = (text) => {
+    asked.push(text);
+    return answer;
+  };
+  const panel = new LayerPanel({
+    getLayers: () => layers,
+    isEnabled: (id) => layers.find((layer) => layer.id === id).enabled,
+    setEnabled: (id, enabled) => calls.push([id, enabled]),
+    setLayerParams: () => {},
+    getRowControls: () => null,
+    hasRowControls: () => false,
+    subscribeRowControls: () => () => {},
+  });
+  const click = (id) =>
+    container
+      .querySelector(`[data-layer-id="${id}"] .data-toggle-btn`)
+      .click();
+  try {
+    panel.mount(container);
+    click('local-datacenters');
+    click('flights');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(asked.length, 1);
+    assert.deepEqual(calls, [['flights', true]]);
+    answer = true;
+    click('local-datacenters');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(calls.at(-1), ['local-datacenters', true]);
+    layers[0].enabled = true;
+    asked.length = 0;
+    click('local-datacenters');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(asked.length, 0, 'turning off never asks');
+  } finally {
+    panel.destroy?.();
+    globalThis.Capacitor = saved.Capacitor;
+    globalThis.confirm = saved.confirm;
+  }
+});

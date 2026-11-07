@@ -132,6 +132,7 @@ test('the summary capability probe is asked once and unknown when unanswered', a
     [() => Response.json({ configured: false }), false],
     [() => Response.json({ configured: true }), true],
     [() => new Response('missing', { status: 404 }), null],
+    [() => new Response('<!doctype html>', { status: 200 }), false],
     [() => Response.json({ configured: 'yes' }), null],
     [() => { throw new TypeError('offline'); }, null],
   ]) {

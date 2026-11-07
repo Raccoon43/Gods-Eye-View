@@ -411,3 +411,31 @@ body.scene-playback-mode #key-setup {
   border-color: rgba(255, 170, 150, 0.65);
   outline: none;
 }
+
+.key-setup-about-link {
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.key-setup-about {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.key-setup-about a {
+  color: inherit;
+}
+
+.key-setup-about-license {
+  max-height: 40vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 11px;
+}

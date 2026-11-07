@@ -81,6 +81,13 @@ export async function createApplicationScene({
   });
   signal.throwIfAborted();
   if (tileset) {
+    if (globalThis.Capacitor?.isNativePlatform?.() === true) {
+      // Phone profile: Cesium's Google defaults (1.5 GB cache + 1 GB overflow)
+      // outgrow a WebView's memory budget; coarser tiles also save data.
+      tileset.cacheBytes = 512 * 1024 * 1024;
+      tileset.maximumCacheOverflowBytes = 256 * 1024 * 1024;
+      tileset.maximumScreenSpaceError = 24;
+    }
     viewer.scene.primitives.add(tileset);
     // NOTE: Cesium World Terrain intentionally disabled — conflicts with Google 3D Tiles at high zoom.
     // Google Photorealistic 3D Tiles provide their own terrain/elevation.

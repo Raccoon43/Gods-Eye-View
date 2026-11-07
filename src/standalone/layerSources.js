@@ -32,7 +32,6 @@ import {
   createTransitDirectLayerSource,
   createVesselDirectLayerSource,
   createWeatherDirectLayerSource,
-  createWindDirectLayerSource,
 } from '../mobile/adapters/heavyLayerSources.js';
 import { createTomtomFetchShim } from '../mobile/adapters/meteredDirect.js';
 import { createDailyBudget } from '../mobile/governors.js';
@@ -97,8 +96,15 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
   });
   const defaults = {
     ...createReferenceSources(),
+    // On-device sources with no direct route are omitted (null) so their
+    // layers show "unavailable" instead of failing on missing /api routes.
     ...(useDirect
-      ? { 'fire-perimeters': createFirePerimeterDirectSource(transport) }
+      ? {
+          'fire-perimeters': createFirePerimeterDirectSource(transport),
+          'drone-airspace': null,
+          'wildlife-sightings': null,
+          'gnss-integrity': null,
+        }
       : {}),
     directions: useDirect
       ? createRouteDirectSource(transport)
@@ -145,15 +151,15 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
           groupUrl: (group) => celestrakTleUrl(group).href,
         })
       : createSatelliteSource(),
-    launches: createLaunchSource(),
+    launches: useDirect ? null : createLaunchSource(),
     alpr: createAlprTileSource(),
     firms: useDirect
       ? createFirmsDirectSource({ ...transport, getKey: firmsKey })
       : createFirmsSource(transport),
-    's2-ghostmaps': createGhostMapsSource(),
-    wind: useDirect
-      ? createWindDirectLayerSource(transport)
-      : createWindSource(),
+    's2-ghostmaps': useDirect ? null : createGhostMapsSource(),
+    // shortcut: on-device GRIB decode needs the 39.6 MB eccodes.wasm, which the
+    // APK does not ship; restore createWindDirectLayerSource once it is bundled.
+    wind: useDirect ? null : createWindSource(),
     weather: useDirect
       ? createWeatherDirectLayerSource(transport)
       : createWeatherSource(transport),
