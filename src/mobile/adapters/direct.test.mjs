@@ -787,6 +787,9 @@ test('radio direct returns the proxy-shaped directory with normalized stations',
   assert.equal(station.streamUrl, 'https://stream.example.com/live');
   assert.equal(station.codec, 'MP3');
   assert.ok(directory.updatedAt);
+  // Radio ingestion refuses a fresh directory without a generation.
+  assert.equal(directory.acceptedGeneration, 1);
+  assert.equal((await source.getDirectory()).acceptedGeneration, 2);
   assert.match(
     calls[0].url,
     /^https:\/\/[a-z0-9-]+\.api\.radio-browser\.info\/json\/stations\/search\?/,

@@ -604,7 +604,8 @@ export function createGbfsDirectSource({
 export const RADIO_DIRECT_MIRRORS = Object.freeze([
   'https://de1.api.radio-browser.info',
   'https://de2.api.radio-browser.info',
-  'https://nl1.api.radio-browser.info',
+  // nl1 no longer resolves (2026-11); the 'all' round-robin name stays served.
+  'https://all.api.radio-browser.info',
 ]);
 
 /**
@@ -663,6 +664,9 @@ export function createRadioDirectSource({
   if (!origins.length) {
     throw new TypeError('No usable Radio Browser mirror origin');
   }
+  // Radio ingestion rejects a fresh directory without a generation; like the
+  // server catalog, each accepted fetch advances it within this instance.
+  let acceptedGeneration = 0;
 
   /**
    * Fetch a directory path from the first healthy mirror.
@@ -735,7 +739,7 @@ export function createRadioDirectSource({
         degraded: false,
         degradedReason: null,
         coverage: null,
-        acceptedGeneration: null,
+        acceptedGeneration: ++acceptedGeneration,
         catalogInstance: origins[0],
       };
     },
