@@ -53,6 +53,8 @@ export function createIngestion({
           : null;
         feed._lastSource = snapshot.source;
         feed._lastCoverage = snapshot.coverage;
+        feed._lastFallback =
+          typeof snapshot.fallback === 'boolean' ? snapshot.fallback : null;
         setSourceLabel(feed._lastSource);
         const accepted = applySnapshot(snapshot, viewer);
         feed._count = accepted.count;
@@ -107,6 +109,7 @@ export function createFlightFeed(source) {
   feed._lastStatus = null;
   feed._lastSource = source?.label || 'Aircraft';
   feed._lastCoverage = 'worldwide upstream snapshot';
+  feed._lastFallback = null;
   feed._trackingRefreshEpoch = 0;
   feed._lastTrackingRefreshOutcome = {
     epoch: 0,

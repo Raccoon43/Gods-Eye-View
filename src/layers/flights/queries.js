@@ -976,6 +976,9 @@ export function createQueries({
         retryInSec,
         source: flightState.feed._lastSource,
         coverage: flightState.feed._lastCoverage,
+        ...(typeof flightState.feed._lastFallback === 'boolean'
+          ? { fallback: flightState.feed._lastFallback }
+          : {}),
       };
     },
   };

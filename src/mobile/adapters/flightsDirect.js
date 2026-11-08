@@ -43,6 +43,56 @@ export const ADSB_LOL_POINT_CAP_BYTES = 8 * 1024 * 1024;
  */
 export const OPENSKY_SOURCE_STALE_MS = 120_000;
 
+/** adsb.lol radius tiers (nm); a few fixed sizes keep upstream caches warm. */
+export const ADSB_LOL_RADIUS_TIERS_NM = [250, 500, 1000, 2500, 5000];
+
+/** OpenSky 429 cooldown when no retry header is sent. */
+export const OPENSKY_DEFAULT_RETRY_MS = 120_000;
+
+/** Never trust a retry header past one day. */
+export const OPENSKY_MAX_RETRY_MS = 24 * 60 * 60 * 1000;
+
+const EARTH_RADIUS_KM = 6371;
+
+/**
+ * Pick the adsb.lol radius that covers what the camera can see: the
+ * smallest tier at least as wide as the horizon arc at this height.
+ * @param {number|null|undefined} altitudeM Camera height above the ellipsoid.
+ * @returns {{ radiusNm: number, coversView: boolean }} Radius, and whether it spans the visible horizon.
+ */
+export function adsbLolRadiusForAltitude(altitudeM) {
+  if (!Number.isFinite(altitudeM) || altitudeM < 0) {
+    return { radiusNm: ADSB_LOL_POINT_RADIUS_NM, coversView: false };
+  }
+  const heightKm = altitudeM / 1000;
+  const horizonNm =
+    (EARTH_RADIUS_KM *
+      Math.acos(EARTH_RADIUS_KM / (EARTH_RADIUS_KM + heightKm))) /
+    1.852;
+  const tier = ADSB_LOL_RADIUS_TIERS_NM.find((nm) => nm >= horizonNm);
+  return tier
+    ? { radiusNm: tier, coversView: true }
+    : {
+        radiusNm: ADSB_LOL_RADIUS_TIERS_NM[ADSB_LOL_RADIUS_TIERS_NM.length - 1],
+        coversView: false,
+      };
+}
+
+/**
+ * Read OpenSky's retry delay from a 429 response.
+ * @param {Response} response Transport response.
+ * @returns {number} Delay in milliseconds, bounded to one day.
+ */
+export function openskyRetryAfterMs(response) {
+  const headers = response?.headers;
+  const raw =
+    headers?.get?.('x-rate-limit-retry-after-seconds') ??
+    headers?.get?.('retry-after');
+  const seconds = Number(raw);
+  if (!Number.isFinite(seconds) || seconds <= 0) return OPENSKY_DEFAULT_RETRY_MS;
+  return Math.min(seconds * 1000, OPENSKY_MAX_RETRY_MS);
+}
+
 /**
  * Build one adsb.lol viewport point-query URL.
  * @param {number} latitude View anchor latitude.
@@ -86,6 +136,9 @@ export function createFlightsDirectSource({
 } = {}) {
   let token = null;
   let tokenExpiry = 0;
+  // OpenSky asked us to stop until this time (429 retry header). Polling it
+  // sooner only burns the request and delays the fallback.
+  let openskyBlockedUntil = 0;
 
   /**
    * Read the vault OAuth pair. Null unless both halves are present.
@@ -182,9 +235,10 @@ export function createFlightsDirectSource({
    * @param {AbortSignal} [signal] Caller signal.
    * @returns {Promise<object|null>} OpenSky-compatible regional snapshot, or null.
    */
-  async function adsbLolFallback(lat, lon, signal) {
+  async function adsbLolFallback(lat, lon, signal, altitudeM = null) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-    const url = adsbLolPointUrl(lat, lon);
+    const { radiusNm, coversView } = adsbLolRadiusForAltitude(altitudeM);
+    const url = adsbLolPointUrl(lat, lon, radiusNm);
     assertKeyedHttps(url);
     const response = await fetchImpl(url, {
       signal,
@@ -202,20 +256,39 @@ export function createFlightsDirectSource({
     if (!response.ok) throw new Error(`adsb.lol HTTP ${response.status}`);
     const normalized = normalizeAdsbLolPointResponse(await response.json());
     signal?.throwIfAborted();
-    return { ...normalized, source: 'adsb.lol' };
+    // A radius that spans the visible horizon is a live view-wide feed, not
+    // a regional stand-in; without a camera height, coverage is unknown.
+    return {
+      ...normalized,
+      source: 'adsb.lol',
+      coverage: `live ADS-B within ${radiusNm} nm of view`,
+      ...(coversView ? { fallback: false } : {}),
+    };
   }
 
   return {
     /**
      * Read the current airborne snapshot (OpenSky, or the adsb.lol
      * regional fallback when OpenSky is stale or unreachable).
-     * @param {{ lat?: number, lon?: number, signal?: AbortSignal }} options View anchor + caller signal.
-     * @returns {Promise<{ time: number, states: Array[], source: string }>} OpenSky-compatible snapshot.
+     * @param {{ lat?: number, lon?: number, altM?: number, signal?: AbortSignal }} options View anchor, camera height + caller signal.
+     * @returns {Promise<{ time: number, states: Array[], source: string, coverage?: string, fallback?: boolean }>} OpenSky-compatible snapshot.
      */
-    async getStates({ lat = null, lon = null, signal } = {}) {
+    async getStates({ lat = null, lon = null, altM = null, signal } = {}) {
       const anchor =
         Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null;
+      const fallbackFor = (anchorPoint) =>
+        adsbLolFallback(anchorPoint.lat, anchorPoint.lon, signal, altM);
       signal?.throwIfAborted();
+      if (now() < openskyBlockedUntil) {
+        if (anchor) {
+          const fallback = await fallbackFor(anchor);
+          signal?.throwIfAborted();
+          if (fallback) return fallback;
+        }
+        const error = new Error('OpenSky rate limited');
+        error.retryAfterMs = openskyBlockedUntil - now();
+        throw error;
+      }
       let response;
       try {
         response = await fetchStates(null, signal);
@@ -242,39 +315,31 @@ export function createFlightsDirectSource({
         } else if (anchor) {
           // Anonymous is rejected and no creds exist: the regional fallback
           // is more honest than an auth error (mirrors the proxy).
-          const fallback = await adsbLolFallback(
-            anchor.lat,
-            anchor.lon,
-            signal,
-          );
+          const fallback = await fallbackFor(anchor);
           signal?.throwIfAborted();
           if (fallback) return fallback;
         }
       }
       if (response.status === 429) {
+        const retryMs = openskyRetryAfterMs(response);
+        openskyBlockedUntil = now() + retryMs;
         try {
-          await governor?.reportRateLimited?.();
+          await governor?.reportRateLimited?.(retryMs);
         } catch {
           // Metering must never break the feed it meters.
         }
         if (anchor) {
-          const fallback = await adsbLolFallback(
-            anchor.lat,
-            anchor.lon,
-            signal,
-          );
+          const fallback = await fallbackFor(anchor);
           signal?.throwIfAborted();
           if (fallback) return fallback;
         }
-        throw new Error('OpenSky rate limited');
+        const error = new Error('OpenSky rate limited');
+        error.retryAfterMs = retryMs;
+        throw error;
       }
       if (!response.ok) {
         if (anchor) {
-          const fallback = await adsbLolFallback(
-            anchor.lat,
-            anchor.lon,
-            signal,
-          );
+          const fallback = await fallbackFor(anchor);
           signal?.throwIfAborted();
           if (fallback) return fallback;
         }
@@ -299,7 +364,7 @@ export function createFlightsDirectSource({
         Number.isFinite(sourceEpochMs) &&
         now() - sourceEpochMs > OPENSKY_SOURCE_STALE_MS
       ) {
-        const fallback = await adsbLolFallback(anchor.lat, anchor.lon, signal);
+        const fallback = await fallbackFor(anchor);
         signal?.throwIfAborted();
         if (fallback) return fallback;
       }

@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createFlightsDirectSource } from './flightsDirect.js';
+import {
+  adsbLolRadiusForAltitude,
+  createFlightsDirectSource,
+} from './flightsDirect.js';
 import { createVesselsLiveSource } from './vesselsLive.js';
 import {
   createVoiceBackend,
@@ -221,6 +224,55 @@ test('flights direct falls back to adsb.lol on stale snapshots and outages', asy
     getClientSecret: async () => null,
   });
   await assert.rejects(failingSource.getStates({}), /offline/);
+});
+
+test('flights direct sizes the adsb.lol radius to the visible horizon', () => {
+  assert.deepEqual(adsbLolRadiusForAltitude(null), { radiusNm: 250, coversView: false });
+  assert.deepEqual(adsbLolRadiusForAltitude(10_000), { radiusNm: 250, coversView: true });
+  assert.deepEqual(adsbLolRadiusForAltitude(100_000), { radiusNm: 1000, coversView: true });
+  assert.deepEqual(adsbLolRadiusForAltitude(1_000_000), { radiusNm: 2500, coversView: true });
+  assert.deepEqual(adsbLolRadiusForAltitude(25_000_000), { radiusNm: 5000, coversView: true });
+  assert.deepEqual(adsbLolRadiusForAltitude(400_000_000), { radiusNm: 5000, coversView: false });
+});
+
+test('flights direct honors the OpenSky 429 retry window and labels view-wide coverage', async () => {
+  let clock = 1_790_000_000_000;
+  const rateLimited = [];
+  const { calls, fetchImpl } = stubFetch((url) => {
+    if (url.includes('adsb.lol')) return jsonResponse(ADSB_LOL_FIXTURE);
+    return jsonResponse({ error: 'rate limited' }, 429, {
+      'X-Rate-Limit-Retry-After-Seconds': '3600',
+    });
+  });
+  const source = createFlightsDirectSource({
+    fetchImpl,
+    getClientId: async () => null,
+    getClientSecret: async () => null,
+    governor: { reportRateLimited: async (ms) => rateLimited.push(ms) },
+    now: () => clock,
+  });
+  const first = await source.getStates({ lat: 37.7, lon: -122.4, altM: 25_000_000 });
+  assert.equal(first.source, 'adsb.lol');
+  assert.equal(first.fallback, false);
+  assert.match(first.coverage, /5000 nm/);
+  assert.match(calls.at(-1).url, /\/dist\/5000$/);
+  assert.deepEqual(rateLimited, [3_600_000]);
+  const openskyCalls = () => calls.filter((call) => call.url.includes('opensky')).length;
+  assert.equal(openskyCalls(), 1);
+
+  clock += 60_000;
+  const second = await source.getStates({ lat: 37.7, lon: -122.4 });
+  assert.equal(second.source, 'adsb.lol');
+  assert.equal('fallback' in second, false);
+  assert.equal(openskyCalls(), 1);
+  await assert.rejects(source.getStates({}), (error) => {
+    assert.equal(error.retryAfterMs, 3_540_000);
+    return true;
+  });
+
+  clock += 3_600_000;
+  await source.getStates({ lat: 37.7, lon: -122.4 });
+  assert.equal(openskyCalls(), 2);
 });
 
 test('flights direct reports registry refusal honestly and feeds the governor', async () => {

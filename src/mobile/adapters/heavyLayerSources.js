@@ -356,6 +356,7 @@ export function createFlightsDirectLayerSource({
       const states = await direct.getStates({
         lat: Number.isFinite(query.latitude) ? query.latitude : null,
         lon: Number.isFinite(query.longitude) ? query.longitude : null,
+        altM: Number.isFinite(query.altitudeM) ? query.altitudeM : null,
         signal,
       });
       signal?.throwIfAborted();
@@ -364,10 +365,13 @@ export function createFlightsDirectLayerSource({
           { time: states.time, states: states.states },
           {
             source: states.source,
-            coverage: 'worldwide upstream snapshot',
+            coverage: states.coverage || 'worldwide upstream snapshot',
             now: Date.now(),
           },
         ),
+        ...(typeof states.fallback === 'boolean'
+          ? { fallback: states.fallback }
+          : {}),
         status: 200,
       };
     },

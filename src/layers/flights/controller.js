@@ -19,6 +19,7 @@ export function createController({
       ? {
           latitude: Cesium.Math.toDegrees(cartographic.latitude),
           longitude: Cesium.Math.toDegrees(cartographic.longitude),
+          altitudeM: cartographic.height,
         }
       : {};
   }
