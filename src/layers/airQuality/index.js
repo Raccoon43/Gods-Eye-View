@@ -210,7 +210,9 @@ export function createAirQualityLayer({ source, overlayHost } = {}) {
      * the rest. Coverage is stated plainly because this layer is not global.
      */
     getRowControls() {
-      const provider = AIR_QUALITY_PROVIDERS.eccc;
+      const provider = _readings.some((r) => r.provider === 'openMeteo')
+        ? AIR_QUALITY_PROVIDERS.openMeteo
+        : AIR_QUALITY_PROVIDERS.eccc;
       const inView = readingsInView(_readings, viewRectangle(), READOUT_LIMIT);
       const newest = _readings.reduce(
         (max, reading) => Math.max(max, reading.observedMs || 0),

@@ -12,6 +12,7 @@ import {
   asUnavailable,
   isUpstreamRefusal,
 } from '../sourcePolicy.js';
+import { fetchJtwcStorms } from './jtwcDirect.js';
 
 /**
  * Keyless on-device static feeds: fire perimeters (NIFC WFIGS), cyclones
@@ -136,9 +137,13 @@ export const CYCLONE_STATUS_CAP_BYTES = 128 * 1024;
 
 const CYCLONE_COVERAGE =
   'Atlantic and eastern/central North Pacific; not worldwide cyclone coverage.';
-const CYCLONE_SOURCE = 'NOAA NHC / CPHC';
+const CYCLONE_COVERAGE_JTWC =
+  'West Pacific, Indian Ocean and Southern Hemisphere from JTWC, without forecast cones.';
+const CYCLONE_COVERAGE_ALL =
+  'Atlantic and Pacific from NHC/CPHC; West Pacific, Indian Ocean and Southern Hemisphere from JTWC, without forecast cones.';
+const CYCLONE_SOURCE = 'NOAA NHC / CPHC, US Navy JTWC';
 const CYCLONE_ATTRIBUTION =
-  'NOAA/NWS National Hurricane Center / Central Pacific Hurricane Center';
+  'NOAA/NWS National Hurricane Center / Central Pacific Hurricane Center; US Navy/Air Force Joint Typhoon Warning Center';
 
 function invalidCyclone() {
   return new Error('invalid_cyclone_data');
@@ -460,66 +465,77 @@ export function createCycloneDirectSource({
     return payload;
   }
 
+  /** Read the NHC status plus GIS geometry into storm rows. */
+  async function nhcStorms(signal, nowMs) {
+    const status = await upstream(
+      CYCLONE_STATUS_URL,
+      CYCLONE_STATUS_CAP_BYTES,
+      signal,
+    );
+    let storms = parseCycloneStatus(status, nowMs);
+    if (storms.length) {
+      try {
+        const collections = [];
+        for (const spec of CYCLONE_GIS_LAYERS) {
+          collections.push(
+            await upstream(cycloneLayerUrl(spec), spec.cap, signal),
+          );
+        }
+        storms = attachCycloneGeometry(storms, collections);
+      } catch {
+        signal?.throwIfAborted();
+        storms = storms.map((storm) => ({
+          ...storm,
+          geometryStatus: 'unavailable',
+        }));
+      }
+    }
+    return storms;
+  }
+
   return {
     /**
-     * Read the NHC status plus GIS geometry into the layer snapshot shape.
+     * Read NHC and JTWC independently into the layer snapshot shape, so
+     * either agency can fail without hiding the other's storms.
      * @param {{ signal?: AbortSignal }} options Caller signal.
      * @returns {Promise<object>} Validated snapshot, or honest unavailable.
      */
     async getSnapshot({ signal } = {}) {
       const nowMs = now();
-      let status;
-      try {
-        status = await upstream(
-          CYCLONE_STATUS_URL,
-          CYCLONE_STATUS_CAP_BYTES,
-          signal,
-        );
-      } catch (error) {
-        if (isUpstreamRefusal(error)) {
-          return {
-            schemaVersion: 1,
-            source: CYCLONE_SOURCE,
-            attribution: CYCLONE_ATTRIBUTION,
-            coverage: CYCLONE_COVERAGE,
-            fetchedAt: nowMs,
-            stale: false,
-            unavailable: UPSTREAM_NOT_ALLOWED,
-            reason: 'Cyclone upstream not allowed on this device',
-            storms: [],
-          };
-        }
-        throw error;
-      }
-      let storms = parseCycloneStatus(status, nowMs);
-      if (storms.length) {
-        try {
-          const collections = [];
-          for (const spec of CYCLONE_GIS_LAYERS) {
-            collections.push(
-              await upstream(cycloneLayerUrl(spec), spec.cap, signal),
-            );
-          }
-          storms = attachCycloneGeometry(storms, collections);
-        } catch {
-          signal?.throwIfAborted();
-          storms = storms.map((storm) => ({
-            ...storm,
-            geometryStatus: 'unavailable',
-          }));
-        }
-      }
+      const [nhc, jtwc] = await Promise.allSettled([
+        nhcStorms(signal, nowMs),
+        fetchJtwcStorms({ fetchImpl, signal, nowMs }),
+      ]);
       signal?.throwIfAborted();
-      return validateCycloneSnapshot({
+      const nhcOk = nhc.status === 'fulfilled';
+      const jtwcOk = jtwc.status === 'fulfilled';
+      const header = {
         schemaVersion: 1,
         source: CYCLONE_SOURCE,
         attribution: CYCLONE_ATTRIBUTION,
-        coverage: CYCLONE_COVERAGE,
         fetchedAt: nowMs,
         stale: false,
+      };
+      if (!nhcOk && !jtwc.value?.length) {
+        if (!isUpstreamRefusal(nhc.reason)) throw nhc.reason;
+        return {
+          ...header,
+          coverage: CYCLONE_COVERAGE,
+          unavailable: UPSTREAM_NOT_ALLOWED,
+          reason: 'Cyclone upstream not allowed on this device',
+          storms: [],
+        };
+      }
+      return validateCycloneSnapshot({
+        ...header,
+        coverage: !nhcOk
+          ? CYCLONE_COVERAGE_JTWC
+          : jtwcOk
+            ? CYCLONE_COVERAGE_ALL
+            : CYCLONE_COVERAGE,
         unavailable: false,
         reason: null,
-        storms,
+        storms: [...(nhcOk ? nhc.value : []), ...(jtwcOk ? jtwc.value : [])],
       });
     },
   };
@@ -698,6 +714,14 @@ export function createRadioDirectSource({
     throw lastError || new Error('No Radio Browser mirror is available');
   }
 
+  // shortcut: a point near Bandar Seri Begawan, not the station's location;
+  // upgrade if Radio Browser gains geotags for Brunei. Stations are nudged
+  // apart so each pin stays tappable.
+  const placeBruneiStation = (row, index) =>
+    Number.isFinite(row?.geo_lat) && Number.isFinite(row?.geo_long)
+      ? row
+      : { ...row, geo_lat: 4.89 + index * 0.01, geo_long: 114.94 };
+
   return {
     /**
      * Read the station directory (one broad query; rows normalized with the
@@ -728,10 +752,33 @@ export function createRadioDirectSource({
       if (!Array.isArray(rows)) {
         throw new Error('Radio Browser catalog payload was not an array');
       }
-      const stations = rows
-        .map(normalizeRadioBrowserStation)
-        .filter(Boolean)
-        .map(publicRadioStation);
+      // Radio Browser holds Brunei's stations without coordinates, so the
+      // geotagged query above can never return them.
+      let bruneiRows = [];
+      try {
+        const query = new URLSearchParams({
+          countrycode: 'BN',
+          is_https: 'true',
+          hidebroken: 'true',
+          limit: '50',
+        });
+        const found = await fetchFromMirrors(`/json/stations/search?${query}`, {
+          signal,
+        });
+        if (Array.isArray(found)) bruneiRows = found.map(placeBruneiStation);
+      } catch {
+        // The main directory stands on its own when this extra query fails.
+        signal?.throwIfAborted();
+      }
+      const stations = [
+        ...new Map(
+          [...rows, ...bruneiRows]
+            .map(normalizeRadioBrowserStation)
+            .filter(Boolean)
+            .map(publicRadioStation)
+            .map((station) => [station.id, station]),
+        ).values(),
+      ];
       return {
         stations,
         updatedAt: new Date().toISOString(),

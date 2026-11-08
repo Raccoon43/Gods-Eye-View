@@ -60,7 +60,8 @@ test('the complete Realtime tool payload pins the manifest-generated layer relea
     // absolute with its -45 default, with steps sent as a direction.
     // Fork event layers (disaster alerts, space weather, internet outages,
     // airport delays) extend the generated layer enums.
-    'f46c914595154bb59ece2fe434cd97569ea0ec8e525965cc048a55d070a8bd9d',
+    // Global radar, infrared satellite, fire hotspots and bus stops do too.
+    'ed50e0023d11b772e45043a2ba35219a1b139e12b2110859557cc41bb7b10a4a',
   );
 });
 

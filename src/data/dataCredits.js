@@ -184,6 +184,14 @@ export const DATA_CREDITS = [
       'Data © OpenStreetMap contributors (ODbL)',
   },
   {
+    key: 'rainviewer',
+    html: 'Global radar: <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>',
+  },
+  {
+    key: 'jtwc',
+    html: 'West Pacific, Indian Ocean and Southern Hemisphere cyclones: US Navy/Air Force Joint Typhoon Warning Center',
+  },
+  {
     key: 'nasa-gibs',
     html:
       'Recent imagery: We acknowledge the use of imagery provided by services from ' +

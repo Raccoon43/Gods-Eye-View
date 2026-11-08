@@ -2,9 +2,11 @@ import { createLocalGeoJsonLayer } from './localGeojsonCore.js';
 import { INFRASTRUCTURE_DATA_URLS } from '../sources/infrastructureData.js';
 
 /**
- * Create fresh datacenter and dam layers without starting or loading them.
+ * Create fresh datacenter, dam and bus stop layers without starting or loading
+ * them.
  * @param {object} services Caller-owned context, overlay and render operations.
- * @returns {object[]} Datacenters then dams, with stable standalone identities.
+ * @returns {object[]} Datacenters, dams, then bus stops, with stable standalone
+ *   identities.
  */
 export function createInfrastructureLayers(services) {
   const datacentersUrl = INFRASTRUCTURE_DATA_URLS['local-datacenters'];
@@ -41,5 +43,21 @@ export function createInfrastructureLayers(services) {
     services,
   );
 
-  return [datacenters, dams];
+  // Labels stay off: the overlay allocation worker hard-codes the two
+  // layers above, and a stop's name is available on selection.
+  const transitStops = createLocalGeoJsonLayer(
+    {
+      id: 'transit-stops',
+      url: INFRASTRUCTURE_DATA_URLS['transit-stops'],
+      name: 'Bus Stops',
+      color: '#ffb000',
+      icon: '▪',
+      source: 'OpenStreetMap',
+      osmDerived: true,
+      labels: false,
+    },
+    services,
+  );
+
+  return [datacenters, dams, transitStops];
 }

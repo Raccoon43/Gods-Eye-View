@@ -12,8 +12,8 @@
  * network can be added without retrofitting a shared numeric meaning that does
  * not exist.
  *
- * Only ECCC's AQHI is implemented here; `AIR_QUALITY_PROVIDERS` is the seam a
- * later provider registers against.
+ * ECCC's AQHI and Open-Meteo's modelled US AQI are registered here;
+ * `AIR_QUALITY_PROVIDERS` is the seam a later provider registers against.
  */
 // A portable export (package.json): no i18n here. The labels stay English data;
 // the Weather card (index.js) shows them translated.
@@ -120,6 +120,20 @@ export const AIR_QUALITY_PROVIDERS = Object.freeze({
       Object.freeze({ id: 'low', max: 3 }),
       Object.freeze({ id: 'moderate', max: 6 }),
       Object.freeze({ id: 'high', max: 10 }),
+      Object.freeze({ id: 'very-high', max: Infinity }),
+    ]),
+  }),
+  openMeteo: Object.freeze({
+    id: 'openMeteo',
+    scale: 'US AQI',
+    label: msg('Air quality'),
+    network: 'Open-Meteo (CAMS model)',
+    coverage: msg('Brunei and nearby towns · modelled, not station readings'),
+    /** US EPA breakpoints folded into the four shared bands. */
+    bands: Object.freeze([
+      Object.freeze({ id: 'low', max: 50 }),
+      Object.freeze({ id: 'moderate', max: 100 }),
+      Object.freeze({ id: 'high', max: 200 }),
       Object.freeze({ id: 'very-high', max: Infinity }),
     ]),
   }),

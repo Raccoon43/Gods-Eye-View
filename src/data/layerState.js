@@ -649,6 +649,11 @@ export const LAYER_STATE_REGISTRY = Object.freeze([
   }),
   Object.freeze({ id: 'earthquakes', token: 'e', disposition: 'enabled-only' }),
   Object.freeze({
+    id: 'fire-hotspots',
+    token: '06',
+    disposition: 'enabled-only',
+  }),
+  Object.freeze({
     id: 'fire-perimeters',
     token: '2',
     disposition: 'enabled-only',
@@ -658,6 +663,11 @@ export const LAYER_STATE_REGISTRY = Object.freeze([
     token: 'f',
     disposition: 'enabled+options',
     optionOwner: 'flights',
+  }),
+  Object.freeze({
+    id: 'global-radar',
+    token: '04',
+    disposition: 'enabled-only',
   }),
   Object.freeze({
     id: 'gnss-integrity',
@@ -720,6 +730,11 @@ export const LAYER_STATE_REGISTRY = Object.freeze([
     disposition: 'enabled-only',
   }),
   Object.freeze({
+    id: 'satellite-ir',
+    token: '05',
+    disposition: 'enabled-only',
+  }),
+  Object.freeze({
     id: 'satellites',
     token: 's',
     disposition: 'enabled+options',
@@ -750,6 +765,11 @@ export const LAYER_STATE_REGISTRY = Object.freeze([
     optionOwner: 'traffic',
   }),
   Object.freeze({ id: 'transit', token: 'j', disposition: 'enabled-only' }),
+  Object.freeze({
+    id: 'transit-stops',
+    token: '07',
+    disposition: 'enabled-only',
+  }),
   Object.freeze({
     id: 'weather-cyclones',
     token: 'y',

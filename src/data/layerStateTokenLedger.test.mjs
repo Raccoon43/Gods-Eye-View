@@ -105,6 +105,10 @@ const LATER_IDS = [
   'space-weather',
   'internet-outages',
   'airport-delays',
+  'global-radar',
+  'satellite-ir',
+  'fire-hotspots',
+  'transit-stops',
 ];
 const preWildlifeRows = reservationRows.filter(
   ([id]) => !LATER_IDS.includes(id),
@@ -147,7 +151,7 @@ test('reservation ledger is complete, pinned, and rejects duplicate or malformed
     { ...parseLayerStateTokenReservations(reservationRows) },
     { ...LAYER_STATE_TOKEN_RESERVATIONS },
   );
-  assert.equal(Object.keys(LAYER_STATE_TOKEN_RESERVATIONS).length, 40);
+  assert.equal(Object.keys(LAYER_STATE_TOKEN_RESERVATIONS).length, 44);
   assert.deepEqual(
     { ...LAYER_STATE_TOKEN_RESERVATIONS },
     {
@@ -164,6 +168,10 @@ test('reservation ledger is complete, pinned, and rejects duplicate or malformed
       'disaster-alerts': '00',
       'internet-outages': '02',
       'space-weather': '01',
+      'global-radar': '04',
+      'satellite-ir': '05',
+      'fire-hotspots': '06',
+      'transit-stops': '07',
     },
   );
   assert.throws(
@@ -189,9 +197,9 @@ test('reservation ledger is complete, pinned, and rejects duplicate or malformed
     /Duplicate layer-state token reservation/,
   );
   assert.equal(
-    parseLayerStateTokenReservations([...reservationRows, ['future', '04']])
+    parseLayerStateTokenReservations([...reservationRows, ['future', '08']])
       .future,
-    '04',
+    '08',
   );
   assert.throws(
     () =>
@@ -413,19 +421,19 @@ test('an isolated valid two-character fixture round-trips an l field beyond the 
 test('checker reads a complete future base ledger and rejects retired-token reuse', () => {
   withPublishedBase(
     {
-      rows: [...reservationRows, ['retired-layer', '04']],
+      rows: [...reservationRows, ['retired-layer', '08']],
       source:
-        'export const LAYER_STATE_TOKEN_RESERVATIONS = Object.freeze({ ["retired-layer"]: "04" });\n',
+        'export const LAYER_STATE_TOKEN_RESERVATIONS = Object.freeze({ ["retired-layer"]: "08" });\n',
     },
     (cwd) => {
       const published = readPublishedLayerStateReservations('HEAD', cwd);
-      assert.equal(Object.keys(published).length, 41);
-      assert.equal(published['retired-layer'], '04');
+      assert.equal(Object.keys(published).length, 45);
+      assert.equal(published['retired-layer'], '08');
       assert.throws(
         () =>
           validateLayerStateAllocations(published, {
             ...LAYER_STATE_TOKEN_RESERVATIONS,
-            newcomer: '04',
+            newcomer: '08',
           }),
         /changed or removed/,
       );

@@ -3219,5 +3219,10 @@
   "Internet Outages": "Internetausfälle",
   "US Airport Delays": "Verspätungen an US-Flughäfen",
   "INTEL FEED": "LAGEFEED",
-  "Turn on Earthquakes or an Events layer to list alerts here.": "Schalte Erdbeben oder eine Ereignisebene ein, um hier Warnungen zu sehen."
+  "Turn on Earthquakes or an Events layer to list alerts here.": "Schalte Erdbeben oder eine Ereignisebene ein, um hier Warnungen zu sehen.",
+  "Brunei and nearby towns · modelled, not station readings": "Brunei und nahe Städte · modelliert, keine Stationsmesswerte",
+  "Global Radar": "Globales Radar",
+  "Satellite IR": "Infrarot-Satellit",
+  "Fire Hotspots": "Brand-Hotspots",
+  "Bus Stops": "Bushaltestellen"
 }

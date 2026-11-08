@@ -52,6 +52,10 @@ export const LAYER_NAME_KEYS = Object.freeze({
   'alpr-cameras': msg('ALPR Cameras'),
   'sea-marks': msg('Sea Marks'),
   'ski-pistes': msg('Ski Pistes'),
+  'global-radar': msg('Global Radar'),
+  'satellite-ir': msg('Satellite IR'),
+  'fire-hotspots': msg('Fire Hotspots'),
+  'transit-stops': msg('Bus Stops'),
 });
 
 /** The layer panel's own English names, where they differ from the module's. */

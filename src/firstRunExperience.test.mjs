@@ -1049,10 +1049,11 @@ test('the voice TOOL SCHEMA matches the pinned contract — the mission mapping 
   // adds the analyst area scopes and the osm-places layer.
   // control_cockpit states the own-layer entry rule (Contacts not required).
   // Fork event layers extend the generated layer enums and alias hint.
-  assert.equal(block.length, 31807, 'serialized tool schema length drifted');
+  // Global radar, infrared satellite, fire hotspots and bus stops do too.
+  assert.equal(block.length, 32027, 'serialized tool schema length drifted');
   assert.equal(
     crypto.createHash('sha256').update(block).digest('hex'),
-    'baa5976d6e1136083801fddcf4fa7b1f590400cfa54518bfcd957e799bb42c5d',
+    '1e97d66acb252751f952f912a6c9e741d77ad3ca50f9003282e58d161606cc60',
     'the first-run missions must ride EXISTING tools: no schema edit, no cache bust',
   );
   const instructions = fs.readFileSync(

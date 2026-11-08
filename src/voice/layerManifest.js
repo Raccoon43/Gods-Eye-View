@@ -84,6 +84,30 @@ const layers = [
     noQuery: 'raster tile overlay; no countable records',
   },
   {
+    id: 'global-radar',
+    aliases: ['world radar'],
+    context: false,
+    noQuery: 'raster tile overlay; no countable records',
+  },
+  {
+    id: 'satellite-ir',
+    aliases: ['himawari'],
+    context: false,
+    noQuery: 'raster tile overlay; no countable records',
+  },
+  {
+    id: 'fire-hotspots',
+    aliases: ['heat spots'],
+    context: false,
+    noQuery: 'raster tile overlay; no countable records',
+  },
+  {
+    id: 'transit-stops',
+    aliases: ['bus stops'],
+    context: false,
+    noQuery: 'bundled stop points; no analyst query surface',
+  },
+  {
     id: 'flights',
     track: true,
     aliases: ['planes', 'aircraft', 'air traffic'],

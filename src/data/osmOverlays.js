@@ -20,10 +20,44 @@ import { NO_IMAGERY_HOST, resolveImageryHost } from '../maps/imageryHost.js';
  * `maps/imageryHost.js`): the globe on the OSM and Bing stacks, the Google
  * Photorealistic tileset's own `imageryLayers` on Google 3D. Only a stack with
  * neither leaves them hidden, and the row says so.
+ *
+ * Global Radar, Satellite IR and Fire Hotspots use the same drape for worldwide
+ * weather and fire imagery where the US-only feeds show nothing.
  * @module data/osmOverlays
  */
 
-/** @type {ReadonlyArray<{id:string,name:string,icon:string,source:string,urlTemplate:string,credit:string,maximumLevel:number}>} */
+const RAINVIEWER_MAPS = 'https://api.rainviewer.com/public/weather-maps.json';
+
+/** Latest-available GIBS Web Mercator WMS layer as a Cesium URL template. */
+function gibsTemplate(layer) {
+  return (
+    'https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0' +
+    `&LAYERS=${layer}&STYLES=&CRS=EPSG:3857` +
+    '&BBOX={westProjected},{southProjected},{eastProjected},{northProjected}' +
+    '&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=true'
+  );
+}
+
+/**
+ * Tile template for RainViewer's newest past radar frame.
+ * @param {object} payload Parsed weather-maps.json.
+ * @returns {string} Cesium URL template.
+ */
+export function rainViewerTemplate(payload) {
+  const host = payload?.host;
+  const path = payload?.radar?.past?.at(-1)?.path;
+  if (!/^https:\/\/[\w.-]+$/.test(host) || !/^\/[\w/-]+$/.test(path))
+    throw new Error('Malformed RainViewer response');
+  return `${host}${path}/256/{z}/{x}/{y}/2/1_1.png`;
+}
+
+async function resolveRainViewerTemplate(fetchImpl) {
+  const response = await fetchImpl(RAINVIEWER_MAPS);
+  if (!response.ok) throw new Error(`RainViewer HTTP ${response.status}`);
+  return rainViewerTemplate(await response.json());
+}
+
+/** @type {ReadonlyArray<{id:string,name:string,icon:string,source:string,urlTemplate:string|null,resolveUrlTemplate?:Function,refreshMs?:number,credit:string,maximumLevel:number}>} */
 export const OSM_OVERLAYS = Object.freeze([
   Object.freeze({
     id: 'sea-marks',
@@ -46,6 +80,37 @@ export const OSM_OVERLAYS = Object.freeze([
     credit:
       'Ski pistes © www.opensnowmap.org (CC BY-SA) · Data © OpenStreetMap contributors (ODbL)',
     maximumLevel: 18,
+  }),
+  Object.freeze({
+    id: 'global-radar',
+    name: 'Global Radar',
+    icon: '🌧',
+    source: 'RainViewer',
+    urlTemplate: null,
+    resolveUrlTemplate: resolveRainViewerTemplate,
+    // Frame paths expire after about two hours and a new one lands every ten
+    // minutes.
+    refreshMs: 600_000,
+    credit: 'Radar © RainViewer',
+    maximumLevel: 7,
+  }),
+  Object.freeze({
+    id: 'satellite-ir',
+    name: 'Satellite IR',
+    icon: '🛰',
+    source: 'NASA GIBS / JMA Himawari',
+    urlTemplate: gibsTemplate('Himawari_AHI_Band13_Clean_Infrared'),
+    credit: 'Infrared imagery: NASA GIBS, JMA Himawari AHI',
+    maximumLevel: 6,
+  }),
+  Object.freeze({
+    id: 'fire-hotspots',
+    name: 'Fire Hotspots',
+    icon: '🔥',
+    source: 'NASA GIBS / VIIRS',
+    urlTemplate: gibsTemplate('VIIRS_NOAA20_Thermal_Anomalies_375m_All'),
+    credit: 'Thermal anomalies: NASA GIBS, VIIRS NOAA-20',
+    maximumLevel: 9,
   }),
 ]);
 
@@ -70,6 +135,7 @@ export function createOsmOverlayLayer(
         maximumLevel: descriptor.maximumLevel,
       }),
     createImageryLayer = (provider) => new Cesium.ImageryLayer(provider),
+    fetchImpl = (...args) => globalThis.fetch(...args),
   } = {},
 ) {
   if (!OSM_OVERLAYS.includes(overlay))
@@ -81,6 +147,9 @@ export function createOsmOverlayLayer(
   let hostInfo = { collection: null, kind: 'none' };
   /** The imagery layer this instance owns while enabled, and where it sits. */
   let owned = null;
+  let template = overlay.urlTemplate;
+  let resolving = null;
+  let resolveError = null;
 
   const usable = (collection) => collection && !collection.isDestroyed?.();
 
@@ -103,15 +172,39 @@ export function createOsmOverlayLayer(
     );
   }
 
+  /** Fetch a time-limited overlay's current template and swap to it. */
+  function refreshTemplate() {
+    resolving ||= overlay
+      .resolveUrlTemplate(fetchImpl)
+      .then((next) => {
+        resolveError = null;
+        if (!enabled || next === template) return;
+        template = next;
+        detach(true);
+        sync();
+      })
+      .catch((error) => {
+        resolveError = error.message;
+      })
+      .finally(() => {
+        resolving = null;
+      });
+    return resolving;
+  }
+
   /** Create, move or drop the owned imagery layer to match the state. */
   function sync() {
     if (!viewer) return;
     hostInfo = enabled ? resolveHost() : { collection: null, kind: 'none' };
     if (!enabled) {
       detach(true);
+    } else if (!template) {
+      void refreshTemplate();
     } else {
       owned ||= {
-        layer: createImageryLayer(createProvider(overlay)),
+        layer: createImageryLayer(
+          createProvider({ ...overlay, urlTemplate: template }),
+        ),
         collection: null,
       };
       if (owned.collection !== hostInfo.collection) {
@@ -131,7 +224,7 @@ export function createOsmOverlayLayer(
     name: overlay.name,
     icon: overlay.icon,
     source: overlay.source,
-    updateInterval: 0,
+    updateInterval: overlay.refreshMs ?? 0,
     init(nextViewer) {
       viewer = nextViewer;
     },
@@ -151,9 +244,12 @@ export function createOsmOverlayLayer(
     },
     disable() {
       enabled = false;
+      resolveError = null;
+      if (overlay.resolveUrlTemplate) template = null;
       sync();
     },
-    update() {
+    async update() {
+      if (enabled && overlay.resolveUrlTemplate) await refreshTemplate();
       return true;
     },
     getStats() {
@@ -165,7 +261,7 @@ export function createOsmOverlayLayer(
       }
       return {
         count: enabled ? 1 : 0,
-        error: osmOverlayHiddenReason(enabled, hostInfo.kind),
+        error: osmOverlayHiddenReason(enabled, hostInfo.kind) ?? resolveError,
       };
     },
     /** Owned layer count and host kind, for tests and live gates. */

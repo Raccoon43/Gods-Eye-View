@@ -3369,5 +3369,10 @@
   "Internet Outages": "Збої інтернету",
   "US Airport Delays": "Затримки в аеропортах США",
   "INTEL FEED": "РОЗВІДЗВЕДЕННЯ",
-  "Turn on Earthquakes or an Events layer to list alerts here.": "Увімкніть «Землетруси» або шар подій, щоб бачити сповіщення тут."
+  "Turn on Earthquakes or an Events layer to list alerts here.": "Увімкніть «Землетруси» або шар подій, щоб бачити сповіщення тут.",
+  "Brunei and nearby towns · modelled, not station readings": "Бруней і найближчі міста · модельовані дані, не показники станцій",
+  "Global Radar": "Глобальний радар",
+  "Satellite IR": "Інфрачервоний супутник",
+  "Fire Hotspots": "Осередки пожеж",
+  "Bus Stops": "Автобусні зупинки"
 }

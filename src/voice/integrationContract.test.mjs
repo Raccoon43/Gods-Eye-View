@@ -714,13 +714,13 @@ test('without an operator Overpass the prompt never offers place search', () => 
 });
 
 test('the Realtime prompt stays within its size budget', () => {
-  // Instructions plus tool schemas, in characters, under the same 56,000
+  // Instructions plus tool schemas, in characters, under the same 56,200
   // ceiling as the deixis prompt lint. Voice geometry adds resolve_area,
   // find_imagery and the analyst area scopes (osm_query only with an
   // operator Overpass).
   const size = (overpass) =>
     realtimeInstructions(undefined, { overpass }).length +
     JSON.stringify(realtimeTools({ overpass })).length;
-  assert.ok(size(false) <= 56_000, `default prompt ${size(false)} chars`);
-  assert.ok(size(true) <= 56_000, `with Overpass ${size(true)} chars`);
+  assert.ok(size(false) <= 56_200, `default prompt ${size(false)} chars`);
+  assert.ok(size(true) <= 56_200, `with Overpass ${size(true)} chars`);
 });

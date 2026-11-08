@@ -53,6 +53,8 @@ import {
   createRadioDirectSource,
 } from '../mobile/adapters/staticFeedsDirect.js';
 import { createMapillaryDirectSource } from '../mobile/adapters/tileFeedsDirect.js';
+import { createOpenMeteoAirQualitySource } from '../mobile/adapters/airQualityDirect.js';
+import { createEcccAirQualitySource } from '../layers/airQuality/source.js';
 export { createReferenceSources as createStandaloneReferenceSources } from '../sources/reference.js';
 
 /** Select standalone providers without starting their acquisition. */
@@ -126,6 +128,10 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
     ...(useDirect
       ? {
           'fire-perimeters': createFirePerimeterDirectSource(transport),
+          'air-quality': createOpenMeteoAirQualitySource({
+            ...transport,
+            alongside: createEcccAirQualitySource(),
+          }),
           'drone-airspace': smallFeeds
             ? createDroneAirspaceSource(smallFeeds)
             : null,

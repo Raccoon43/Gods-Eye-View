@@ -5,6 +5,7 @@ import {
   createOsmOverlayLayer,
   createOsmOverlayLayers,
   osmOverlayHiddenReason,
+  rainViewerTemplate,
 } from './osmOverlays.js';
 import { NO_IMAGERY_HOST } from '../maps/imageryHost.js';
 
@@ -49,7 +50,7 @@ function fakeMapStack() {
   };
 }
 
-function setup(overlay = OSM_OVERLAYS[0]) {
+function setup(overlay = OSM_OVERLAYS[0], options = {}) {
   const globe = fakeCollection();
   const viewer = {
     imageryLayers: globe,
@@ -63,6 +64,7 @@ function setup(overlay = OSM_OVERLAYS[0]) {
       created.push(imagery);
       return imagery;
     },
+    ...options,
   });
   const mapStack = fakeMapStack();
   layer.init(viewer);
@@ -70,12 +72,12 @@ function setup(overlay = OSM_OVERLAYS[0]) {
   return { layer, viewer, globe, created, mapStack };
 }
 
-test('OSM_OVERLAYS: the two shipped layers, each with a tile template and credit', () => {
+test('OSM_OVERLAYS: the shipped layers, OSM ones with a tile template and credit', () => {
   assert.deepEqual(
     OSM_OVERLAYS.map((o) => o.id),
-    ['sea-marks', 'ski-pistes'],
+    ['sea-marks', 'ski-pistes', 'global-radar', 'satellite-ir', 'fire-hotspots'],
   );
-  for (const overlay of OSM_OVERLAYS) {
+  for (const overlay of OSM_OVERLAYS.slice(0, 2)) {
     assert.match(overlay.urlTemplate, /^https:\/\/.*\{z\}.*\{x\}.*\{y\}/);
     assert.match(overlay.credit, /OpenStreetMap contributors \(ODbL\)/);
   }
@@ -90,6 +92,9 @@ test('createOsmOverlayLayers builds one independent layer per overlay', () => {
     [
       ['sea-marks', 'Sea Marks'],
       ['ski-pistes', 'Ski Pistes'],
+      ['global-radar', 'Global Radar'],
+      ['satellite-ir', 'Satellite IR'],
+      ['fire-hotspots', 'Fire Hotspots'],
     ],
   );
   assert.notEqual(createOsmOverlayLayers()[0], layers[0]);
@@ -155,6 +160,60 @@ test('with no surface to drape on the row explains itself, and recovers when one
   mapStack.emit();
   assert.equal(globe.layers.length, 1);
   assert.equal(layer.getStats().error, null);
+});
+
+test('RainViewer payloads give the newest frame, and hostile ones are refused', () => {
+  const host = 'https://tilecache.rainviewer.com';
+  assert.equal(
+    rainViewerTemplate({
+      host,
+      radar: { past: [{ path: '/v2/radar/old' }, { path: '/v2/radar/new' }] },
+    }),
+    `${host}/v2/radar/new/256/{z}/{x}/{y}/2/1_1.png`,
+  );
+  assert.throws(() => rainViewerTemplate({ host, radar: {} }), /Malformed/);
+  assert.throws(
+    () =>
+      rainViewerTemplate({
+        host: 'http://evil.example',
+        radar: { past: [{ path: '/x' }] },
+      }),
+    /Malformed/,
+  );
+});
+
+test('the radar overlay waits for a frame, swaps to newer ones and reports failure', async () => {
+  let path = '/v2/radar/one';
+  let down = false;
+  const fetchImpl = async () => {
+    if (down) throw new Error('offline');
+    return {
+      ok: true,
+      json: async () => ({
+        host: 'https://tiles.example',
+        radar: { past: [{ path }] },
+      }),
+    };
+  };
+  const radar = OSM_OVERLAYS.find((overlay) => overlay.id === 'global-radar');
+  const { layer, globe, created } = setup(radar, { fetchImpl });
+  assert.equal(layer.updateInterval, 600_000);
+
+  layer.enable();
+  assert.equal(globe.layers.length, 0);
+  await layer.update();
+  assert.match(globe.layers[0].provider.descriptor.urlTemplate, /\/one\//);
+
+  path = '/v2/radar/two';
+  await layer.update();
+  assert.equal(created[0].destroyed, true);
+  assert.equal(globe.layers.length, 1);
+  assert.match(globe.layers[0].provider.descriptor.urlTemplate, /\/two\//);
+
+  down = true;
+  await layer.update();
+  assert.equal(globe.layers.length, 1, 'a failed refresh keeps the last frame');
+  assert.equal(layer.getStats().error, 'offline');
 });
 
 test('destroy removes owned imagery and unsubscribes from the map stack', () => {

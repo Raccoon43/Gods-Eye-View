@@ -123,7 +123,7 @@ export function validateCycloneSnapshot(value) {
     budget = { coordinates: 0, points: 0 };
   const storms = value.storms.map((raw) => {
     if (
-      !/^(?:al|ep|cp)\d{6}$/.test(raw?.id) ||
+      !/^(?:al|ep|cp|wp|io|sh)\d{6}$/.test(raw?.id) ||
       seen.has(raw.id) ||
       !['current', 'pending', 'unavailable'].includes(raw.geometryStatus)
     )

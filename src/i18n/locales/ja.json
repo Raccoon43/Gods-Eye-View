@@ -3144,5 +3144,10 @@
   "Internet Outages": "インターネット障害",
   "US Airport Delays": "米国空港の遅延",
   "INTEL FEED": "インテルフィード",
-  "Turn on Earthquakes or an Events layer to list alerts here.": "地震またはイベントレイヤーをオンにすると、ここにアラートが表示されます。"
+  "Turn on Earthquakes or an Events layer to list alerts here.": "地震またはイベントレイヤーをオンにすると、ここにアラートが表示されます。",
+  "Brunei and nearby towns · modelled, not station readings": "ブルネイと周辺の町 · モデル推定値(観測局の実測値ではありません)",
+  "Global Radar": "全球レーダー",
+  "Satellite IR": "赤外線衛星",
+  "Fire Hotspots": "火災ホットスポット",
+  "Bus Stops": "バス停"
 }

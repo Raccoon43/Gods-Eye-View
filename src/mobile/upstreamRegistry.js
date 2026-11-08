@@ -57,7 +57,7 @@ export const FAMILY_HOSTS = Object.freeze({
     paths: [],
   },
   weather: {
-    hosts: ['api.open-meteo.com'],
+    hosts: ['api.open-meteo.com', 'air-quality-api.open-meteo.com'],
     paths: [/^\/v1\//],
   },
   adsbdb: {
@@ -85,6 +85,7 @@ export const FAMILY_HOSTS = Object.freeze({
       'www.nhc.noaa.gov',
       'mapservices.weather.noaa.gov',
       'nowcoast.noaa.gov',
+      'www.metoc.navy.mil',
     ],
     paths: [],
   },

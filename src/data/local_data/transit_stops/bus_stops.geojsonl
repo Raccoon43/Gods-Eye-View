@@ -1,0 +1,130 @@
+{"id":3274910067,"type":"Feature","geometry":{"type":"Point","coordinates":[114.86951,4.846115]},"properties":{"name":"Jalan Bengkurong","tags":{"name":"Jalan Bengkurong"},"osm_id":3274910067}}
+{"id":3276998766,"type":"Feature","geometry":{"type":"Point","coordinates":[115.130325,4.729748]},"properties":{"name":"Bus stop","tags":{},"osm_id":3276998766}}
+{"id":3280744561,"type":"Feature","geometry":{"type":"Point","coordinates":[114.935263,4.920951]},"properties":{"name":"Bus stop","tags":{},"osm_id":3280744561}}
+{"id":3287634230,"type":"Feature","geometry":{"type":"Point","coordinates":[114.825186,4.791944]},"properties":{"name":"Bus stop","tags":{},"osm_id":3287634230}}
+{"id":3293686425,"type":"Feature","geometry":{"type":"Point","coordinates":[115.110981,4.714121]},"properties":{"name":"Bus stop","tags":{},"osm_id":3293686425}}
+{"id":3367438652,"type":"Feature","geometry":{"type":"Point","coordinates":[114.944183,4.938036]},"properties":{"name":"Bus stop","tags":{},"osm_id":3367438652}}
+{"id":3800266375,"type":"Feature","geometry":{"type":"Point","coordinates":[114.942505,4.942968]},"properties":{"name":"Sekolah Menengah Berakas/Jalan Muara","tags":{"name":"Sekolah Menengah Berakas/Jalan Muara"},"osm_id":3800266375}}
+{"id":3800266377,"type":"Feature","geometry":{"type":"Point","coordinates":[114.942398,4.943141]},"properties":{"name":"Sekolah Menengah Berakas/Jalan Muara","tags":{"name":"Sekolah Menengah Berakas/Jalan Muara"},"osm_id":3800266377}}
+{"id":3800266379,"type":"Feature","geometry":{"type":"Point","coordinates":[114.967943,4.88541]},"properties":{"name":"Muzium Brunei/Jalan Kota Batu","tags":{"name":"Muzium Brunei/Jalan Kota Batu"},"osm_id":3800266379}}
+{"id":3800266381,"type":"Feature","geometry":{"type":"Point","coordinates":[114.968467,4.885388]},"properties":{"name":"Muzium Brunei/Jalan Kota Batu","tags":{"name":"Muzium Brunei/Jalan Kota Batu"},"osm_id":3800266381}}
+{"id":3800268229,"type":"Feature","geometry":{"type":"Point","coordinates":[114.917726,4.903808]},"properties":{"name":"Bus stop","tags":{},"osm_id":3800268229}}
+{"id":3800268230,"type":"Feature","geometry":{"type":"Point","coordinates":[114.916977,4.903885]},"properties":{"name":"Pasar Gadong","tags":{"name":"Pasar Gadong"},"osm_id":3800268230}}
+{"id":3800268253,"type":"Feature","geometry":{"type":"Point","coordinates":[114.920911,4.909624]},"properties":{"name":"Bus stop","tags":{},"osm_id":3800268253}}
+{"id":3800268254,"type":"Feature","geometry":{"type":"Point","coordinates":[114.920945,4.909888]},"properties":{"name":"Bus stop","tags":{},"osm_id":3800268254}}
+{"id":3800268906,"type":"Feature","geometry":{"type":"Point","coordinates":[114.926293,4.89977]},"properties":{"name":"Bus stop","tags":{},"osm_id":3800268906}}
+{"id":4210179407,"type":"Feature","geometry":{"type":"Point","coordinates":[115.03616,5.016018]},"properties":{"name":"Simpang 428/Jalan Kota Batu","tags":{"name":"Simpang 428/Jalan Kota Batu"},"osm_id":4210179407}}
+{"id":4210180019,"type":"Feature","geometry":{"type":"Point","coordinates":[114.981949,4.972823]},"properties":{"name":"Bus stop","tags":{},"osm_id":4210180019}}
+{"id":4210180020,"type":"Feature","geometry":{"type":"Point","coordinates":[114.985469,4.976066]},"properties":{"name":"Bus stop","tags":{},"osm_id":4210180020}}
+{"id":4210180021,"type":"Feature","geometry":{"type":"Point","coordinates":[114.995169,4.983755]},"properties":{"name":"Bus stop","tags":{},"osm_id":4210180021}}
+{"id":4210180022,"type":"Feature","geometry":{"type":"Point","coordinates":[114.997337,4.990078]},"properties":{"name":"Bus stop","tags":{},"osm_id":4210180022}}
+{"id":4210218508,"type":"Feature","geometry":{"type":"Point","coordinates":[114.943914,4.88699]},"properties":{"name":"Bus to Miri","tags":{"name":"Bus to Miri"},"osm_id":4210218508}}
+{"id":4359776878,"type":"Feature","geometry":{"type":"Point","coordinates":[114.891812,4.975484]},"properties":{"name":"UBD","tags":{"name":"UBD"},"osm_id":4359776878}}
+{"id":4359776879,"type":"Feature","geometry":{"type":"Point","coordinates":[114.891964,4.975968]},"properties":{"name":"UBD","tags":{"name":"UBD"},"osm_id":4359776879}}
+{"id":4360019533,"type":"Feature","geometry":{"type":"Point","coordinates":[114.899631,4.977401]},"properties":{"name":"UTB;Teratak Puteh","tags":{"name":"UTB;Teratak Puteh"},"osm_id":4360019533}}
+{"id":4360176223,"type":"Feature","geometry":{"type":"Point","coordinates":[114.997986,4.908967]},"properties":{"name":"Bus stop","tags":{},"osm_id":4360176223}}
+{"id":4561587951,"type":"Feature","geometry":{"type":"Point","coordinates":[114.721652,4.818686]},"properties":{"name":"Bus stop","tags":{},"osm_id":4561587951}}
+{"id":4561588036,"type":"Feature","geometry":{"type":"Point","coordinates":[114.729686,4.817042]},"properties":{"name":"Bus stop","tags":{},"osm_id":4561588036}}
+{"id":4833021822,"type":"Feature","geometry":{"type":"Point","coordinates":[114.932165,4.87515]},"properties":{"name":"Jeti 1","tags":{"name":"Jeti 1"},"osm_id":4833021822}}
+{"id":4986692440,"type":"Feature","geometry":{"type":"Point","coordinates":[114.581171,4.748877]},"properties":{"name":"Kampong Keramut","tags":{"name":"Kampong Keramut"},"osm_id":4986692440}}
+{"id":5055505535,"type":"Feature","geometry":{"type":"Point","coordinates":[114.656315,4.804205]},"properties":{"name":"Pekan Tutong","tags":{"name":"Pekan Tutong"},"osm_id":5055505535}}
+{"id":5098974292,"type":"Feature","geometry":{"type":"Point","coordinates":[114.929757,4.898764]},"properties":{"name":"JALAN JAME' ASR","tags":{"name":"JALAN JAME' ASR"},"osm_id":5098974292}}
+{"id":5099008841,"type":"Feature","geometry":{"type":"Point","coordinates":[114.935729,4.901093]},"properties":{"name":"Bus stop","tags":{},"osm_id":5099008841}}
+{"id":5103572635,"type":"Feature","geometry":{"type":"Point","coordinates":[114.897261,4.917059]},"properties":{"name":"Bus stop","tags":{},"osm_id":5103572635}}
+{"id":5103572637,"type":"Feature","geometry":{"type":"Point","coordinates":[114.901497,4.913853]},"properties":{"name":"Bus stop","tags":{},"osm_id":5103572637}}
+{"id":5103647636,"type":"Feature","geometry":{"type":"Point","coordinates":[114.93074,4.893207]},"properties":{"name":"Bus stop","tags":{},"osm_id":5103647636}}
+{"id":5103664455,"type":"Feature","geometry":{"type":"Point","coordinates":[114.930473,4.893256]},"properties":{"name":"Bus stop","tags":{},"osm_id":5103664455}}
+{"id":5103732129,"type":"Feature","geometry":{"type":"Point","coordinates":[114.931297,4.883482]},"properties":{"name":"Bus stop","tags":{},"osm_id":5103732129}}
+{"id":5106029844,"type":"Feature","geometry":{"type":"Point","coordinates":[114.922549,4.909618]},"properties":{"name":"Bus stop","tags":{},"osm_id":5106029844}}
+{"id":5106227337,"type":"Feature","geometry":{"type":"Point","coordinates":[114.931373,4.924645]},"properties":{"name":"Bus stop","tags":{},"osm_id":5106227337}}
+{"id":5106244124,"type":"Feature","geometry":{"type":"Point","coordinates":[114.931607,4.924427]},"properties":{"name":"Bus stop","tags":{},"osm_id":5106244124}}
+{"id":5106244200,"type":"Feature","geometry":{"type":"Point","coordinates":[114.931107,4.91984]},"properties":{"name":"Bus stop","tags":{},"osm_id":5106244200}}
+{"id":5106320144,"type":"Feature","geometry":{"type":"Point","coordinates":[114.940767,4.932243]},"properties":{"name":"Bus stop","tags":{},"osm_id":5106320144}}
+{"id":5107632846,"type":"Feature","geometry":{"type":"Point","coordinates":[114.940622,4.940301]},"properties":{"name":"Jalan Perdana Menteri","tags":{"name":"Jalan Perdana Menteri"},"osm_id":5107632846}}
+{"id":5107833053,"type":"Feature","geometry":{"type":"Point","coordinates":[115.078319,5.034325]},"properties":{"name":"Bus stop","tags":{},"osm_id":5107833053}}
+{"id":5107974421,"type":"Feature","geometry":{"type":"Point","coordinates":[115.067781,5.027319]},"properties":{"name":"Bus stop","tags":{},"osm_id":5107974421}}
+{"id":5107976585,"type":"Feature","geometry":{"type":"Point","coordinates":[114.885818,4.901406]},"properties":{"name":"Bus stop","tags":{},"osm_id":5107976585}}
+{"id":5113501610,"type":"Feature","geometry":{"type":"Point","coordinates":[115.02304,4.987776]},"properties":{"name":"Bus stop","tags":{},"osm_id":5113501610}}
+{"id":5113502218,"type":"Feature","geometry":{"type":"Point","coordinates":[115.023364,4.990597]},"properties":{"name":"Bus stop","tags":{},"osm_id":5113502218}}
+{"id":5113590574,"type":"Feature","geometry":{"type":"Point","coordinates":[115.021096,4.971413]},"properties":{"name":"Bus stop","tags":{},"osm_id":5113590574}}
+{"id":5255486421,"type":"Feature","geometry":{"type":"Point","coordinates":[114.861195,4.873159]},"properties":{"name":"Bus stop","tags":{},"osm_id":5255486421}}
+{"id":5330471822,"type":"Feature","geometry":{"type":"Point","coordinates":[114.833718,4.935388]},"properties":{"name":"JPMC Free Shuttle Pick up - Drop off Point","tags":{"name":"JPMC Free Shuttle Pick up - Drop off Point"},"osm_id":5330471822}}
+{"id":5338148021,"type":"Feature","geometry":{"type":"Point","coordinates":[115.064865,5.014894]},"properties":{"name":"Serasa Passenger and Car Ferry Terminal","tags":{"name":"Serasa Passenger and Car Ferry Terminal"},"osm_id":5338148021}}
+{"id":5472631722,"type":"Feature","geometry":{"type":"Point","coordinates":[114.930038,4.901169]},"properties":{"name":"Taxi Boat Pier","tags":{"name":"Taxi Boat Pier"},"osm_id":5472631722}}
+{"id":6825150385,"type":"Feature","geometry":{"type":"Point","coordinates":[115.00185,4.995801]},"properties":{"name":"Bus stop","tags":{},"osm_id":6825150385}}
+{"id":6825150485,"type":"Feature","geometry":{"type":"Point","coordinates":[114.989284,4.918411]},"properties":{"name":"Bus stop","tags":{},"osm_id":6825150485}}
+{"id":9131910814,"type":"Feature","geometry":{"type":"Point","coordinates":[114.257744,4.596943]},"properties":{"name":"Bus stop","tags":{},"osm_id":9131910814}}
+{"id":9131928224,"type":"Feature","geometry":{"type":"Point","coordinates":[114.279467,4.602629]},"properties":{"name":"Bus stop","tags":{},"osm_id":9131928224}}
+{"id":9143435386,"type":"Feature","geometry":{"type":"Point","coordinates":[114.288999,4.605948]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143435386}}
+{"id":9143435415,"type":"Feature","geometry":{"type":"Point","coordinates":[114.280019,4.60294]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143435415}}
+{"id":9143441188,"type":"Feature","geometry":{"type":"Point","coordinates":[114.298912,4.609334]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441188}}
+{"id":9143441195,"type":"Feature","geometry":{"type":"Point","coordinates":[114.287876,4.605502]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441195}}
+{"id":9143441196,"type":"Feature","geometry":{"type":"Point","coordinates":[114.287043,4.605303]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441196}}
+{"id":9143441197,"type":"Feature","geometry":{"type":"Point","coordinates":[114.285803,4.604799]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441197}}
+{"id":9143441198,"type":"Feature","geometry":{"type":"Point","coordinates":[114.285376,4.60474]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441198}}
+{"id":9143441199,"type":"Feature","geometry":{"type":"Point","coordinates":[114.282404,4.603733]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441199}}
+{"id":9143441200,"type":"Feature","geometry":{"type":"Point","coordinates":[114.276814,4.601766]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441200}}
+{"id":9143441201,"type":"Feature","geometry":{"type":"Point","coordinates":[114.269326,4.599221]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441201}}
+{"id":9143441202,"type":"Feature","geometry":{"type":"Point","coordinates":[114.26751,4.598612]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441202}}
+{"id":9143441203,"type":"Feature","geometry":{"type":"Point","coordinates":[114.267007,4.598529]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441203}}
+{"id":9143441204,"type":"Feature","geometry":{"type":"Point","coordinates":[114.262478,4.59775]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441204}}
+{"id":9143441205,"type":"Feature","geometry":{"type":"Point","coordinates":[114.261989,4.59759]},"properties":{"name":"Bus stop","tags":{},"osm_id":9143441205}}
+{"id":9162297704,"type":"Feature","geometry":{"type":"Point","coordinates":[114.298544,4.609054]},"properties":{"name":"Bus stop","tags":{},"osm_id":9162297704}}
+{"id":9162297706,"type":"Feature","geometry":{"type":"Point","coordinates":[114.301799,4.610299]},"properties":{"name":"Bus stop","tags":{},"osm_id":9162297706}}
+{"id":9167607103,"type":"Feature","geometry":{"type":"Point","coordinates":[114.215754,4.590462]},"properties":{"name":"Bus stop","tags":{},"osm_id":9167607103}}
+{"id":9167607104,"type":"Feature","geometry":{"type":"Point","coordinates":[114.213535,4.590288]},"properties":{"name":"Bus stop","tags":{},"osm_id":9167607104}}
+{"id":9167607105,"type":"Feature","geometry":{"type":"Point","coordinates":[114.258294,4.597104]},"properties":{"name":"Bus stop","tags":{},"osm_id":9167607105}}
+{"id":9182114805,"type":"Feature","geometry":{"type":"Point","coordinates":[114.274905,4.601212]},"properties":{"name":"Bus stop","tags":{},"osm_id":9182114805}}
+{"id":9204743266,"type":"Feature","geometry":{"type":"Point","coordinates":[114.221867,4.591561]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743266}}
+{"id":9204743267,"type":"Feature","geometry":{"type":"Point","coordinates":[114.222705,4.591533]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743267}}
+{"id":9204743268,"type":"Feature","geometry":{"type":"Point","coordinates":[114.229356,4.59256]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743268}}
+{"id":9204743269,"type":"Feature","geometry":{"type":"Point","coordinates":[114.231348,4.593021]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743269}}
+{"id":9204743270,"type":"Feature","geometry":{"type":"Point","coordinates":[114.23434,4.593481]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743270}}
+{"id":9204743271,"type":"Feature","geometry":{"type":"Point","coordinates":[114.235131,4.593432]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743271}}
+{"id":9204743272,"type":"Feature","geometry":{"type":"Point","coordinates":[114.237575,4.593812]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743272}}
+{"id":9204743273,"type":"Feature","geometry":{"type":"Point","coordinates":[114.237958,4.594029]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743273}}
+{"id":9204743274,"type":"Feature","geometry":{"type":"Point","coordinates":[114.241508,4.594407]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743274}}
+{"id":9204743275,"type":"Feature","geometry":{"type":"Point","coordinates":[114.242214,4.594678]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743275}}
+{"id":9204743276,"type":"Feature","geometry":{"type":"Point","coordinates":[114.244689,4.594926]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743276}}
+{"id":9204743277,"type":"Feature","geometry":{"type":"Point","coordinates":[114.248189,4.595469]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743277}}
+{"id":9204743278,"type":"Feature","geometry":{"type":"Point","coordinates":[114.249067,4.59569]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743278}}
+{"id":9204743281,"type":"Feature","geometry":{"type":"Point","coordinates":[114.219339,4.59118]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743281}}
+{"id":9204743282,"type":"Feature","geometry":{"type":"Point","coordinates":[114.218712,4.590918]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743282}}
+{"id":9204743283,"type":"Feature","geometry":{"type":"Point","coordinates":[114.211581,4.589821]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743283}}
+{"id":9204743284,"type":"Feature","geometry":{"type":"Point","coordinates":[114.206137,4.589112]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743284}}
+{"id":9204743285,"type":"Feature","geometry":{"type":"Point","coordinates":[114.205578,4.588919]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743285}}
+{"id":9204743286,"type":"Feature","geometry":{"type":"Point","coordinates":[114.200317,4.588386]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743286}}
+{"id":9204743287,"type":"Feature","geometry":{"type":"Point","coordinates":[114.201435,4.588551]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743287}}
+{"id":9204743288,"type":"Feature","geometry":{"type":"Point","coordinates":[114.196759,4.588387]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743288}}
+{"id":9204743289,"type":"Feature","geometry":{"type":"Point","coordinates":[114.196313,4.588547]},"properties":{"name":"Bus stop","tags":{},"osm_id":9204743289}}
+{"id":9462110022,"type":"Feature","geometry":{"type":"Point","coordinates":[114.837095,4.919912]},"properties":{"name":"Bus stop","tags":{},"osm_id":9462110022}}
+{"id":9520966371,"type":"Feature","geometry":{"type":"Point","coordinates":[114.889801,4.972183]},"properties":{"name":"ILIA Building","tags":{"name":"ILIA Building","operator":"Dart Brunei"},"osm_id":9520966371}}
+{"id":9649276146,"type":"Feature","geometry":{"type":"Point","coordinates":[114.899476,4.936676]},"properties":{"name":"Bus stop","tags":{},"osm_id":9649276146}}
+{"id":9649276153,"type":"Feature","geometry":{"type":"Point","coordinates":[114.901833,4.937673]},"properties":{"name":"Bus stop","tags":{},"osm_id":9649276153}}
+{"id":9649276154,"type":"Feature","geometry":{"type":"Point","coordinates":[114.901977,4.938138]},"properties":{"name":"Bus stop","tags":{},"osm_id":9649276154}}
+{"id":9649276160,"type":"Feature","geometry":{"type":"Point","coordinates":[114.895479,4.933743]},"properties":{"name":"Bus stop","tags":{},"osm_id":9649276160}}
+{"id":10233190284,"type":"Feature","geometry":{"type":"Point","coordinates":[114.269886,4.599496]},"properties":{"name":"Bus stop","tags":{},"osm_id":10233190284}}
+{"id":10728655605,"type":"Feature","geometry":{"type":"Point","coordinates":[114.944308,4.889247]},"properties":{"name":"Bandar Seri Begawan","tags":{"name":"Bandar Seri Begawan"},"osm_id":10728655605}}
+{"id":10728655606,"type":"Feature","geometry":{"type":"Point","coordinates":[114.944302,4.886994]},"properties":{"name":"BSB Water Village","tags":{"name":"BSB Water Village"},"osm_id":10728655606}}
+{"id":10728655607,"type":"Feature","geometry":{"type":"Point","coordinates":[114.938623,4.89727]},"properties":{"name":"St. Andrews Church","tags":{"name":"St. Andrews Church"},"osm_id":10728655607}}
+{"id":10728655608,"type":"Feature","geometry":{"type":"Point","coordinates":[114.928025,4.901393]},"properties":{"name":"Kiulap Central","tags":{"name":"Kiulap Central"},"osm_id":10728655608}}
+{"id":10728657205,"type":"Feature","geometry":{"type":"Point","coordinates":[114.926901,4.899809]},"properties":{"name":"Kiulap / Embassy of Japan","tags":{"name":"Kiulap / Embassy of Japan"},"osm_id":10728657205}}
+{"id":10728657305,"type":"Feature","geometry":{"type":"Point","coordinates":[114.924153,4.899509]},"properties":{"name":"Jame’ Asr Hassanil Bolkiah Mosque (New Mosque)","tags":{"name":"Jame’ Asr Hassanil Bolkiah Mosque (New Mosque)"},"osm_id":10728657305}}
+{"id":10728657905,"type":"Feature","geometry":{"type":"Point","coordinates":[114.928187,4.90131]},"properties":{"name":"Jalan Komersial Kiulap","tags":{"name":"Jalan Komersial Kiulap"},"osm_id":10728657905}}
+{"id":10728796605,"type":"Feature","geometry":{"type":"Point","coordinates":[114.919019,4.905091]},"properties":{"name":"Gadong Night Market","tags":{"name":"Gadong Night Market"},"osm_id":10728796605}}
+{"id":10728796805,"type":"Feature","geometry":{"type":"Point","coordinates":[114.917184,4.90619]},"properties":{"name":"The Mall Gadong Bus Stop","tags":{"name":"The Mall Gadong Bus Stop"},"osm_id":10728796805}}
+{"id":10728796905,"type":"Feature","geometry":{"type":"Point","coordinates":[114.917469,4.90604]},"properties":{"name":"Bus stop","tags":{},"osm_id":10728796905}}
+{"id":10728797205,"type":"Feature","geometry":{"type":"Point","coordinates":[114.915641,4.907779]},"properties":{"name":"Center Point Hotel","tags":{"name":"Center Point Hotel"},"osm_id":10728797205}}
+{"id":10728797206,"type":"Feature","geometry":{"type":"Point","coordinates":[114.915776,4.907752]},"properties":{"name":"Jalan Gadong","tags":{"name":"Jalan Gadong"},"osm_id":10728797206}}
+{"id":10731706905,"type":"Feature","geometry":{"type":"Point","coordinates":[114.91402,4.909083]},"properties":{"name":"Gadong Exit","tags":{"name":"Gadong Exit"},"osm_id":10731706905}}
+{"id":10731706906,"type":"Feature","geometry":{"type":"Point","coordinates":[114.912726,4.909991]},"properties":{"name":"Bus stop","tags":{},"osm_id":10731706906}}
+{"id":10731706907,"type":"Feature","geometry":{"type":"Point","coordinates":[114.913478,4.917726]},"properties":{"name":"Batu Bersurat Central and Grand City Hotel","tags":{"name":"Batu Bersurat Central and Grand City Hotel"},"osm_id":10731706907}}
+{"id":10731707005,"type":"Feature","geometry":{"type":"Point","coordinates":[114.913129,4.913407]},"properties":{"name":"Batu Bersurat DES electric station","tags":{"name":"Batu Bersurat DES electric station"},"osm_id":10731707005}}
+{"id":10731714805,"type":"Feature","geometry":{"type":"Point","coordinates":[114.902968,4.913579]},"properties":{"name":"Jln Tungku Polis HQ","tags":{"name":"Jln Tungku Polis HQ"},"osm_id":10731714805}}
+{"id":10731715705,"type":"Feature","geometry":{"type":"Point","coordinates":[114.897443,4.916733]},"properties":{"name":"Jln Tungku Spg 162","tags":{"name":"Jln Tungku Spg 162"},"osm_id":10731715705}}
+{"id":10823861408,"type":"Feature","geometry":{"type":"Point","coordinates":[114.943008,4.998099]},"properties":{"name":"Bus stop","tags":{},"osm_id":10823861408}}
+{"id":10823873705,"type":"Feature","geometry":{"type":"Point","coordinates":[114.944227,4.995834]},"properties":{"name":"Bus stop","tags":{},"osm_id":10823873705}}
+{"id":10823873706,"type":"Feature","geometry":{"type":"Point","coordinates":[114.949948,5.002222]},"properties":{"name":"Bus stop","tags":{},"osm_id":10823873706}}
+{"id":10823873805,"type":"Feature","geometry":{"type":"Point","coordinates":[114.9432,4.997958]},"properties":{"name":"Bus stop","tags":{},"osm_id":10823873805}}
+{"id":12306986074,"type":"Feature","geometry":{"type":"Point","coordinates":[114.833806,4.935398]},"properties":{"name":"Jerudong Park Bus Stop","tags":{"name":"Jerudong Park Bus Stop"},"osm_id":12306986074}}
+{"id":13141700801,"type":"Feature","geometry":{"type":"Point","coordinates":[114.944074,4.887007]},"properties":{"name":"Bus to Seria","tags":{"name":"Bus to Seria"},"osm_id":13141700801}}

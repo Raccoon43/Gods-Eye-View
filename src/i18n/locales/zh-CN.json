@@ -3144,5 +3144,10 @@
   "Internet Outages": "互联网中断",
   "US Airport Delays": "美国机场延误",
   "INTEL FEED": "情报动态",
-  "Turn on Earthquakes or an Events layer to list alerts here.": "开启地震或事件图层即可在此列出警报。"
+  "Turn on Earthquakes or an Events layer to list alerts here.": "开启地震或事件图层即可在此列出警报。",
+  "Brunei and nearby towns · modelled, not station readings": "文莱及附近城镇 · 模型数据,非站点读数",
+  "Global Radar": "全球雷达",
+  "Satellite IR": "红外卫星",
+  "Fire Hotspots": "火点",
+  "Bus Stops": "公交车站"
 }

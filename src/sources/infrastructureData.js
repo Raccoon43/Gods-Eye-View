@@ -16,6 +16,14 @@ export const INFRASTRUCTURE_DATA_URLS = Object.freeze({
     return new URL('../data/local_data/dams/dams.geojsonl', import.meta.url)
       .href;
   },
+  // shortcut: Brunei stops only, static OSM extract; extend the extract if
+  // other countries need stops or a live transit feed appears for Brunei.
+  get 'transit-stops'() {
+    return new URL(
+      '../data/local_data/transit_stops/bus_stops.geojsonl',
+      import.meta.url,
+    ).href;
+  },
 });
 
 /** Parse GeoJSON Lines: one Feature per non-empty line. */
@@ -30,6 +38,7 @@ export function parseGeojsonLines(text) {
 export function layerTitle(layerId) {
   if (layerId === 'local-datacenters') return 'Datacenter';
   if (layerId === 'local-dams') return 'Dam';
+  if (layerId === 'transit-stops') return 'Bus stop';
   return 'Feature';
 }
 

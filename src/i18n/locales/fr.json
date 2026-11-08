@@ -3294,5 +3294,10 @@
   "Internet Outages": "Pannes d’Internet",
   "US Airport Delays": "Retards dans les aéroports américains",
   "INTEL FEED": "FLUX DE RENSEIGNEMENT",
-  "Turn on Earthquakes or an Events layer to list alerts here.": "Activez Séismes ou une couche Événements pour lister les alertes ici."
+  "Turn on Earthquakes or an Events layer to list alerts here.": "Activez Séismes ou une couche Événements pour lister les alertes ici.",
+  "Brunei and nearby towns · modelled, not station readings": "Brunei et villes proches · modélisé, pas de relevés de stations",
+  "Global Radar": "Radar mondial",
+  "Satellite IR": "Satellite infrarouge",
+  "Fire Hotspots": "Foyers d’incendie",
+  "Bus Stops": "Arrêts de bus"
 }

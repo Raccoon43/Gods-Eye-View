@@ -804,7 +804,43 @@ test('radio direct fails over to the next mirror on outage', async () => {
   const source = createRadioDirectSource({ fetchImpl });
   const directory = await source.getDirectory();
   assert.equal(directory.stations.length, 1);
-  assert.equal(calls.length, 2);
+  assert.equal(
+    calls.filter(({ url }) => !url.includes('countrycode=BN')).length,
+    2,
+  );
+});
+
+test('radio direct places untagged Brunei stations and survives a failed Brunei query', async () => {
+  const bruneiRow = {
+    ...RADIO_ROW_FIXTURE,
+    stationuuid: '22345678-1234-1234-1234-123456789012',
+    name: 'Brunei FM',
+    geo_lat: null,
+    geo_long: null,
+  };
+  const placed = createRadioDirectSource({
+    fetchImpl: stubFetch((url) =>
+      jsonResponse(
+        url.includes('countrycode=BN')
+          ? [bruneiRow, RADIO_ROW_FIXTURE]
+          : [RADIO_ROW_FIXTURE],
+      ),
+    ).fetchImpl,
+  });
+  const { stations } = await placed.getDirectory();
+  assert.equal(stations.length, 2);
+  const brunei = stations.find(({ name }) => name === 'Brunei FM');
+  assert.equal(brunei.lat, 4.89);
+  assert.equal(brunei.lon, 114.94);
+
+  const failing = createRadioDirectSource({
+    fetchImpl: stubFetch((url) =>
+      url.includes('countrycode=BN')
+        ? jsonResponse({}, 500)
+        : jsonResponse([RADIO_ROW_FIXTURE]),
+    ).fetchImpl,
+  });
+  assert.equal((await failing.getDirectory()).stations.length, 1);
 });
 
 test('radio direct enforces single-level mirrors (tighter than the registry)', async () => {
@@ -828,7 +864,10 @@ test('radio direct enforces single-level mirrors (tighter than the registry)', a
     ],
   });
   await filtered.getDirectory();
-  assert.equal(calls.length, 1);
+  assert.equal(
+    calls.filter(({ url }) => !url.includes('countrycode=BN')).length,
+    1,
+  );
   assert.match(calls[0].url, /^https:\/\/de1\.api\.radio-browser\.info\//);
 });
 
