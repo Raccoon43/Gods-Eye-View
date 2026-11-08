@@ -4,6 +4,9 @@ const config: CapacitorConfig = {
   appId: 'com.worldview.android',
   appName: 'World View',
   webDir: 'dist',
+  // The default bridge logging writes plugin results, SecureStorage values
+  // included, to logcat in debug builds.
+  loggingBehavior: 'none',
   plugins: {
     CapacitorHttp: {
       enabled: true,
