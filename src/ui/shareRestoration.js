@@ -145,6 +145,12 @@ export class ShareRestoration {
         })
       : Promise.resolve({ status: 'not-requested', share: null, layers: [] });
     if (savedState) {
+      const nativeApp = globalThis.Capacitor?.isNativePlatform?.() === true;
+      if (nativeApp) {
+        this.initialViewAppliedPromise = new Promise((resolve) => {
+          this._resolveInitialViewApplied = resolve;
+        });
+      }
       this._hasShareState = true;
       // Reserve camera authority now; the delayed mesh-friendly flight may
       // run only if no newer user, voice, or tracking navigation has won.
@@ -165,7 +171,8 @@ export class ShareRestoration {
           layersPromise: this._layerStateRestorePromise,
           settle: (result) => this._settleInitialShareRestore(result),
         });
-      }, 1500);
+        // A zero timer still runs after the data phase has connected layers.
+      }, nativeApp ? 0 : 1500);
     } else {
       this.syncShareState();
       if (this.shareLinkManager?.rejectedShareCode)
@@ -233,6 +240,7 @@ export class ShareRestoration {
         applyCamera,
         navigationToken,
       });
+      this._resolveInitialViewApplied?.();
       const layers = await (layersPromise || Promise.resolve([]));
       if (!current()) return;
       const tracking =
@@ -557,6 +565,7 @@ export class ShareRestoration {
     showAfterStartupCover();
   }
   _settleInitialShareRestore(result) {
+    this._resolveInitialViewApplied?.();
     if (!this._resolveInitialShareRestore) return;
     const resolve = this._resolveInitialShareRestore;
     this._resolveInitialShareRestore = null;

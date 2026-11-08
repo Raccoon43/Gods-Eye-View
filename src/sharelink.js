@@ -362,7 +362,8 @@ export class ShareLinkManager {
       // navigation. A later user or voice command wins over delayed restore.
       this.viewer.camera.flyTo({
         ...view,
-        duration: 3.0,
+        // Every phone launch restores the remembered view, so it jumps there.
+        duration: globalThis.Capacitor?.isNativePlatform?.() === true ? 0 : 3.0,
         easingFunction: Cesium.EasingFunction.CUBIC_IN_OUT,
         complete: () => {
           if (

@@ -1830,6 +1830,11 @@ export class StyleManager extends ShellFacade {
     });
   }
 
+  /** Phone app only: settles once the restored view is on screen. */
+  get initialViewAppliedPromise() {
+    return this._shareRestoration?.initialViewAppliedPromise;
+  }
+
   /** Terminal result for the complete initial share restoration. */
   get initialRestorePromise() {
     return (

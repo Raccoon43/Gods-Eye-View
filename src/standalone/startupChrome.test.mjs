@@ -10,7 +10,7 @@ const source = readFileSync(
   .replace(/^import .*;\n/gm, '')
   .replace('export function', 'function');
 
-function fixture() {
+function fixture({ viewApplied } = {}) {
   const timers = new Map();
   const listeners = new Map();
   const events = [];
@@ -48,6 +48,7 @@ function fixture() {
       initialRestorePromise: new Promise((resolve) => {
         restored = resolve;
       }),
+      initialViewAppliedPromise: viewApplied,
     },
     dataManager: {},
     signal: controller.signal,
@@ -87,6 +88,22 @@ test('welcome waits for restoration, minimum delay, and the cover transition', a
   await f.stop();
   assert.deepEqual(f.events.slice(-2), ['welcome:destroy', 'settings:destroy']);
   assert.equal(f.timers.size, 0);
+});
+
+test('phone cover hides at the restored view without waiting for layers', async () => {
+  let applied;
+  const f = fixture({
+    viewApplied: new Promise((resolve) => {
+      applied = resolve;
+    }),
+  });
+  f.fire(1000);
+  await flush();
+  assert.deepEqual(f.events, []);
+  applied();
+  await flush();
+  assert.deepEqual(f.events, ['hidden']);
+  await f.stop();
 });
 
 test('reduced motion uses the bounded fallback after the cover hides', async () => {

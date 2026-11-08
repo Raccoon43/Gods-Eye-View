@@ -23,7 +23,11 @@ export function startApplicationChrome({
     clearTimeout(revealTimer);
     loadingScreen.removeEventListener('transitionend', revealFirstRun);
   };
-  void Promise.all([styleManager.initialRestorePromise, minimumDelay])
+  // The phone app drops the cover at its restored view; layer feeds load behind.
+  const coverReady =
+    styleManager.initialViewAppliedPromise ??
+    styleManager.initialRestorePromise;
+  void Promise.all([coverReady, minimumDelay])
     .catch(() => {
       /* Restoration reports its own outcome through the controls. */
     })
