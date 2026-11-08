@@ -100,8 +100,15 @@ export function createRendering({ state, services, parts }) {
     floorResolve = Promise.resolve(resolve(points))
       .catch(() => {})
       .then(() => {
-        floorResolve = null;
-        resampleAnchors();
+        try {
+          resampleAnchors();
+        } finally {
+          // A cell in fallback cooldown resolves instantly yet stays cold, so
+          // letting this pass re-arm the warm spins in microtasks and starves
+          // every timer. Later rows and terrain events warm it again.
+          floorColdPending = false;
+          floorResolve = null;
+        }
       });
   }
 

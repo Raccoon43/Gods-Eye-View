@@ -448,6 +448,18 @@ test('terrain warming resamples unchanged point, card and context anchors withou
   assert.equal(h.viewer.scene.globe.tileLoadProgressEvent.count(), 0);
 });
 
+test('a cell that stays cold after its resolve does not re-arm the warm in a microtask loop', async () => {
+  const h = harness(undefined, {}, { autoEnable: false });
+  // Warm after a few rounds so a regression fails this test instead of hanging it.
+  h.ground.sample = () => (h.ground.resolves > 5 ? 123 : null);
+  h.layer.init(h.viewer);
+  h.layer.enable(h.viewer);
+  await h.update();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(h.ground.resolves, 1);
+  h.layer.destroy();
+});
+
 test('terrain provider, loaded tilesets and map-source changes refresh anchors and release listeners', async () => {
   const h = harness(undefined, {}, { autoEnable: false });
   const tileset = { allTilesLoaded: event() };
