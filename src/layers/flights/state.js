@@ -211,6 +211,8 @@ export function createFlightState({ source, services }) {
   /** @type {string} Camera pose signature at the last rotation pass */
 
   flightState._lastCamPoseSig = '';
+  /** Camera pose of the last between-tick far-side hide pass. */
+  flightState._lastHideCamPoseSig = '';
 
   /** @type {number} Epoch ms of the last full rotation pass */
 

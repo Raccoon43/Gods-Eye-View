@@ -861,7 +861,27 @@ export function createRendering({
     // (The tracked trail head is now the per-frame _trailHeadEntity segment — no 1 Hz
     // primitive rebuild needed here anymore.)
 
-    if (nowMs - flightState._lastFleetTickMs < FLEET_DR_INTERVAL_MS) return;
+    if (nowMs - flightState._lastFleetTickMs < FLEET_DR_INTERVAL_MS) {
+      // Hide only, on frames the camera moved between ticks: otherwise far-side
+      // planes draw through the globe for a frame while it turns. Showing and
+      // the rotation pass stay with the full tick.
+      const hideSig = cameraPoseSignature(camera);
+      if (hideSig !== flightState._lastHideCamPoseSig) {
+        flightState._lastHideCamPoseSig = hideSig;
+        const hideOccluder = horizonOccluder(camera);
+        for (const [icao24, bb] of flightState._billboards) {
+          if (
+            bb.show &&
+            icao24 !== flightState._trackedIcao &&
+            !hideOccluder.isPointVisible(
+              flightState._cullPositions.get(icao24) || bb.position,
+            )
+          )
+            bb.show = false;
+        }
+      }
+      return;
+    }
     const tickDtSec = flightState._lastFleetTickMs
       ? Math.min(
           COURSE_SLEW_DT_MAX_SEC,
