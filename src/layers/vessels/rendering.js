@@ -249,8 +249,17 @@ export function createRendering({
       !regularPass &&
       state.viewer?.camera &&
       cameraPoseSignature(state.viewer.camera) !== vesselState._lastCamPoseSig
-    )
+    ) {
       scheduleTrailingVisibilityPass(now);
+      // Horizon show flags only, every moved frame: waiting for the 800 ms
+      // pass lets far-side ships draw through the globe while it turns.
+      const occluder = makeOccluder();
+      for (const record of state.records.all) {
+        const visual = getVisual(record);
+        if (visual.billboard)
+          visual.billboard.show = isVisible(visual.surfacePosition, occluder);
+      }
+    }
     if (!regularPass && !focusPass) return;
     if (regularPass) state.lastVisibilityUpdate = now;
     if (focusPass) state.lastFocusUpdate = now;

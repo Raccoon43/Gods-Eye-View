@@ -3288,5 +3288,11 @@
   "This layer is heavy: it can use a lot of memory and data and may slow the phone. Turn it on?": "Cette couche est lourde : elle peut utiliser beaucoup de mémoire et de données et ralentir le téléphone. L'activer ?",
   "Show my location": "Afficher ma position",
   "Could not get your location": "Impossible d'obtenir votre position",
-  "Location is not available on this device": "La localisation n'est pas disponible sur cet appareil"
+  "Location is not available on this device": "La localisation n'est pas disponible sur cet appareil",
+  "Disaster Alerts": "Alertes catastrophes",
+  "Space Weather": "Météo spatiale",
+  "Internet Outages": "Pannes d’Internet",
+  "US Airport Delays": "Retards dans les aéroports américains",
+  "INTEL FEED": "FLUX DE RENSEIGNEMENT",
+  "Turn on Earthquakes or an Events layer to list alerts here.": "Activez Séismes ou une couche Événements pour lister les alertes ici."
 }

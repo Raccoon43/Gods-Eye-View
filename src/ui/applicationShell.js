@@ -53,6 +53,7 @@ import { applyLocaleChoice } from './localePicker.js';
 import { PanelNavigation } from './panelNavigation.js';
 import { applicationPinia, createUiRuntime } from './vueRuntime.js';
 import { useContextStore } from './stores/context.js';
+import { useIntelFeedStore } from './stores/intelFeed.js';
 import { useMissionReplayStore } from './stores/missionReplay.js';
 import { useCelestialRingStore } from './stores/celestialRing.js';
 import { useWorldOverlayActionsStore } from './stores/worldOverlayActions.js';
@@ -935,6 +936,16 @@ export class StyleManager extends ShellFacade {
       rocketLaunchesLayer,
     } = this.services;
     const contextStore = useContextStore(applicationPinia());
+    useIntelFeedStore(applicationPinia()).connect({
+      readLayer: (id) => this._dataManager?.layers?.get(id)?.module ?? null,
+      flyTo: (lat, lon) => {
+        if (this._disposed) return;
+        this.viewer.trackedEntity = undefined;
+        this.viewer.camera.flyTo({
+          destination: Cesium.Cartesian3.fromDegrees(lon, lat, 1500000),
+        });
+      },
+    });
     this._contextControls = new ContextControls({
       elements: {
         _globalContextFlightsBtn: this._globalContextFlightsBtn,
@@ -1704,7 +1715,11 @@ export class StyleManager extends ShellFacade {
         if (this._disposed) return;
         let state = null;
         try {
-          state = (await globalThis.navigator.permissions?.query({ name: 'geolocation' }))?.state;
+          state = (
+            await globalThis.navigator.permissions?.query({
+              name: 'geolocation',
+            })
+          )?.state;
         } catch {
           // Permissions API missing: fall through to the message.
         }
@@ -1875,6 +1890,7 @@ export class StyleManager extends ShellFacade {
     contextStore.publishAwareness(null);
     contextStore.connectMissions(null);
     contextStore.publishMissions(null);
+    useIntelFeedStore(applicationPinia()).connect(null);
     this._cockpitCoordinator.stop();
     this._visualSettings.stop();
     this.shareLinkManager?.destroy();

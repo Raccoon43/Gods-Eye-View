@@ -3363,5 +3363,11 @@
   "This layer is heavy: it can use a lot of memory and data and may slow the phone. Turn it on?": "Цей шар важкий: він може використовувати багато пам'яті й трафіку та сповільнити телефон. Увімкнути?",
   "Show my location": "Показати моє місцезнаходження",
   "Could not get your location": "Не вдалося визначити ваше місцезнаходження",
-  "Location is not available on this device": "Місцезнаходження недоступне на цьому пристрої"
+  "Location is not available on this device": "Місцезнаходження недоступне на цьому пристрої",
+  "Disaster Alerts": "Сповіщення про катастрофи",
+  "Space Weather": "Космічна погода",
+  "Internet Outages": "Збої інтернету",
+  "US Airport Delays": "Затримки в аеропортах США",
+  "INTEL FEED": "РОЗВІДЗВЕДЕННЯ",
+  "Turn on Earthquakes or an Events layer to list alerts here.": "Увімкніть «Землетруси» або шар подій, щоб бачити сповіщення тут."
 }

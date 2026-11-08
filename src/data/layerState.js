@@ -605,6 +605,11 @@ export const LAYER_STATE_REGISTRY = Object.freeze([
     disposition: 'enabled-only',
   }),
   Object.freeze({
+    id: 'airport-delays',
+    token: '03',
+    disposition: 'enabled-only',
+  }),
+  Object.freeze({
     id: 'ais-live-vessels',
     token: 'a',
     disposition: 'enabled-only',
@@ -633,6 +638,11 @@ export const LAYER_STATE_REGISTRY = Object.freeze([
   }),
   Object.freeze({ id: 'directions', token: 'n', disposition: 'enabled-only' }),
   Object.freeze({
+    id: 'disaster-alerts',
+    token: '00',
+    disposition: 'enabled-only',
+  }),
+  Object.freeze({
     id: 'drone-airspace',
     token: '8',
     disposition: 'enabled-only',
@@ -652,6 +662,11 @@ export const LAYER_STATE_REGISTRY = Object.freeze([
   Object.freeze({
     id: 'gnss-integrity',
     token: '3',
+    disposition: 'enabled-only',
+  }),
+  Object.freeze({
+    id: 'internet-outages',
+    token: '02',
     disposition: 'enabled-only',
   }),
   Object.freeze({ id: 'local-dams', token: 'q', disposition: 'enabled-only' }),
@@ -712,6 +727,11 @@ export const LAYER_STATE_REGISTRY = Object.freeze([
   }),
   Object.freeze({ id: 'sea-marks', token: '6', disposition: 'enabled-only' }),
   Object.freeze({ id: 'ski-pistes', token: '7', disposition: 'enabled-only' }),
+  Object.freeze({
+    id: 'space-weather',
+    token: '01',
+    disposition: 'enabled-only',
+  }),
   Object.freeze({
     id: 'street-level',
     token: '0',

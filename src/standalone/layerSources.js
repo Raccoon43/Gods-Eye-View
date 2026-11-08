@@ -121,7 +121,7 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
       ? createMilitaryDirectLayerSource(transport)
       : createMilitarySource(),
     vessels: useDirect
-      ? createVesselDirectLayerSource({ getKey: aisKey })
+      ? createVesselDirectLayerSource({ ...transport, getKey: aisKey })
       : createVesselSource({
           apiUrl: import.meta.env?.VITE_AIS_LIVE_API_URL || '/api/vessels',
           // Resolved against the document's address, which a panel host may

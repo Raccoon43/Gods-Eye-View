@@ -242,6 +242,18 @@ export function createRendering({
     }, 0);
   }
 
+  // Per-frame hide-only pass: the 250 ms full pass alone lets far-side
+  // stations draw through the globe while it turns. Showing waits for it.
+  function hideFarSideStations() {
+    const camera = layerState._viewer?.camera;
+    if (!camera || !layerState._dataSource) return;
+    const occluder = horizonOccluder(camera);
+    for (const record of layerState._renderById.values()) {
+      if (record.entity.show && !occluder.isPointVisible(record.position))
+        record.entity.show = false;
+    }
+  }
+
   function updateRenderVisibility({ force = true } = {}) {
     if (!layerState._viewer || !layerState._dataSource) return;
     const cameraPosition = layerState._viewer.camera?.positionWC;
@@ -401,6 +413,7 @@ export function createRendering({
     publishRadioOverlayEntries,
     scheduleRadioOverlayPublish,
     updateRenderVisibility,
+    hideFarSideStations,
     reconcileStations,
     installClusterStyling,
   };

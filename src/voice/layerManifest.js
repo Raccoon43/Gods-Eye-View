@@ -277,6 +277,62 @@ const layers = [
     noQuery: 'map overlay; no countable records',
   },
   {
+    id: 'disaster-alerts',
+    aliases: ['disasters'],
+    context: false,
+    query: {
+      fields: {
+        title: ['t'],
+        kind: ['t'],
+        severity: ['n', '0-3'],
+        timeMs: ['ms'],
+      },
+      timeField: 'timeMs',
+    },
+  },
+  {
+    id: 'space-weather',
+    aliases: ['aurora'],
+    context: false,
+    query: {
+      fields: {
+        title: ['t'],
+        kind: ['t'],
+        severity: ['n', '0-3'],
+        timeMs: ['ms'],
+      },
+      timeField: 'timeMs',
+    },
+  },
+  {
+    id: 'internet-outages',
+    aliases: ['outages'],
+    context: false,
+    query: {
+      fields: {
+        title: ['t'],
+        kind: ['t'],
+        severity: ['n', '0-3'],
+        timeMs: ['ms'],
+      },
+      timeField: 'timeMs',
+    },
+  },
+  {
+    id: 'airport-delays',
+    aliases: ['faa'],
+    context: false,
+    query: {
+      fields: {
+        title: ['t'],
+        kind: ['t'],
+        severity: ['n', '0-3'],
+        timeMs: ['ms'],
+      },
+      timeField: 'timeMs',
+    },
+  },
+  {
     id: 'air-quality',
     aliases: ['air quality', 'aqhi', 'smog', 'air pollution'],
     context: false,

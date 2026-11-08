@@ -131,7 +131,7 @@ test('the panel renders last in the context rail and marks the rail while on', a
   assert.equal($('[data-action="play"]').hasAttribute('aria-label'), false);
   assert.equal($('[data-role="progress"]').value, '0');
   assert.equal($('[data-role="split"]').value, '50');
-  assert.equal($('summary').textContent, 'FIELD REPORTS · 2');
+  assert.equal(panel.querySelector('summary').textContent, 'FIELD REPORTS · 2');
   assert.deepEqual(
     [...$('.bhote-event-report-list').children].map(
       (button) => button.textContent,

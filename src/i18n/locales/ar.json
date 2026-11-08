@@ -3513,5 +3513,11 @@
   "GOES regional satellite infrared": "الأشعة تحت الحمراء الإقليمية من أقمار GOES",
   "Show my location": "إظهار موقعي",
   "Could not get your location": "تعذّر الحصول على موقعك",
-  "Location is not available on this device": "الموقع غير متاح على هذا الجهاز"
+  "Location is not available on this device": "الموقع غير متاح على هذا الجهاز",
+  "Disaster Alerts": "تنبيهات الكوارث",
+  "Space Weather": "طقس الفضاء",
+  "Internet Outages": "انقطاعات الإنترنت",
+  "US Airport Delays": "تأخيرات المطارات الأمريكية",
+  "INTEL FEED": "موجز الاستخبارات",
+  "Turn on Earthquakes or an Events layer to list alerts here.": "شغّل الزلازل أو إحدى طبقات الأحداث لعرض التنبيهات هنا."
 }

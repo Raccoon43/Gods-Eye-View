@@ -125,6 +125,7 @@ export function createState({ services }) {
   layerState._clickHandler = null;
 
   layerState._horizonTimer = null;
+  layerState._horizonPreRenderRemover = null;
 
   layerState._lastHorizonCameraPosition = null;
 

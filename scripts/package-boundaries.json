@@ -155,7 +155,10 @@
       "src/ui/stores/recording.js",
       "src/ui/styleParameters.js",
       "src/ui/i18n.js",
-      "src/ui/surfaceKeyboard.js"
+      "src/ui/surfaceKeyboard.js",
+      "src/ui/intelFeed.js",
+      "src/ui/stores/intelFeed.js",
+      "src/ui/views/panels/IntelFeedPanel.vue"
     ],
     "external": ["vue", "pinia", "vue-i18n"]
   },
@@ -1181,7 +1184,10 @@
       "src/ui/views/panels/WildlifeSightingCard.vue",
       "src/ui/wildlifeSightingPlacement.js",
       "src/overlays/worldOverlayChrome.js",
-      "src/layers/wildlifeSightings/photoText.js"
+      "src/layers/wildlifeSightings/photoText.js",
+      "src/ui/intelFeed.js",
+      "src/ui/stores/intelFeed.js",
+      "src/ui/views/panels/IntelFeedPanel.vue"
     ],
     "external": ["cesium", "vue", "pinia", "vue-i18n"]
   },
@@ -3364,7 +3370,14 @@
       "src/ui/wildlifeSightingPlacement.js",
       "src/overlays/worldOverlayChrome.js",
       "src/layers/wildlifeSightings/photoText.js",
-      "src/layers/wildlifeSightings/performance.js"
+      "src/layers/wildlifeSightings/performance.js",
+      "src/layers/eventPoints/countryCentroids.js",
+      "src/layers/eventPoints/feeds.js",
+      "src/layers/eventPoints/index.js",
+      "src/mobile/adapters/vesselsOpenDirect.js",
+      "src/ui/intelFeed.js",
+      "src/ui/stores/intelFeed.js",
+      "src/ui/views/panels/IntelFeedPanel.vue"
     ],
     "external": [
       "hls.js",
@@ -4027,7 +4040,10 @@
       "src/layers/wildlifeSightings/sprites.js",
       "src/overlays/worldOverlayChrome.js",
       "src/layers/wildlifeSightings/photoText.js",
-      "src/layers/wildlifeSightings/performance.js"
+      "src/layers/wildlifeSightings/performance.js",
+      "src/layers/eventPoints/countryCentroids.js",
+      "src/layers/eventPoints/feeds.js",
+      "src/layers/eventPoints/index.js"
     ],
     "external": [
       "hls.js",
@@ -4572,7 +4588,9 @@
       "src/layers/wildlifeSightings/bounds.js",
       "src/layers/wildlifeSightings/acartiaTaxa.js",
       "src/layers/wildlifeSightings/gridViewport.js",
-      "src/layers/wildlifeSightings/performance.js"
+      "src/layers/wildlifeSightings/performance.js",
+      "src/layers/eventPoints/countryCentroids.js",
+      "src/layers/eventPoints/feeds.js"
     ],
     "external": []
   },

@@ -3213,5 +3213,11 @@
   "GOES regional satellite infrared": "Regionales GOES-Satelliten-Infrarot",
   "Show my location": "Meinen Standort zeigen",
   "Could not get your location": "Dein Standort konnte nicht ermittelt werden",
-  "Location is not available on this device": "Standort ist auf diesem Gerät nicht verfügbar"
+  "Location is not available on this device": "Standort ist auf diesem Gerät nicht verfügbar",
+  "Disaster Alerts": "Katastrophenwarnungen",
+  "Space Weather": "Weltraumwetter",
+  "Internet Outages": "Internetausfälle",
+  "US Airport Delays": "Verspätungen an US-Flughäfen",
+  "INTEL FEED": "LAGEFEED",
+  "Turn on Earthquakes or an Events layer to list alerts here.": "Schalte Erdbeben oder eine Ereignisebene ein, um hier Warnungen zu sehen."
 }

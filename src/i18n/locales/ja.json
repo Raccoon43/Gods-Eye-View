@@ -3138,5 +3138,11 @@
   "This layer is heavy: it can use a lot of memory and data and may slow the phone. Turn it on?": "このレイヤーは重く、大量のメモリとデータを使い、端末が遅くなる場合があります。オンにしますか？",
   "Show my location": "現在地を表示",
   "Could not get your location": "現在地を取得できませんでした",
-  "Location is not available on this device": "このデバイスでは位置情報を利用できません"
+  "Location is not available on this device": "このデバイスでは位置情報を利用できません",
+  "Disaster Alerts": "災害アラート",
+  "Space Weather": "宇宙天気",
+  "Internet Outages": "インターネット障害",
+  "US Airport Delays": "米国空港の遅延",
+  "INTEL FEED": "インテルフィード",
+  "Turn on Earthquakes or an Events layer to list alerts here.": "地震またはイベントレイヤーをオンにすると、ここにアラートが表示されます。"
 }

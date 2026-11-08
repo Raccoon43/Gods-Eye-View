@@ -142,6 +142,10 @@ export function createInteraction({
       () => parts.rendering.updateRenderVisibility({ force: false }),
       HORIZON_TICK_MS,
     );
+    layerState._horizonPreRenderRemover =
+      layerState._viewer.scene.preRender?.addEventListener(() =>
+        parts.rendering.hideFarSideStations(),
+      ) || null;
   }
 
   function removeInteraction() {
@@ -150,6 +154,8 @@ export function createInteraction({
     layerState._clickHandler = null;
     if (layerState._horizonTimer) clearInterval(layerState._horizonTimer);
     layerState._horizonTimer = null;
+    layerState._horizonPreRenderRemover?.();
+    layerState._horizonPreRenderRemover = null;
   }
   return {
     radioStationIdFromPick,

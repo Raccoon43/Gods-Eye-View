@@ -124,7 +124,11 @@ export const FAMILY_HOSTS = Object.freeze({
     paths: [],
   },
   vessels: {
-    hosts: ['stream.aisstream.io'],
+    hosts: [
+      'stream.aisstream.io',
+      'meri.digitraffic.fi',
+      'kystdatahuset.kystverket.no',
+    ],
     paths: [],
   },
   google: {

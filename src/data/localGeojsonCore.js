@@ -860,10 +860,26 @@ export function createLocalGeoJsonLayer(
         _preRenderRemover = viewer.scene.preRender.addEventListener(() => {
           if (!_enabled || !_dataSource) return;
           const now = performance.now();
-          if (now - _lastVisibilityUpdate < VISIBILITY_UPDATE_MS) return;
+          const cameraPos = viewer.camera.positionWC;
+          if (now - _lastVisibilityUpdate < VISIBILITY_UPDATE_MS) {
+            // Horizon show flags only, between full walks: otherwise far-side
+            // points draw through the globe for up to 800 ms while it turns.
+            if (!cameraPos) return;
+            const occluder = new Cesium.EllipsoidalOccluder(
+              Cesium.Ellipsoid.WGS84,
+              cameraPos,
+            );
+            for (const record of _stemRecords) {
+              const isVisible =
+                (!_lodComputed || _activeLodIds.has(record.id)) &&
+                occluder.isPointVisible(record.base);
+              // Hide only: showing waits for the full walk, which sizes stems.
+              if (!isVisible && record.entity.show) record.entity.show = false;
+            }
+            return;
+          }
           _lastVisibilityUpdate = now;
 
-          const cameraPos = viewer.camera.positionWC;
           if (!cameraPos) return;
 
           // --- Globe-LOD motion fallback. ---

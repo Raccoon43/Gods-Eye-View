@@ -3288,5 +3288,11 @@
   "Remove this key from your saved configuration?": "¿Eliminar esta clave de tu configuración guardada?",
   "Show my location": "Mostrar mi ubicación",
   "Could not get your location": "No se pudo obtener tu ubicación",
-  "Location is not available on this device": "La ubicación no está disponible en este dispositivo"
+  "Location is not available on this device": "La ubicación no está disponible en este dispositivo",
+  "Disaster Alerts": "Alertas de desastres",
+  "Space Weather": "Clima espacial",
+  "Internet Outages": "Cortes de internet",
+  "US Airport Delays": "Retrasos en aeropuertos de EE. UU.",
+  "INTEL FEED": "FEED DE INTELIGENCIA",
+  "Turn on Earthquakes or an Events layer to list alerts here.": "Activa Terremotos o una capa de Eventos para ver alertas aquí."
 }

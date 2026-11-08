@@ -25,6 +25,7 @@ import { createApplicationLocalAdsb } from './layers/localAdsb.js';
 import { createApplicationAwareness } from './layers/militaryAwareness.js';
 import { createApplicationFirms } from './layers/firms.js';
 import { createApplicationEarthquakes } from './layers/earthquakes.js';
+import { createEventPointsLayer } from '../layers/eventPoints/index.js';
 import { createApplicationAirQuality } from './layers/airQuality.js';
 import { createApplicationFirePerimeters } from './layers/perimeters.js';
 import { createApplicationGnssIntegrity } from './layers/gnss.js';
@@ -127,6 +128,36 @@ export function createApplicationCatalog({
         }),
         createApplicationEarthquakes({ source: sources.earthquakes }),
         createApplicationAirQuality({ source: sources['air-quality'] }),
+        createEventPointsLayer({
+          id: 'disaster-alerts',
+          name: 'Disaster Alerts',
+          icon: '🚨',
+          sourceLabel: 'GDACS · NASA EONET',
+          source: sources['disaster-alerts'],
+          updateInterval: 600000,
+        }),
+        createEventPointsLayer({
+          id: 'space-weather',
+          name: 'Space Weather',
+          icon: '🌌',
+          sourceLabel: 'NOAA SWPC',
+          source: sources['space-weather'],
+        }),
+        createEventPointsLayer({
+          id: 'internet-outages',
+          name: 'Internet Outages',
+          icon: '📡',
+          sourceLabel: 'IODA',
+          source: sources['internet-outages'],
+          updateInterval: 600000,
+        }),
+        createEventPointsLayer({
+          id: 'airport-delays',
+          name: 'US Airport Delays',
+          icon: '🛫',
+          sourceLabel: 'FAA NAS Status',
+          source: sources['airport-delays'],
+        }),
         createApplicationFirePerimeters({
           source: sources['fire-perimeters'],
         }),

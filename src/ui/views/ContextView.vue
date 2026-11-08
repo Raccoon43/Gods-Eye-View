@@ -13,6 +13,7 @@ import BhoteKoshiPanel from './panels/BhoteKoshiPanel.vue';
 import MissionDetail from './panels/MissionDetail.vue';
 import MissionRoster from './panels/MissionRoster.vue';
 import RadioPanel from './panels/RadioPanel.vue';
+import IntelFeedPanel from './panels/IntelFeedPanel.vue';
 import UiButton from '../kit/UiButton.vue';
 import { cockpitEntryFace } from '../cockpitPresentation.js';
 
@@ -73,6 +74,7 @@ const sceneRuntime = computed(() => scenePanel.value?.runtime ?? '');
             <MissionDetail />
           </div>
         </section>
+        <IntelFeedPanel />
         <RadioPanel />
         </div>
     </RailPanel>

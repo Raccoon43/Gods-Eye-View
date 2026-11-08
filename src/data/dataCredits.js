@@ -138,7 +138,18 @@ export const DATA_CREDITS = [
     key: 'aisstream',
     html:
       'Live vessels (AIS): ' +
-      '<a href="https://aisstream.io" target="_blank" rel="noopener">AISStream.io</a>',
+      '<a href="https://aisstream.io" target="_blank" rel="noopener">AISStream.io</a>' +
+      ' · keyless: <a href="https://www.digitraffic.fi/en/" target="_blank" rel="noopener">Fintraffic Digitraffic</a> (CC BY 4.0), ' +
+      '<a href="https://kystdatahuset.no" target="_blank" rel="noopener">Norwegian Coastal Administration</a> (NLOD)',
+  },
+  {
+    key: 'event-feeds',
+    html:
+      'Disaster alerts: <a href="https://www.gdacs.org" target="_blank" rel="noopener">GDACS</a> (EC-JRC / UN OCHA) &amp; ' +
+      '<a href="https://eonet.gsfc.nasa.gov" target="_blank" rel="noopener">NASA EONET</a> · ' +
+      'Space weather: <a href="https://www.swpc.noaa.gov" target="_blank" rel="noopener">NOAA SWPC</a> · ' +
+      'Internet outages: <a href="https://ioda.inetintel.cc.gatech.edu" target="_blank" rel="noopener">IODA</a> (Georgia Tech) · ' +
+      'US airport delays: <a href="https://nasstatus.faa.gov" target="_blank" rel="noopener">FAA NAS Status</a>',
   },
   {
     key: 'celestrak',

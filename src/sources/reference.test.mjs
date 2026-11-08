@@ -20,6 +20,10 @@ test('reference factories retain compatibility without starting acquisition or s
     'wildlife-sightings',
     'cables',
     'gnss-integrity',
+    'disaster-alerts',
+    'space-weather',
+    'internet-outages',
+    'airport-delays',
   ]);
   assert.notEqual(first.earthquakes, second.earthquakes);
   assert.notEqual(first['air-quality'], second['air-quality']);
@@ -35,5 +39,13 @@ test('reference factories retain compatibility without starting acquisition or s
   assert.equal(typeof first['wildlife-sightings'].getSnapshot, 'function');
   assert.equal(typeof first.cables.fetch, 'function');
   assert.equal(typeof first['gnss-integrity'].getSnapshot, 'function');
+  assert.notEqual(first['disaster-alerts'], second['disaster-alerts']);
+  assert.equal(typeof first['disaster-alerts'].getSnapshot, 'function');
+  assert.notEqual(first['space-weather'], second['space-weather']);
+  assert.equal(typeof first['space-weather'].getSnapshot, 'function');
+  assert.notEqual(first['internet-outages'], second['internet-outages']);
+  assert.equal(typeof first['internet-outages'].getSnapshot, 'function');
+  assert.notEqual(first['airport-delays'], second['airport-delays']);
+  assert.equal(typeof first['airport-delays'].getSnapshot, 'function');
   assert.equal(requests, 0);
 });

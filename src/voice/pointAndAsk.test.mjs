@@ -353,9 +353,11 @@ test('deixis prompt lint: one short rule, and every sentinel it names exists in 
   // layers bring it to 55,210, and the tilt pitchDeg argument (with its -45
   // default) and main's cockpit entry rule to 55,339. integrationContract's
   // Overpass prompt is the tightest, at 55,499 (1 under). A new tool or rule
-  // has to fit under this ceiling.
+  // has to fit under this ceiling. The fork's four event layers (disaster
+  // alerts, space weather, internet outages, airport delays) add ~430 chars
+  // of layer enums and query hints, so the fork raises it to 56,000.
   const size = instructions.length + JSON.stringify(GEV_REALTIME_TOOLS).length;
-  assert.ok(size <= 55_500, `prompt size ${size}`);
+  assert.ok(size <= 56_000, `prompt size ${size}`);
 });
 
 test('after-tool speech allows returned items to answer requested lists and rankings', () => {

@@ -140,24 +140,60 @@ test('vessels direct honors maxRows, area, and staleness', async () => {
   assert.equal(stale.records.length, 0);
 });
 
-test('vessels direct keyless throws the legacy missing-key error', async () => {
+test('vessels direct without a key polls the keyless feeds', async () => {
   const live = fakeLive();
+  let at = 1_000_000,
+    fetches = 0;
   const source = createVesselDirectLayerSource({
     getKey: async () => null,
+    clock: () => at,
     createLive: (options) => {
       const handle = live.createLive(options);
-      const origConnect = handle.connect;
       handle.connect = async () => ({ unavailable: 'KEY_REQUIRED' });
-      void origConnect;
       return handle;
     },
+    fetchOpenRows: async () => {
+      fetches += 1;
+      return [{ mmsi: '230987000', lat: 60.1, lon: 24.9, name: 'FINNLADY' }];
+    },
   });
-  await assert.rejects(source.getSnapshot({}), (error) => {
-    assert.ok(error instanceof LiveSourceError);
-    assert.equal(error.code, 'missing-key');
-    assert.match(error.message, /AISSTREAM_API_KEY/);
-    return true;
+  const snapshot = await source.getSnapshot({});
+  assert.equal(snapshot.records.length, 1);
+  assert.equal(snapshot.records[0].name, 'FINNLADY');
+  assert.match(snapshot.source, /Digitraffic/);
+  await source.getSnapshot({});
+  assert.equal(fetches, 1, 'reuses a recent keyless fetch');
+  at += 2 * 60 * 1000;
+  await source.getSnapshot({});
+  assert.equal(fetches, 2);
+  assert.deepEqual((await source.getTrack('230987000')).records, []);
+});
+
+test('vessels direct keyless fetch outlives an aborted poll', async () => {
+  let fetches = 0,
+    release;
+  const source = createVesselDirectLayerSource({
+    getKey: async () => null,
+    createLive: () => ({
+      connect: async () => ({ unavailable: 'KEY_REQUIRED' }),
+      tick() {},
+    }),
+    fetchOpenRows: () => {
+      fetches += 1;
+      return new Promise((resolve) => {
+        release = () => resolve([{ mmsi: '1', lat: 60, lon: 20, name: 'SLOW' }]);
+      });
+    },
   });
+  const controller = new AbortController();
+  const first = source.getSnapshot({}, { signal: controller.signal });
+  await new Promise((r) => setImmediate(r));
+  controller.abort();
+  await assert.rejects(first);
+  const second = source.getSnapshot({});
+  release();
+  assert.equal((await second).records.length, 1);
+  assert.equal(fetches, 1, 'second poll joins the first fetch');
 });
 
 test('vessels direct maps rings through the legacy track shape', async () => {

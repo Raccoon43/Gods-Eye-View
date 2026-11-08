@@ -12,6 +12,7 @@ import { createNoaaTilesDirectSource } from './noaaTilesDirect.js';
 import { createFlightsDirectSource } from './flightsDirect.js';
 import { createAdsbdbDirectSource } from './adsbdbDirect.js';
 import { createVesselsLiveSource } from './vesselsLive.js';
+import { fetchOpenVesselRows } from './vesselsOpenDirect.js';
 import {
   normalizeVesselTrack,
   vesselSnapshot,
@@ -404,6 +405,9 @@ export function createFlightsDirectLayerSource({
 /** Vessel staleness bound mirrors `AISSTREAM_STALE_MS` (30 min). */
 const VESSEL_DIRECT_STALE_MS = 30 * 60 * 1000;
 
+/** Keyless feeds are ~1 MB a poll; reuse a fetch this long (the feeds lag minutes anyway). */
+const VESSEL_OPEN_REUSE_MS = 2 * 60 * 1000;
+
 /** Default poll cap mirrors the legacy `getSnapshot` default. */
 const VESSEL_DIRECT_DEFAULT_MAX_ROWS = 12000;
 
@@ -492,8 +496,10 @@ function vesselRowFromEnvelope(mmsi, envelope) {
  * @returns {{ label: string, getSnapshot: Function, getTrack: Function }} Legacy vessel source.
  */
 export function createVesselDirectLayerSource({
+  fetchImpl,
   getKey = null,
   createLive = null,
+  fetchOpenRows = fetchOpenVesselRows,
   clock,
 } = {}) {
   const now =
@@ -501,6 +507,27 @@ export function createVesselDirectLayerSource({
   /** MMSI -> latest proxy row plus receipt time. */
   const latest = new Map();
   let live = null;
+  /** Last keyless fetch: `{ rows, at }`. */
+  let open = null;
+  let pending = null;
+  function openRows(signal) {
+    if (open && now() - open.at < VESSEL_OPEN_REUSE_MS)
+      return Promise.resolve(open.rows);
+    // Not bound to the poll's 10 s timeout: a slow feed still lands for the next poll.
+    const request = (pending ??= fetchOpenRows({ fetchImpl })
+      .then((rows) => (open = { rows, at: now() }).rows)
+      .finally(() => {
+        pending = null;
+      }));
+    if (!signal) return request;
+    return new Promise((resolve, reject) => {
+      const onAbort = () => reject(signal.reason);
+      signal.addEventListener('abort', onAbort, { once: true });
+      request
+        .then(resolve, reject)
+        .finally(() => signal.removeEventListener('abort', onAbort));
+    });
+  }
   function ensureLive() {
     if (!live) {
       const factory = createLive ?? createVesselsLiveSource;
@@ -543,12 +570,11 @@ export function createVesselDirectLayerSource({
       const handle = ensureLive();
       const connected = await handle.connect({ signal });
       signal?.throwIfAborted();
-      if (connected?.unavailable === 'KEY_REQUIRED') {
-        throw new LiveSourceError('missing-key', 'AISSTREAM_API_KEY not set');
-      }
-      handle.tick();
+      // No AISStream key: fall back to the keyless regional feeds.
+      const keyless = connected?.unavailable === 'KEY_REQUIRED';
+      if (!keyless) handle.tick();
+      let rows = keyless ? await openRows(signal) : freshRows();
       signal?.throwIfAborted();
-      let rows = freshRows();
       if (
         Number.isFinite(area?.lat) &&
         Number.isFinite(area?.lon) &&
@@ -566,7 +592,15 @@ export function createVesselDirectLayerSource({
         Number.isFinite(maxRows) && maxRows >= 0
           ? rows.slice(0, maxRows)
           : rows;
-      const snapshot = vesselSnapshot({ rows: capped });
+      const snapshot = keyless
+        ? vesselSnapshot(
+            { rows: capped },
+            {
+              source: 'Digitraffic + Kystverket',
+              coverage: 'keyless coastal AIS (Baltic, Norway)',
+            },
+          )
+        : vesselSnapshot({ rows: capped });
       signal?.throwIfAborted();
       const liveState =
         typeof handle.snapshot === 'function' ? handle.snapshot() : {};
@@ -589,9 +623,9 @@ export function createVesselDirectLayerSource({
       const handle = ensureLive();
       const connected = await handle.connect({ signal });
       signal?.throwIfAborted();
-      if (connected?.unavailable === 'KEY_REQUIRED') {
-        throw new LiveSourceError('missing-key', 'AISSTREAM_API_KEY not set');
-      }
+      // Keyless feeds carry no per-vessel history.
+      if (connected?.unavailable === 'KEY_REQUIRED')
+        return { records: [], complete: false };
       const ring =
         typeof handle.getTrack === 'function'
           ? handle.getTrack(String(reference ?? ''))

@@ -74,6 +74,10 @@ const PANEL_GROUPS = [
     ids: [
       'rocket-launches',
       'earthquakes',
+      'disaster-alerts',
+      'space-weather',
+      'internet-outages',
+      'airport-delays',
       'local-firms',
       'fire-perimeters',
       'gnss-integrity',

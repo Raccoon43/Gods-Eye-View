@@ -3138,5 +3138,11 @@
   "This layer is heavy: it can use a lot of memory and data and may slow the phone. Turn it on?": "此图层较重：可能占用大量内存和流量，并让手机变慢。要开启吗？",
   "Show my location": "显示我的位置",
   "Could not get your location": "无法获取你的位置",
-  "Location is not available on this device": "此设备无法使用位置信息"
+  "Location is not available on this device": "此设备无法使用位置信息",
+  "Disaster Alerts": "灾害警报",
+  "Space Weather": "空间天气",
+  "Internet Outages": "互联网中断",
+  "US Airport Delays": "美国机场延误",
+  "INTEL FEED": "情报动态",
+  "Turn on Earthquakes or an Events layer to list alerts here.": "开启地震或事件图层即可在此列出警报。"
 }
