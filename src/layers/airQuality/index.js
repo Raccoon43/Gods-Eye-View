@@ -1,6 +1,7 @@
 import * as Cesium from 'cesium';
 import { msg, t, tn } from '../../i18n/index.js';
 import { translateFeedError } from '../../ui/statusText.js';
+import { isCapacitorNative } from '../../mobile/sourcePolicy.js';
 import {
   AIR_QUALITY_BANDS,
   AIR_QUALITY_OVERLAY_SOURCE_ID,
@@ -56,7 +57,7 @@ export function createAirQualityLayer({ source, overlayHost } = {}) {
     id: 'air-quality',
     name: 'Air quality',
     icon: '◍',
-    source: 'ECCC MSC GeoMet',
+    source: isCapacitorNative() ? 'Open-Meteo' : 'ECCC MSC GeoMet',
     updateInterval: 1_200_000,
 
     init(viewer) {

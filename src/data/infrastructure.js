@@ -34,7 +34,7 @@ export function createInfrastructureLayers(services) {
       name: 'Dams',
       color: '#0088ff', // Blue
       icon: '▰',
-      source: 'USACE',
+      source: 'USACE / OpenStreetMap',
       osmDerived: true,
       labels: true,
       labelMax: 900,

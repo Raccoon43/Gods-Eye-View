@@ -2,6 +2,7 @@ import * as Cesium from 'cesium';
 import { hitTestWorldOverlay } from '../../overlays/worldOverlay.js';
 import { VESSEL_OVERLAY_SOURCE_ID } from '../../data/vesselLabels.js';
 import { isPointerFree } from '../../data/inputOwnership.js';
+import { isCapacitorNative } from '../../mobile/sourcePolicy.js';
 import {
   registerPickOwner,
   unregisterPickOwner,
@@ -40,6 +41,10 @@ const COVERAGE = msg(
 const coverageText = (coverage) =>
   !coverage || coverage === COVERAGE ? t(COVERAGE) : translateKnown(coverage);
 const ADVISORIES_UNAVAILABLE = msg('Cyclone advisories unavailable');
+// The native build merges JTWC for the western Pacific and Indian Ocean.
+const SOURCE_LABEL = isCapacitorNative()
+  ? 'NOAA NHC / CPHC, US Navy JTWC'
+  : 'NOAA NHC / CPHC';
 // Reason the server gives with an unavailable snapshot, translated when shown.
 const SERVER_REASONS = new Set([msg('Cyclone data unavailable')]);
 const errorText = (error) =>
@@ -113,7 +118,7 @@ export function createCyclonesLayer({
       id: contextId,
       layerId: 'weather-cyclones',
       layerName: 'Cyclone advisories',
-      source: 'NOAA NHC / CPHC',
+      source: SOURCE_LABEL,
       label: storm.name,
       latitude: storm.position.latitude,
       longitude: storm.position.longitude,
@@ -259,7 +264,7 @@ export function createCyclonesLayer({
     id: 'weather-cyclones',
     name: 'Cyclone advisories',
     icon: '◉',
-    source: 'NOAA NHC / CPHC',
+    source: SOURCE_LABEL,
     updateInterval: 300_000,
     init(nextViewer) {
       viewer = nextViewer;
@@ -574,7 +579,7 @@ export function createCyclonesLayer({
         loading,
         error,
         stale: Boolean(snapshot?.stale),
-        source: 'NOAA NHC / CPHC',
+        source: SOURCE_LABEL,
         advisoryAt: storm?.issuedAt || null,
         empty: Boolean(
           snapshot && !snapshot.unavailable && !snapshot.storms.length,
