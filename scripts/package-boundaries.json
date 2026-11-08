@@ -220,7 +220,7 @@
       "src/sources/rateLimit.js",
       "src/layers/wildlifeSightings/bounds.js",
       "src/layers/wildlifeSightings/acartiaTaxa.js",
-      "server/providers/inaturalist/grid.js",
+      "src/layers/wildlifeSightings/inatGrid.js",
       "src/layers/wildlifeSightings/gridViewport.js",
       "server/providers/inaturalist/queue.js"
     ],
@@ -2542,6 +2542,8 @@
       "src/mobile/adapters/transitDirect.js",
       "src/mobile/adapters/vesselsLive.js",
       "src/mobile/adapters/weatherDirect.js",
+      "src/layers/wildlifeSightings/inatGrid.js",
+      "src/mobile/adapters/wildlifeDirect.js",
       "src/mobile/adapters/windDirect.js",
       "src/mobile/capacitorXhrBypass.js",
       "src/mobile/deviceFetch.js",

@@ -4,7 +4,7 @@
 import {
   wildlifeGridCellId,
   WILDLIFE_GRID_MAX_ZOOM,
-} from '../../../src/layers/wildlifeSightings/gridViewport.js';
+} from './gridViewport.js';
 
 const INAT_GRID_SIZE = 64;
 export const INAT_GRID_DECODE_MEASURE = 'wildlife:server:tile-decode';

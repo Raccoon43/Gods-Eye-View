@@ -5,7 +5,7 @@ import { normalizeInatObservations } from '../../../src/layers/wildlifeSightings
 import { readResponseJsonCapped } from '../common/http.js';
 import { clampInt } from '../common/query.js';
 import { providerUserAgent } from '../common/userAgent.js';
-import { projectInatGrid, validInatGridTile } from './grid.js';
+import { projectInatGrid, validInatGridTile } from '../../../src/layers/wildlifeSightings/inatGrid.js';
 import { createInatQueue } from './queue.js';
 
 const DAILY_BUDGET = 8000;

@@ -4,6 +4,7 @@ import {
   createPacer,
   isUpstreamRefusal,
 } from '../sourcePolicy.js';
+import { SCALAR_UNAVAILABLE } from '../../layers/wind/fields.js';
 
 /**
  * On-device wind: NOAA GFS 10 m wind via direct fetch + eccodes-wasm GRIB2 decode.
@@ -17,9 +18,34 @@ import {
  */
 
 const GFS_BUCKET = 'noaa-gfs-bdp-pds';
-const DEFAULT_MIN_INTERVAL_MS = 60_000; // Courtesy: one request per minute max
-const DEFAULT_TIMEOUT_MS = 12_000;
+const DEFAULT_MIN_INTERVAL_MS = 5_000; // Courtesy gap; an overlay switch must not stall.
 const MAX_GRIB_BYTES = 8 * 1024 * 1024;
+
+let eccodesPromise = null;
+
+/**
+ * Share one decoder: the package's default loader needs Node, and each
+ * instance holds the whole 39.6 MB module.
+ * @returns {Promise<object>} Initialized eccodes module.
+ */
+function loadEccodes() {
+  eccodesPromise ??= (async () => {
+    const [{ default: factory }, { default: wasmUrl }] = await Promise.all([
+      import('@meri-imperiumi/eccodes-wasm/build/eccodes/eccodes.js'),
+      import('@meri-imperiumi/eccodes-wasm/build/eccodes/eccodes.wasm?url'),
+    ]);
+    const eccodes = await createEccodes(factory, {
+      locateFile: () => wasmUrl,
+    });
+    // The wrapper's writeFile calls Node's Buffer.isBuffer, absent in a WebView.
+    eccodes.writeFile = (path, data) => eccodes._module.FS.writeFile(path, data);
+    return eccodes;
+  })().catch((error) => {
+    eccodesPromise = null;
+    throw error;
+  });
+  return eccodesPromise;
+}
 
 /**
  * Create the on-device wind direct source.
@@ -66,7 +92,7 @@ export function createWindDirectSource({
           // Bytes are NOT text: Uint8Array.toString() would comma-join the
           // values, so decode explicitly before parsing the inventory.
           const inventory = parseGfsIdx(new TextDecoder().decode(indexBytes));
-          const ranges = windMessageRanges(inventory, { overlay });
+          const ranges = windMessageRanges(inventory);
 
           let scalarRange;
           if (overlay !== 'none') {
@@ -102,11 +128,12 @@ export function createWindDirectSource({
 
           signal?.throwIfAborted();
 
+          const missingScalar = overlay !== 'none' && !scalar;
           const fields = resampleWeatherSnapshot({
             u,
             v,
             scalar,
-            overlay,
+            overlay: missingScalar ? 'none' : overlay,
             targetDx,
           });
           const runIso = new Date(runMs).toISOString();
@@ -118,6 +145,9 @@ export function createWindDirectSource({
             cycle: { ...cycle, forecastHour, runIso, validIso },
             level: '10 m above ground',
             units: 'm/s',
+            ...(missingScalar
+              ? { scalarError: SCALAR_UNAVAILABLE[overlay] }
+              : {}),
             ...fields,
           };
         } catch (error) {
@@ -178,6 +208,7 @@ async function fetchRange({
     signal,
     redirect: 'error',
     headers: { Range: `bytes=${start}-${end}` },
+    capBytes: end - start + 1,
   });
   const validStatus =
     response.status === 206 || (response.status === 200 && start === 0);
@@ -247,7 +278,12 @@ async function readResponseBytesCapped(response, maxBytes, signal) {
     await response.body?.cancel();
     throw new Error('Response too large');
   }
-  if (!response.body) return new Uint8Array(0);
+  // The native transport's response has no stream, only capped accessors.
+  if (!response.body) {
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength > maxBytes) throw new Error('Response too large');
+    return bytes;
+  }
   const chunks = [];
   let total = 0;
   const reader = response.body.getReader();
@@ -286,7 +322,7 @@ async function readResponseBytesCapped(response, maxBytes, signal) {
 async function decodeWindGribMessage(buffer, { eccodesModule } = {}) {
   if (buffer.byteLength > MAX_GRIB_BYTES)
     throw new Error('Wind GRIB exceeds byte budget');
-  const eccodes = eccodesModule ?? (await createEccodes());
+  const eccodes = eccodesModule ?? (await loadEccodes());
   const file = '/gev-wind.grib2';
   let handle = null;
   try {

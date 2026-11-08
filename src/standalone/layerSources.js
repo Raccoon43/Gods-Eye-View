@@ -17,6 +17,8 @@ import { createLaunchSource } from '../layers/launches/source.js';
 import { createDroneAirspaceSource } from '../layers/droneAirspace/source.js';
 import { createAdsbGnssSource } from '../layers/gnss/source.js';
 import { createSmallFeedsFetchShim } from '../mobile/adapters/smallFeedsDirect.js';
+import { createWildlifeFetchShim } from '../mobile/adapters/wildlifeDirect.js';
+import { createWildlifeSightingsSource } from '../layers/wildlifeSightings/source.js';
 import { createAlprTileSource } from '../layers/alpr/source.js';
 import { createWeatherSource } from '../layers/weather/source.js';
 import { createCycloneSource } from '../layers/cyclones/source.js';
@@ -35,6 +37,7 @@ import {
   createTransitDirectLayerSource,
   createVesselDirectLayerSource,
   createWeatherDirectLayerSource,
+  createWindDirectLayerSource,
 } from '../mobile/adapters/heavyLayerSources.js';
 import {
   createGooglePlacesDirect,
@@ -126,7 +129,11 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
           'drone-airspace': smallFeeds
             ? createDroneAirspaceSource(smallFeeds)
             : null,
-          'wildlife-sightings': null,
+          'wildlife-sightings': deviceFetch
+            ? createWildlifeSightingsSource({
+                fetchImpl: createWildlifeFetchShim({ fetchImpl: deviceFetch }),
+              })
+            : null,
           'gnss-integrity': smallFeeds ? createAdsbGnssSource(smallFeeds) : null,
         }
       : {}),
@@ -196,9 +203,7 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
       ? createFirmsDirectSource({ ...transport, getKey: firmsKey })
       : createFirmsSource(transport),
     's2-ghostmaps': useDirect ? null : createGhostMapsSource(),
-    // shortcut: on-device GRIB decode needs the 39.6 MB eccodes.wasm, which the
-    // APK does not ship; restore createWindDirectLayerSource once it is bundled.
-    wind: useDirect ? null : createWindSource(),
+    wind: useDirect ? createWindDirectLayerSource(transport) : createWindSource(),
     weather: useDirect
       ? createWeatherDirectLayerSource(transport)
       : createWeatherSource(transport),

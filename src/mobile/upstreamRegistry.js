@@ -159,6 +159,10 @@ export const FAMILY_HOSTS = Object.freeze({
     hosts: ['data.ecmwf.int', 'noaa-gfs-bdp-pds.s3.amazonaws.com'],
     paths: [],
   },
+  wildlife: {
+    hosts: ['acartia.io', 'api.inaturalist.org'],
+    paths: [],
+  },
   cctv: {
     hosts: [
       'cctv.austinmobility.io',

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createInatClient } from './client.js';
 import { installInatProxy, NOW } from './proxy.fixture.mjs';
 import { syntheticGrid } from './grid.fixture.mjs';
-import { INAT_GRID_DECODE_MEASURE } from './grid.js';
+import { INAT_GRID_DECODE_MEASURE } from '../../../src/layers/wildlifeSightings/inatGrid.js';
 
 const gridUrl = '/grid?z=2&x=1&y=1&taxa=Aves';
 const params = {

@@ -116,8 +116,11 @@ const WIND_OVERLAYS = Object.freeze(['none', 'temperature', 'pressure']);
  * @param {{ fetchImpl?: Function }} transport Caller-owned transport.
  * @returns {{ getSnapshot: Function }}
  */
-export function createWindDirectLayerSource({ fetchImpl } = {}) {
-  const direct = createWindDirectSource(fetchImpl ? { fetchImpl } : {});
+export function createWindDirectLayerSource({ fetchImpl, ...options } = {}) {
+  const direct = createWindDirectSource({
+    ...(fetchImpl ? { fetchImpl } : {}),
+    ...options,
+  });
   return {
     /**
      * Fetch and decode the wind field valid closest to now.
@@ -134,7 +137,20 @@ export function createWindDirectLayerSource({ fetchImpl } = {}) {
       }
       const snapshot = await direct.getSnapshot({ overlay, signal });
       if (snapshot?.unavailable) return snapshot;
-      return { model: 'gfs', overlay, ...snapshot };
+      // Same shape the web client assembles from the manifest and grid files.
+      const { u, v, scalar: values, ...grid } = snapshot.grid;
+      return {
+        model: 'gfs',
+        overlay,
+        ...snapshot,
+        fetchedAt: Date.now(),
+        grid,
+        u,
+        v,
+        ...(snapshot.scalar
+          ? { scalar: { ...snapshot.scalar, values } }
+          : {}),
+      };
     },
   };
 }

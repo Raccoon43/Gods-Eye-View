@@ -66,6 +66,7 @@ test('FAMILY_HOSTS covers every on-device family from the upstream inventory', (
     'transit',
     'vessels',
     'weather',
+    'wildlife',
     'wind',
   ]);
   for (const family of families) {

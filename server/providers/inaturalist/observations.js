@@ -3,7 +3,7 @@ import { coalesceProxyRequest } from '../common/http.js';
 import { admitSameSiteKeyless } from '../common/same-site.js';
 import { requiredFiniteQueryNumber } from '../common/query.js';
 import { snapWildlifeBox } from '../../../src/layers/wildlifeSightings/bounds.js';
-import { validInatGridTile } from './grid.js';
+import { validInatGridTile } from '../../../src/layers/wildlifeSightings/inatGrid.js';
 
 // The upstream advertises five-minute freshness; global samples cost less often.
 const TTL_MS = 300_000;

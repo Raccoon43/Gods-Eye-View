@@ -52,7 +52,10 @@ import {
 } from './noaaTilesDirect.js';
 import { createTransitDirectSource } from './transitDirect.js';
 import { createWindDirectSource } from './windDirect.js';
-import { createFlightsDirectLayerSource } from './heavyLayerSources.js';
+import {
+  createFlightsDirectLayerSource,
+  createWindDirectLayerSource,
+} from './heavyLayerSources.js';
 import {
   createCctvDirectSource,
   setCctvCatalog,
@@ -791,6 +794,37 @@ test('windDirect factory: canned idx + GRIB bytes yield a server-shaped snapshot
   assert.equal(snapshot.grid.u.length, snapshot.grid.nx * snapshot.grid.ny);
   assert.ok(seen.some((call) => call.url.endsWith('.idx')));
   assert.ok(seen.some((call) => typeof call.range === 'string'));
+
+  // Native transport: no stream, and the scalar is missing from the inventory.
+  const layer = createWindDirectLayerSource({
+    fetchImpl: async (url, init) =>
+      String(url).endsWith('.idx')
+        ? new Response(
+            idx
+              .split('\n')
+              .filter((line) => !line.includes('TMP'))
+              .join('\n'),
+          )
+        : {
+            ok: true,
+            status: 206,
+            headers: new Headers(),
+            arrayBuffer: async () =>
+              new ArrayBuffer(
+                1 +
+                  Number(/-(\d+)$/.exec(init.headers.Range)[1]) -
+                  Number(/=(\d+)-/.exec(init.headers.Range)[1]),
+              ),
+          },
+    pacer: { wait: async () => {} },
+    decodeImpl: async () => grid2x2(),
+  });
+  const shaped = await layer.getSnapshot({ overlay: 'temperature' });
+  assert.ok(shaped.u instanceof Float32Array);
+  assert.ok(shaped.v instanceof Float32Array);
+  assert.equal(shaped.grid.u, undefined);
+  assert.equal(shaped.scalar, undefined);
+  assert.ok(shaped.scalarError);
 });
 
 test('overpassDirect factory: mirrors are required, never baked in', () => {
@@ -1136,12 +1170,16 @@ test('standalone selection: web keeps legacy sources, direct selects adapters', 
     Object.keys(web.weather).sort(),
   );
   // Sources with no on-device route are omitted so their layers read unavailable.
-  for (const name of ['wind', 's2-ghostmaps', 'wildlife-sightings']) {
-    assert.equal(direct[name], null, name);
-    assert.notEqual(web[name], null, name);
-  }
+  assert.equal(direct['s2-ghostmaps'], null);
+  assert.notEqual(web['s2-ghostmaps'], null);
   // Small keyless feeds answer through the on-device fetch shim instead.
-  for (const name of ['launches', 'drone-airspace', 'gnss-integrity']) {
+  for (const name of [
+    'launches',
+    'drone-airspace',
+    'gnss-integrity',
+    'wind',
+    'wildlife-sightings',
+  ]) {
     assert.notEqual(direct[name], null, name);
   }
   assert.deepEqual(

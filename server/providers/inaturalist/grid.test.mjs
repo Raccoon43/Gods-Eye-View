@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectInatGrid } from './grid.js';
+import { projectInatGrid } from '../../../src/layers/wildlifeSightings/inatGrid.js';
 import { syntheticGrid } from './grid.fixture.mjs';
 import { installInatProxy, NOW } from './proxy.fixture.mjs';
 import { createInatClient } from './client.js';

@@ -267,6 +267,7 @@ const PHONE_HEAVY_LAYERS = new Set([
   'cctv',
   'local-firms',
   'ais-live-vessels',
+  'wind',
 ]);
 
 // Native confirm() freezes the WebView's JS (feeds, render loop) until tapped;
