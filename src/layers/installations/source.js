@@ -95,8 +95,14 @@ export function createInstallationSource({
     fetchImpl: tileFetchImpl,
     selectDecoded: ({ military }) => ({ military }),
   }),
+  // On-device builds have no `/api/military-installations` proxy; start on
+  // the OpenMapTiles path instead of parsing the app shell as JSON.
+  overpass = true,
+  // Optional replacement for the `/api/google/text-search` proxy (on-device
+  // builds call Google Places directly with the user's own key).
+  nearbySearch = null,
 } = {}) {
-  let overpassUnavailable = false;
+  let overpassUnavailable = !overpass;
   const installationIds = new Map();
   async function getNamedSites(box, signal, thinned = true) {
     const names = await waitForSignal(loadNames(), signal).catch((cause) => {
@@ -254,6 +260,14 @@ export function createInstallationSource({
       )
         throw new TypeError('Invalid nearby installation search');
       signal?.throwIfAborted();
+      if (typeof nearbySearch === 'function') {
+        const payload = await nearbySearch(
+          { latitude, longitude, radiusM },
+          { signal },
+        );
+        signal?.throwIfAborted();
+        return { places: Array.isArray(payload?.places) ? payload.places : [] };
+      }
       const response = await fetchImpl(
         `/api/google/text-search?${new URLSearchParams({
           q: 'military installation',

@@ -60,9 +60,12 @@ function webUsbStatus(receiver, heard, feedState) {
     !receiver.connected
   )
     return { loading: true, loadingLabel: msg('checking decoder feeds') };
+  // No WebUSB (phones, Firefox, Safari): nothing here can ever receive, so
+  // the row reads UNAVAILABLE instead of a misleading ON.
   if (!receiver.webUsbSupported)
     return {
-      status: 'idle',
+      status: 'unavailable',
+      unavailable: true,
       statusMessage: msg('WebUSB needs desktop Chrome or Edge'),
     };
   if (!receiver.connected)

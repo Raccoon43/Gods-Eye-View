@@ -1,4 +1,5 @@
 import { msg, t } from '../../i18n/index.js';
+import { onDevice } from './state.js';
 import {
   featureLabel,
   featureReference,
@@ -66,7 +67,7 @@ export function createIngestion({ state, parts, source }) {
       const cableDataSource = await Cesium.GeoJsonDataSource.load(
         indexedCollection(cableFeatures),
         {
-          clampToGround: true,
+          clampToGround: !onDevice(),
           stroke: state.cableColor.withAlpha(0.95),
           fill: state.cableColor.withAlpha(0.18),
           strokeWidth: 2,
@@ -78,7 +79,7 @@ export function createIngestion({ state, parts, source }) {
       const landingDataSource = await Cesium.GeoJsonDataSource.load(
         indexedCollection(landingFeatures),
         {
-          clampToGround: true,
+          clampToGround: !onDevice(),
           stroke: state.landingColor.withAlpha(0.9),
           fill: state.landingColor.withAlpha(0.35),
           strokeWidth: 2,

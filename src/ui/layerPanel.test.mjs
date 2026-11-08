@@ -469,11 +469,14 @@ test('the Android shell asks before turning a heavy layer on', async () => {
   const calls = [];
   const asked = [];
   let answer = false;
-  const saved = { Capacitor: globalThis.Capacitor, confirm: globalThis.confirm };
+  const saved = { Capacitor: globalThis.Capacitor };
   globalThis.Capacitor = { isNativePlatform: () => true };
-  globalThis.confirm = (text) => {
-    asked.push(text);
-    return answer;
+  // The in-app dialog (not blocking confirm()) answers from its buttons.
+  const answerDialog = () => {
+    const dialog = document.querySelector('dialog.heavy-layer-dialog');
+    if (!dialog) return;
+    asked.push(dialog.querySelector('p').textContent);
+    dialog.querySelectorAll('button')[answer ? 1 : 0].click();
   };
   const panel = new LayerPanel({
     getLayers: () => layers,
@@ -491,17 +494,20 @@ test('the Android shell asks before turning a heavy layer on', async () => {
   try {
     panel.mount(container);
     click('local-datacenters');
+    answerDialog();
     click('flights');
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(asked.length, 1);
     assert.deepEqual(calls, [['flights', true]]);
     answer = true;
     click('local-datacenters');
+    answerDialog();
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.deepEqual(calls.at(-1), ['local-datacenters', true]);
     layers[0].enabled = true;
     asked.length = 0;
     click('local-datacenters');
+    answerDialog();
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(asked.length, 0, 'turning off never asks');
   } finally {

@@ -167,6 +167,13 @@ test('vessels direct without a key polls the keyless feeds', async () => {
   await source.getSnapshot({});
   assert.equal(fetches, 2);
   assert.deepEqual((await source.getTrack('230987000')).records, []);
+  // A view outside keyless coverage is current empty coverage, not a dead feed.
+  const austin = await source.getSnapshot({
+    area: { lat: 30.27, lon: -97.74, radiusKm: 50 },
+  });
+  assert.equal(austin.records.length, 0);
+  assert.equal(austin.freshness, 'current');
+  assert.equal(austin.lastMessageAt, at);
 });
 
 test('vessels direct keyless fetch outlives an aborted poll', async () => {

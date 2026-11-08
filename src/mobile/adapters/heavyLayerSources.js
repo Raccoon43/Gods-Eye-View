@@ -610,8 +610,15 @@ export function createVesselDirectLayerSource({
         typeof handle.snapshot === 'function' ? handle.snapshot() : {};
       return {
         ...snapshot,
+        // Keyless feeds answered: an empty view (e.g. outside Baltic/Norway
+        // coverage) is honest empty coverage, not "awaiting first AIS message".
+        ...(keyless && open
+          ? {
+              lastMessageAt: open.at,
+              ...(snapshot.records.length === 0 ? { freshness: 'current' } : {}),
+            }
+          : { lastMessageAt: null }),
         transportStatus: 'live',
-        lastMessageAt: null,
         silentForMs: liveState.silentForMs ?? null,
         reconnectAttempt: liveState.attempts ?? 0,
       };

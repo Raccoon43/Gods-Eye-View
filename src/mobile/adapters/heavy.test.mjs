@@ -1136,16 +1136,13 @@ test('standalone selection: web keeps legacy sources, direct selects adapters', 
     Object.keys(web.weather).sort(),
   );
   // Sources with no on-device route are omitted so their layers read unavailable.
-  for (const name of [
-    'wind',
-    'launches',
-    's2-ghostmaps',
-    'drone-airspace',
-    'wildlife-sightings',
-    'gnss-integrity',
-  ]) {
+  for (const name of ['wind', 's2-ghostmaps', 'wildlife-sightings']) {
     assert.equal(direct[name], null, name);
     assert.notEqual(web[name], null, name);
+  }
+  // Small keyless feeds answer through the on-device fetch shim instead.
+  for (const name of ['launches', 'drone-airspace', 'gnss-integrity']) {
+    assert.notEqual(direct[name], null, name);
   }
   assert.deepEqual(
     Object.keys(direct.flights).sort(),

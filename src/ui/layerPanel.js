@@ -269,6 +269,41 @@ const PHONE_HEAVY_LAYERS = new Set([
   'ais-live-vessels',
 ]);
 
+// Native confirm() freezes the WebView's JS (feeds, render loop) until tapped;
+// a <dialog> asks without blocking.
+function askInApp(text) {
+  const doc = globalThis.document;
+  if (!doc?.createElement) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const dialog = doc.createElement('dialog');
+    dialog.className = 'heavy-layer-dialog';
+    dialog.style.cssText =
+      'max-width:min(90vw,420px);padding:16px;border:1px solid #3a4a5a;border-radius:8px;background:#0d1620;color:#dfe8f0;font:14px/1.4 sans-serif';
+    const p = doc.createElement('p');
+    p.textContent = text;
+    p.style.margin = '0 0 14px';
+    const row = doc.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+    const button = (label, value) => {
+      const b = doc.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.style.cssText =
+        'min-width:72px;min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid #3a4a5a;background:#18283a;color:inherit';
+      b.addEventListener('click', () => dialog.close(value));
+      return b;
+    };
+    row.append(button(t('Cancel'), 'no'), button(t('OK'), 'yes'));
+    dialog.append(p, row);
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      resolve(dialog.returnValue === 'yes');
+    });
+    doc.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
 export class LayerPanel {
   constructor({
     getLayers,
@@ -553,13 +588,14 @@ export class LayerPanel {
       !this.isEnabled(id) &&
       PHONE_HEAVY_LAYERS.has(id) &&
       globalThis.Capacitor?.isNativePlatform?.() === true &&
-      !globalThis.confirm?.(
+      !(await askInApp(
         t(
           'This layer is heavy: it can use a lot of memory and data and may slow the phone. Turn it on?',
         ),
-      )
+      ))
     )
       return;
+    if (this._destroyed || this._generation !== generation) return;
     this._pending.add(id);
     this._paint();
     try {

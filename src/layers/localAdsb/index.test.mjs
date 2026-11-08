@@ -693,6 +693,7 @@ test('layer stats guide the operator to the Radio card until ADS-B is streaming'
     layer.getStats().statusMessage,
     'WebUSB needs desktop Chrome or Edge',
   );
+  assert.equal(layer.getStats().status, 'unavailable');
 });
 
 test('the receiver line names every band and source that heard the aircraft', () => {

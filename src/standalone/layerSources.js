@@ -14,6 +14,9 @@ import { createBikeshareSource } from '../layers/bikeshare/source.js';
 import { createInstallationSource } from '../layers/installations/source.js';
 import { createSatelliteSource } from '../layers/satellites/source.js';
 import { createLaunchSource } from '../layers/launches/source.js';
+import { createDroneAirspaceSource } from '../layers/droneAirspace/source.js';
+import { createAdsbGnssSource } from '../layers/gnss/source.js';
+import { createSmallFeedsFetchShim } from '../mobile/adapters/smallFeedsDirect.js';
 import { createAlprTileSource } from '../layers/alpr/source.js';
 import { createWeatherSource } from '../layers/weather/source.js';
 import { createCycloneSource } from '../layers/cyclones/source.js';
@@ -33,7 +36,10 @@ import {
   createVesselDirectLayerSource,
   createWeatherDirectLayerSource,
 } from '../mobile/adapters/heavyLayerSources.js';
-import { createTomtomFetchShim } from '../mobile/adapters/meteredDirect.js';
+import {
+  createGooglePlacesDirect,
+  createTomtomFetchShim,
+} from '../mobile/adapters/meteredDirect.js';
 import { createDailyBudget } from '../mobile/governors.js';
 import { celestrakTleUrl } from '../data/spaceProviderRequests.js';
 import {
@@ -88,6 +94,22 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
           budget: tomtomBudget,
         })
       : undefined;
+  const googlePlaces =
+    useDirect && deviceFetch
+      ? createGooglePlacesDirect({
+          fetchImpl: deviceFetch,
+          getKey:
+            typeof getKey === 'function'
+              ? () => getKey('GOOGLE_MAPS_API_KEY')
+              : null,
+        })
+      : null;
+  // Launches, FAA SUA, and GNSS clients keep their /api paths; on-device the
+  // shim answers them from the upstreams directly.
+  const smallFeeds =
+    useDirect && deviceFetch
+      ? { fetchImpl: createSmallFeedsFetchShim({ fetchImpl: deviceFetch }) }
+      : null;
   const trafficTiles = createMapTiles({
     selectDecoded: ({ roads }) => ({ roads }),
   });
@@ -101,9 +123,11 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
     ...(useDirect
       ? {
           'fire-perimeters': createFirePerimeterDirectSource(transport),
-          'drone-airspace': null,
+          'drone-airspace': smallFeeds
+            ? createDroneAirspaceSource(smallFeeds)
+            : null,
           'wildlife-sightings': null,
-          'gnss-integrity': null,
+          'gnss-integrity': smallFeeds ? createAdsbGnssSource(smallFeeds) : null,
         }
       : {}),
     directions: useDirect
@@ -144,14 +168,29 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
     bikeshare: useDirect
       ? createGbfsDirectSource(transport)
       : createBikeshareSource(transport),
-    installations: createInstallationSource({ mapTiles: installationTiles }),
+    installations: createInstallationSource({
+      mapTiles: installationTiles,
+      overpass: !useDirect,
+      nearbySearch: googlePlaces
+        ? ({ latitude, longitude, radiusM }, { signal } = {}) =>
+            googlePlaces.textSearch({
+              query: 'military installation',
+              latitude,
+              longitude,
+              radiusM,
+              signal,
+            })
+        : null,
+    }),
     satellites: useDirect
       ? createSatelliteSource({
           ...transport,
           groupUrl: (group) => celestrakTleUrl(group).href,
         })
       : createSatelliteSource(),
-    launches: useDirect ? null : createLaunchSource(),
+    launches: useDirect
+      ? smallFeeds && createLaunchSource(smallFeeds)
+      : createLaunchSource(),
     alpr: createAlprTileSource(),
     firms: useDirect
       ? createFirmsDirectSource({ ...transport, getKey: firmsKey })

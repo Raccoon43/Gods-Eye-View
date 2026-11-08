@@ -47,6 +47,15 @@ export function normalizeLayerLoading(layer = {}) {
   const keyRequired = stats.keyRequired === true || stats.missingKey === true;
   const degraded = stats.degraded === true || Boolean(error);
   const accepted = Boolean(stats.lastUpdate) || count > 0;
+  // A layer that declares itself unavailable (no key, no on-device route,
+  // needs desktop hardware) is a settled state its row already explains, not
+  // a failed load; only real errors turn the global chip into LOAD FAILED.
+  const declaredUnavailable =
+    keyRequired || stats.unavailable === true || stats.available === false;
+  const failed =
+    !stoppingInstallations &&
+    !declaredUnavailable &&
+    (Boolean(error) || ['offline', 'down', 'error'].includes(status));
   return {
     id: String(layer.id || ''),
     label: String(layer.name || layer.id || 'Layer'),
@@ -60,6 +69,7 @@ export function normalizeLayerLoading(layer = {}) {
     error,
     unavailable,
     keyRequired,
+    failed,
     degraded,
     cameraRetry:
       layer.id === 'alpr-cameras' && layer.enabled && !disabling
@@ -87,8 +97,7 @@ function terminalFromParticipantStats(summary, participantIds) {
   const participants = new Set(participantIds);
   return summary.records.some(
     (record) =>
-      participants.has(record.id) &&
-      (record.error || record.unavailable || record.keyRequired),
+      participants.has(record.id) && record.failed,
   )
     ? 'error'
     : null;

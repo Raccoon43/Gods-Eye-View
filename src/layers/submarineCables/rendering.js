@@ -1,4 +1,5 @@
 import * as Cesium from 'cesium';
+import { onDevice } from './state.js';
 import {
   probeTranslucentMarkerBlend,
   commitTranslucentMarkerBlend,
@@ -73,7 +74,7 @@ export function createRendering({ state }) {
       : state.cableColor;
     entity.polyline.material = color.withAlpha(0.92);
     entity.polyline.width = 2.5;
-    entity.polyline.clampToGround = true;
+    entity.polyline.clampToGround = !onDevice();
     entity.polyline.classificationType = state._classificationType;
     entity.show = true;
   }

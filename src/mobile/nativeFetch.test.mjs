@@ -43,6 +43,7 @@ test('FAMILY_HOSTS covers every on-device family from the upstream inventory', (
     'adsbdb',
     'cctv',
     'cyclones',
+    'droneAirspace',
     'earthquakes',
     'firePerimeters',
     'firms',

@@ -346,13 +346,35 @@ test('participant stats failure outranks a simultaneous visibility completion', 
     name: 'AIS Vessels',
     enabled: true,
     lifecycleState: 'enabled',
-    stats: { loading: false, keyRequired: true },
+    stats: { loading: false, error: 'upstream 503' },
   }]);
   state = reduceLoadingFeedback(state, missingKey, 250, {
     type: 'visibility', layerId: 'ais-live-vessels', enabled: true,
   });
 
   assert.equal(state.terminal, 'error');
+});
+
+test('a key-required or declared-unavailable layer settles without LOAD FAILED', () => {
+  for (const stats of [
+    { loading: false, keyRequired: true },
+    { loading: false, unavailable: true, error: 'WebUSB needs desktop' },
+  ]) {
+    const enabling = aggregateLayerLoading([{
+      id: 'ais-live-vessels', name: 'AIS Vessels', lifecycleState: 'enabling',
+      stats: { loading: true },
+    }]);
+    let state = reduceLoadingFeedback(createLoadingFeedbackState(), enabling, 0);
+    state = reduceLoadingFeedback(state, enabling, 200);
+    const settled = aggregateLayerLoading([{
+      id: 'ais-live-vessels', name: 'AIS Vessels', enabled: true,
+      lifecycleState: 'enabled', stats,
+    }]);
+    state = reduceLoadingFeedback(state, settled, 250, {
+      type: 'visibility', layerId: 'ais-live-vessels', enabled: true,
+    });
+    assert.equal(state.terminal, 'complete');
+  }
 });
 
 test('retains the worst terminal outcome until every concurrent load drains', () => {
