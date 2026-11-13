@@ -9,6 +9,7 @@ import {
   allocationTestArgs,
   assertNode24AllocationRuntime,
   buildUnitTestPlan,
+  commandLineBatches,
   discoverUnitTestFiles,
   isCalibratedAllocationRuntime,
 } from '../scripts/run-unit-tests.mjs';
@@ -85,6 +86,20 @@ test('the runner discovers every test file in the repository', () => {
       `${file} should sit under one of ${UNIT_TEST_ROOTS.join(', ')}`,
     );
   }
+});
+
+test('test files split into runs that fit a command-line limit', () => {
+  const files = ['aaaa', 'bbbb', 'cccc'];
+  assert.deepEqual(commandLineBatches(files, Infinity), [files]);
+  // Each file costs its length plus three, so two fit in 14 and a third does not.
+  assert.deepEqual(commandLineBatches(files, 14), [['aaaa', 'bbbb'], ['cccc']]);
+  // A file longer than the limit still runs, alone.
+  assert.deepEqual(commandLineBatches(files, 1), [['aaaa'], ['bbbb'], ['cccc']]);
+  assert.deepEqual(
+    commandLineBatches(discoverUnitTestFiles(repositoryRoot), 30_000).flat(),
+    discoverUnitTestFiles(repositoryRoot),
+    'no file is dropped or reordered',
+  );
 });
 
 test('allocation runtime calibration is explicit and pinned to Node 24', () => {

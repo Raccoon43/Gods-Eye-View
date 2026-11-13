@@ -1205,7 +1205,9 @@ test('repeated incomplete KML roots finish within an isolated process deadline',
   const child = spawnSync(
     process.execPath,
     ['--input-type=module', '-e', source],
-    { timeout: 5000, encoding: 'utf8' },
+    // Process start alone can take seconds while the whole suite runs in
+    // parallel. A quadratic scan of these inputs would still miss this deadline.
+    { timeout: 20000, encoding: 'utf8' },
   );
   assert.ifError(child.error);
   assert.equal(child.status, 0, child.stderr);

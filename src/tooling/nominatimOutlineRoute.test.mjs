@@ -684,11 +684,14 @@ test('the disk cache survives a restart and stays within its bounds', async () =
     await createNominatimCache({ dir, now: time.now }).get('k0'),
     null,
   );
-  assert.equal(
-    fs.statSync(dir).mode & 0o777,
-    0o700,
-    'the query cache directory is private',
-  );
+  // Windows has no POSIX permission bits: stat reports 0o666 whatever was asked.
+  const posix = process.platform !== 'win32';
+  if (posix)
+    assert.equal(
+      fs.statSync(dir).mode & 0o777,
+      0o700,
+      'the query cache directory is private',
+    );
   const text = fs
     .readdirSync(dir)
     .filter((name) => name.endsWith('.json'))
@@ -697,7 +700,7 @@ test('the disk cache survives a restart and stays within its bounds', async () =
   assert.equal(text.includes('k4'), false, 'disk entries never store raw keys');
   for (const name of fs
     .readdirSync(dir)
-    .filter((entry) => entry.endsWith('.json')))
+    .filter((entry) => posix && entry.endsWith('.json')))
     assert.equal(
       fs.statSync(path.join(dir, name)).mode & 0o777,
       0o600,

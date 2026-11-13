@@ -87,9 +87,36 @@ function runTests(args) {
   return result.status ?? 1;
 }
 
+/**
+ * Split files into runs whose command line fits the platform.
+ *
+ * Windows rejects a command line over 32,767 characters with ENAMETOOLONG, and
+ * the full file list is longer than that. Other platforms keep one run.
+ */
+export function commandLineBatches(
+  files,
+  limit = process.platform === 'win32' ? 30_000 : Infinity,
+) {
+  const batches = [[]];
+  let size = 0;
+  for (const file of files) {
+    // Three extra characters cover the separating space and quotes.
+    if (size + file.length + 3 > limit && batches.at(-1).length) {
+      batches.push([]);
+      size = 0;
+    }
+    batches.at(-1).push(file);
+    size += file.length + 3;
+  }
+  return batches;
+}
+
 export function runUnitTests() {
   const plan = buildUnitTestPlan(discoverUnitTestFiles());
-  const parallelStatus = runTests(['--test', ...plan.parallel]);
+  // Every batch runs, so one failing batch does not hide failures in the next.
+  let parallelStatus = 0;
+  for (const batch of commandLineBatches(plan.parallel))
+    parallelStatus = runTests(['--test', ...batch]) || parallelStatus;
   if (parallelStatus !== 0) return parallelStatus;
 
   // The GC-bracketed budgets are calibrated on Node 24 and are meaningless on
