@@ -135,6 +135,7 @@ export const FAMILY_HOSTS = Object.freeze({
       'stream.aisstream.io',
       'meri.digitraffic.fi',
       'kystdatahuset.kystverket.no',
+      'ais.openwaters.io',
     ],
     paths: [],
   },

@@ -12,7 +12,11 @@ import { createNoaaTilesDirectSource } from './noaaTilesDirect.js';
 import { createFlightsDirectSource } from './flightsDirect.js';
 import { createAdsbdbDirectSource } from './adsbdbDirect.js';
 import { createVesselsLiveSource } from './vesselsLive.js';
-import { fetchOpenVesselRows } from './vesselsOpenDirect.js';
+import {
+  fetchOpenVesselRows,
+  fetchOpenWatersRows,
+  openWatersBbox,
+} from './vesselsOpenDirect.js';
 import {
   normalizeVesselTrack,
   vesselSnapshot,
@@ -518,6 +522,7 @@ export function createVesselDirectLayerSource({
   getKey = null,
   createLive = null,
   fetchOpenRows = fetchOpenVesselRows,
+  fetchAreaRows = fetchOpenWatersRows,
   clock,
 } = {}) {
   const now =
@@ -525,18 +530,43 @@ export function createVesselDirectLayerSource({
   /** MMSI -> latest proxy row plus receipt time. */
   const latest = new Map();
   let live = null;
-  /** Last keyless fetch: `{ rows, at }`. */
+  /** Last keyless fetch: `{ rows, at, bbox, source, coverage }`. */
   let open = null;
+  /** In-flight keyless fetch: `{ bbox, request }`. */
   let pending = null;
-  function openRows(signal) {
-    if (open && now() - open.at < VESSEL_OPEN_REUSE_MS)
+  function openRows(signal, area) {
+    const bbox = openWatersBbox(area);
+    if (open && open.bbox === bbox && now() - open.at < VESSEL_OPEN_REUSE_MS)
       return Promise.resolve(open.rows);
-    // Not bound to the poll's 10 s timeout: a slow feed still lands for the next poll.
-    const request = (pending ??= fetchOpenRows({ fetchImpl })
-      .then((rows) => (open = { rows, at: now() }).rows)
-      .finally(() => {
-        pending = null;
-      }));
+    if (pending?.bbox !== bbox) {
+      const regional = () =>
+        fetchOpenRows({ fetchImpl }).then((rows) => ({
+          rows,
+          source: 'Digitraffic + Kystverket',
+          coverage: 'keyless coastal AIS (Baltic, Norway)',
+        }));
+      // Open Waters answers the view's box anywhere; the regional feeds are its fallback.
+      const load = bbox
+        ? fetchAreaRows({ fetchImpl, bbox }).then(
+            (rows) => ({
+              rows,
+              source: 'Open Waters AIS',
+              coverage: 'keyless community AIS (view area, up to 10°)',
+            }),
+            regional,
+          )
+        : regional();
+      // Not bound to the poll's 10 s timeout: a slow feed still lands for the next poll.
+      const mine = (pending = {
+        bbox,
+        request: load
+          .then((result) => (open = { ...result, bbox, at: now() }).rows)
+          .finally(() => {
+            if (pending === mine) pending = null;
+          }),
+      });
+    }
+    const request = pending.request;
     if (!signal) return request;
     return new Promise((resolve, reject) => {
       const onAbort = () => reject(signal.reason);
@@ -591,7 +621,7 @@ export function createVesselDirectLayerSource({
       // No AISStream key: fall back to the keyless regional feeds.
       const keyless = connected?.unavailable === 'KEY_REQUIRED';
       if (!keyless) handle.tick();
-      let rows = keyless ? await openRows(signal) : freshRows();
+      let rows = keyless ? await openRows(signal, area) : freshRows();
       signal?.throwIfAborted();
       if (
         Number.isFinite(area?.lat) &&
@@ -613,10 +643,7 @@ export function createVesselDirectLayerSource({
       const snapshot = keyless
         ? vesselSnapshot(
             { rows: capped },
-            {
-              source: 'Digitraffic + Kystverket',
-              coverage: 'keyless coastal AIS (Baltic, Norway)',
-            },
+            { source: open.source, coverage: open.coverage },
           )
         : vesselSnapshot({ rows: capped });
       signal?.throwIfAborted();

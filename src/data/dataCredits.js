@@ -139,7 +139,8 @@ export const DATA_CREDITS = [
     html:
       'Live vessels (AIS): ' +
       '<a href="https://aisstream.io" target="_blank" rel="noopener">AISStream.io</a>' +
-      ' · keyless: <a href="https://www.digitraffic.fi/en/" target="_blank" rel="noopener">Fintraffic Digitraffic</a> (CC BY 4.0), ' +
+      ' · keyless: <a href="https://openwaters.io/api/ais/" target="_blank" rel="noopener">Open Waters AIS</a> (relays AISHub, AISStream, Kystverket, Fintraffic), ' +
+      '<a href="https://www.digitraffic.fi/en/" target="_blank" rel="noopener">Fintraffic Digitraffic</a> (CC BY 4.0), ' +
       '<a href="https://kystdatahuset.no" target="_blank" rel="noopener">Norwegian Coastal Administration</a> (NLOD)',
   },
   {

@@ -1,10 +1,11 @@
 import { LiveSourceError } from '../../sources/live/contract.js';
 
 /**
- * Keyless vessel positions for phones without an AISStream key: two public
- * coastal AIS feeds (CORS-open, no account). Coverage is regional only:
- * Fintraffic Digitraffic covers the Baltic around Finland, and the Norwegian
- * Coastal Administration covers Norway and its approaches.
+ * Keyless vessel positions for phones without an AISStream key (CORS-open,
+ * no account). Open Waters AIS answers one box around the view anywhere in
+ * the world. The fallback is two regional coastal feeds: Fintraffic
+ * Digitraffic covers the Baltic around Finland, and the Norwegian Coastal
+ * Administration covers Norway and its approaches.
  *
  * @module mobile/adapters/vesselsOpenDirect
  */
@@ -98,6 +99,83 @@ export function kystverketRows(collection) {
     });
   }
   return rows;
+}
+
+export const OPEN_WATERS_VESSELS_URL = 'https://ais.openwaters.io/v1/vessels';
+// Anonymous Open Waters calls accept at most 100 square degrees.
+const OPEN_WATERS_MAX_HALF_SPAN_DEG = 5;
+const KM_PER_DEG = 111.32;
+const tenth = (value) => Math.round(value * 10) / 10;
+
+/**
+ * Open Waters box (`minLat,minLon,maxLat,maxLon`, 0.1° steps) around a view.
+ * shortcut: a view wider than 10° gets only its central 10° box, and a box is
+ * cut at the antimeridian; upgrade with a personal token (20° boxes) or tiles.
+ * @param {{ lat: number, lon: number, radiusKm: number }} [area] View area.
+ * @returns {string|null} Box query value, or null without a usable area.
+ */
+export function openWatersBbox(area) {
+  const { lat, lon, radiusKm } = area ?? {};
+  if (![lat, lon, radiusKm].every(Number.isFinite) || radiusKm <= 0)
+    return null;
+  const half = (deg) =>
+    Math.min(OPEN_WATERS_MAX_HALF_SPAN_DEG, Math.max(0.1, tenth(deg)));
+  const dLat = half(radiusKm / KM_PER_DEG);
+  const dLon = half(
+    radiusKm / (KM_PER_DEG * Math.max(0.1, Math.cos((lat * Math.PI) / 180))),
+  );
+  const cLat = tenth(lat);
+  const cLon = tenth(lon);
+  return [
+    Math.max(-90, cLat - dLat),
+    Math.max(-180, cLon - dLon),
+    Math.min(90, cLat + dLat),
+    Math.min(180, cLon + dLon),
+  ]
+    .map(tenth)
+    .join(',');
+}
+
+/** Open Waters: one GeoJSON point per vessel, static data inline. */
+export function openWatersRows(collection) {
+  const rows = [];
+  for (const feature of collection?.features ?? []) {
+    const [lon, lat] = feature?.geometry?.coordinates ?? [];
+    const p = feature?.properties ?? {};
+    const mmsi = text(p.mmsi ?? feature?.id);
+    if (!mmsi) continue;
+    const at = Date.parse(p.seen);
+    rows.push({
+      mmsi,
+      lat: finite(lat),
+      lon: finite(lon),
+      name: text(p.name) || `MMSI ${mmsi}`,
+      imo: p.imo ? String(p.imo) : '',
+      type: p.type != null ? String(p.type) : '',
+      destination: text(p.destination),
+      speed: finite(p.sog),
+      course: finite(p.cog),
+      heading: heading(p.heading),
+      last_position_epoch: Number.isFinite(at) ? Math.floor(at / 1000) : null,
+    });
+  }
+  return rows;
+}
+
+/**
+ * Fetch the vessels heard in one box in the last 30 minutes (keyless, global).
+ * @param {{ fetchImpl?: Function, signal?: AbortSignal, bbox: string }} options Transport, caller signal, `openWatersBbox` value.
+ * @returns {Promise<object[]>} Proxy-shaped vessel rows.
+ */
+export async function fetchOpenWatersRows({ fetchImpl, signal, bbox } = {}) {
+  const fetcher = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+  return openWatersRows(
+    await readJson(
+      fetcher,
+      `${OPEN_WATERS_VESSELS_URL}?bbox=${bbox}&max_age=30m`,
+      signal,
+    ),
+  );
 }
 
 /**

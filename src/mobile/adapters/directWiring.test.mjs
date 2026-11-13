@@ -156,6 +156,10 @@ test('vessels direct without a key polls the keyless feeds', async () => {
       fetches += 1;
       return [{ mmsi: '230987000', lat: 60.1, lon: 24.9, name: 'FINNLADY' }];
     },
+    fetchAreaRows: async ({ bbox }) => {
+      if (!bbox.startsWith('4.6,')) throw new Error('Open Waters down');
+      return [{ mmsi: '508111301', lat: 5, lon: 115.08, name: 'STAR 1' }];
+    },
   });
   const snapshot = await source.getSnapshot({});
   assert.equal(snapshot.records.length, 1);
@@ -174,6 +178,13 @@ test('vessels direct without a key polls the keyless feeds', async () => {
   assert.equal(austin.records.length, 0);
   assert.equal(austin.freshness, 'current');
   assert.equal(austin.lastMessageAt, at);
+  assert.match(austin.source, /Digitraffic/, 'area feed failed: regional rows');
+  // A view with an area asks Open Waters for that box.
+  const muara = await source.getSnapshot({
+    area: { lat: 5.03, lon: 115.07, radiusKm: 50 },
+  });
+  assert.equal(muara.records[0].name, 'STAR 1');
+  assert.match(muara.source, /Open Waters/);
 });
 
 test('vessels direct keyless fetch outlives an aborted poll', async () => {
