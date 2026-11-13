@@ -18,10 +18,19 @@ export function createWeatherClock({
   let timer = null;
   let pending = null;
   let destroyed = false;
-  const timesFor = (product) =>
-    [...new Set(product.getTimes())]
-      .filter((time) => Number.isFinite(Date.parse(time)))
-      .sort((a, b) => Date.parse(a) - Date.parse(b));
+  // State is read often; sort each times array once, not per read.
+  const sortedTimes = new WeakMap();
+  const timesFor = (product) => {
+    const raw = product.getTimes();
+    let sorted = sortedTimes.get(raw);
+    if (!sorted) {
+      sorted = [...new Set(raw)]
+        .filter((time) => Number.isFinite(Date.parse(time)))
+        .sort((a, b) => Date.parse(a) - Date.parse(b));
+      sortedTimes.set(raw, sorted);
+    }
+    return sorted;
+  };
   const getTimeline = () =>
     [
       ...new Set(

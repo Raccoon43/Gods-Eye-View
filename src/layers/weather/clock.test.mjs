@@ -275,3 +275,18 @@ test('registration joins history; unregister and destroy abort work and release 
   assert.deepEqual(clock.getTimeline(), []);
   assert.equal(await clock.setTarget(time(5)), false);
 });
+
+test('a times array is sorted once and re-sorted when replaced', () => {
+  const clock = createWeatherClock();
+  const p = product('radar', [10, 0, 10]);
+  let reads = 0;
+  p.getTimes = () => (reads++, p.times);
+  clock.register(p);
+  assert.deepEqual(clock.getTimeline(), [time(0), time(10)]);
+  assert.equal(clock.getState().products[0].selected, time(10));
+  p.times = [time(30), time(20)];
+  assert.deepEqual(clock.getTimeline(), [time(20), time(30)]);
+  assert.equal(clock.getState().products[0].selected, time(30));
+  assert.ok(reads > 0);
+  clock.destroy();
+});
