@@ -1346,7 +1346,7 @@
   "src/ui/wildlifeSightingPlacement.js",
   "server/providers/inaturalist/queue.js",
   "server/providers/inaturalist/queue.test.mjs",
-  "server/providers/inaturalist/grid.js",
+  "src/layers/wildlifeSightings/inatGrid.js",
   "server/providers/inaturalist/grid.test.mjs",
   "server/providers/inaturalist/grid.fixture.mjs",
   "src/layers/wildlifeSightings/performance.js",
