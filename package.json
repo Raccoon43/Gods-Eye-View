@@ -55,7 +55,8 @@
     "check:boundaries": "node scripts/check-import-directions.mjs && node scripts/check-package-boundaries.mjs",
     "qa:transit": "node scripts/qa-transit.mjs",
     "mcp": "node server/mcp/stdio.js",
-    "smoke:mobile": "node scripts/mobile/smoke-check.mjs"
+    "smoke:mobile": "node scripts/mobile/smoke-check.mjs",
+    "emulator": "node scripts/mobile/emulator.mjs"
   },
   "dependencies": {
     "@aparajita/capacitor-secure-storage": "^8.0.1",

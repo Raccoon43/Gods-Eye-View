@@ -35,6 +35,19 @@ adb install android/app/build/outputs/apk/debug/app-debug.apk
 debug build; uninstall first (`adb uninstall com.worldview.android`) if the
 signing key changed.
 
+## Emulator
+
+```sh
+npm run emulator
+```
+
+Starts the `worldview` virtual device (or reuses a running emulator),
+installs the debug APK and opens the app. It needs the SDK `emulator`
+package and an `android-36` system image; the header of
+`scripts/mobile/emulator.mjs` shows how to create the device. The
+emulator's key vault is empty, so layers that need an API key report it
+missing there.
+
 ## Smoke check and release pipeline
 
 ```sh
