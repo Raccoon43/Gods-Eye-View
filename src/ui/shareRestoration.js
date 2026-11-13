@@ -158,21 +158,24 @@ export class ShareRestoration {
         this.navigation._beginDeferredNavigation('shared view', {
           cancelPendingSelection: false,
         });
-      this._initialShareRestoreTimeout = setTimeout(() => {
-        this._initialShareRestoreTimeout = null;
-        if (this._disposed) return;
-        const generation = this._initialShareNavigationGeneration;
-        const applyCamera =
-          Number.isInteger(generation) &&
-          this.navigation._reassertNavigationHandoff(generation);
-        void this._runShareRestore(savedState, {
-          applyCamera,
-          navigationToken: generation,
-          layersPromise: this._layerStateRestorePromise,
-          settle: (result) => this._settleInitialShareRestore(result),
-        });
-        // A zero timer still runs after the data phase has connected layers.
-      }, nativeApp ? 0 : 1500);
+      this._initialShareRestoreTimeout = setTimeout(
+        () => {
+          this._initialShareRestoreTimeout = null;
+          if (this._disposed) return;
+          const generation = this._initialShareNavigationGeneration;
+          const applyCamera =
+            Number.isInteger(generation) &&
+            this.navigation._reassertNavigationHandoff(generation);
+          void this._runShareRestore(savedState, {
+            applyCamera,
+            navigationToken: generation,
+            layersPromise: this._layerStateRestorePromise,
+            settle: (result) => this._settleInitialShareRestore(result),
+          });
+          // A zero timer still runs after the data phase has connected layers.
+        },
+        nativeApp ? 0 : 1500,
+      );
     } else {
       this.syncShareState();
       if (this.shareLinkManager?.rejectedShareCode)

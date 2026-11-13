@@ -249,8 +249,7 @@ export function createWildlifeFetchShim({
     if (params.error) return reply({ error: params.error }, 400);
     const fresh = () => {
       const entry = inatCache.get(params.baseKey);
-      return entry?.key === params.key &&
-        now() - entry.storedAt < params.ttlMs
+      return entry?.key === params.key && now() - entry.storedAt < params.ttlMs
         ? entry.value
         : null;
     };

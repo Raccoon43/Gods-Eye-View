@@ -38,7 +38,8 @@ function loadEccodes() {
       locateFile: () => wasmUrl,
     });
     // The wrapper's writeFile calls Node's Buffer.isBuffer, absent in a WebView.
-    eccodes.writeFile = (path, data) => eccodes._module.FS.writeFile(path, data);
+    eccodes.writeFile = (path, data) =>
+      eccodes._module.FS.writeFile(path, data);
     return eccodes;
   })().catch((error) => {
     eccodesPromise = null;

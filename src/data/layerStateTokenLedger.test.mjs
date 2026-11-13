@@ -125,7 +125,9 @@ function writeCodecFixture(cwd, rows, entries) {
   for (const later of LATER_IDS)
     if (!rows.some(([id]) => id === later))
       source = source.replace(
-        new RegExp(`  Object\\.freeze\\(\\{\\s*id: '${later}',[\\s\\S]*?\\}\\),\\n`),
+        new RegExp(
+          `  Object\\.freeze\\(\\{\\s*id: '${later}',[\\s\\S]*?\\}\\),\\n`,
+        ),
         '',
       );
   const registryEnd = ']);\n\nexport const REGISTERED_LAYER_IDS';

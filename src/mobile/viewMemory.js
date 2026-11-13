@@ -26,7 +26,11 @@ export function installViewMemory({
     // Storage blocked: launch with defaults.
   }
   const replace = win.history.replaceState.bind(win.history);
-  win.history.replaceState = function rememberingReplaceState(data, unused, url) {
+  win.history.replaceState = function rememberingReplaceState(
+    data,
+    unused,
+    url,
+  ) {
     replace(data, unused, url);
     try {
       const hash = win.location.hash.slice(1);

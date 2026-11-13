@@ -150,7 +150,11 @@ export function checkImportDirections(root) {
         continue;
       }
       record.edges.push(to);
-      if (file.startsWith('src/') && to.startsWith('server/') && !phoneAiEdge(file, to))
+      if (
+        file.startsWith('src/') &&
+        to.startsWith('server/') &&
+        !phoneAiEdge(file, to)
+      )
         report(file, `Browser imports server: ${to}`);
       if (
         !compatibilityEdge(file, to) &&

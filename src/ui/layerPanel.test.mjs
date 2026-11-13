@@ -489,9 +489,7 @@ test('the Android shell asks before turning a heavy layer on', async () => {
     subscribeRowControls: () => () => {},
   });
   const click = (id) =>
-    container
-      .querySelector(`[data-layer-id="${id}"] .data-toggle-btn`)
-      .click();
+    container.querySelector(`[data-layer-id="${id}"] .data-toggle-btn`).click();
   try {
     panel.mount(container);
     click('local-datacenters');

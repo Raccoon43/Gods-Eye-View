@@ -116,7 +116,8 @@ export function layoutRightPanelRail({
     stack.style.removeProperty('--right-stack-max-height');
     for (const panel of panels)
       panel.style.removeProperty('--right-panel-allocated-height');
-    if (stack.dataset.layoutMode !== 'mobile') stack.dataset.layoutMode = 'mobile';
+    if (stack.dataset.layoutMode !== 'mobile')
+      stack.dataset.layoutMode = 'mobile';
     return;
   }
 

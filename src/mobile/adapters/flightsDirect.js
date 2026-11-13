@@ -89,7 +89,8 @@ export function openskyRetryAfterMs(response) {
     headers?.get?.('x-rate-limit-retry-after-seconds') ??
     headers?.get?.('retry-after');
   const seconds = Number(raw);
-  if (!Number.isFinite(seconds) || seconds <= 0) return OPENSKY_DEFAULT_RETRY_MS;
+  if (!Number.isFinite(seconds) || seconds <= 0)
+    return OPENSKY_DEFAULT_RETRY_MS;
   return Math.min(seconds * 1000, OPENSKY_MAX_RETRY_MS);
 }
 

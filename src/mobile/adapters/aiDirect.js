@@ -12,11 +12,17 @@
  * @module mobile/adapters/aiDirect
  */
 
-import { chatSchema, createOpenAiChatSpec } from '../../../server/providers/openai/chatRequest.js';
+import {
+  chatSchema,
+  createOpenAiChatSpec,
+} from '../../../server/providers/openai/chatRequest.js';
 import { createGeminiChatSpec } from '../../../server/providers/gemini/chatRequest.js';
 import { parseUsage } from '../../../server/providers/common/textTools.js';
 import { realtimeInstructions } from '../../../server/providers/openai/instructions.js';
-import { GEV_REALTIME_TOOLS, offeredTools } from '../../../server/providers/openai/tools.js';
+import {
+  GEV_REALTIME_TOOLS,
+  offeredTools,
+} from '../../../server/providers/openai/tools.js';
 import {
   OPENAI_REALTIME_CONTEXT_RETENTION_DEFAULT,
   OPENAI_REALTIME_CONTEXT_TOKENS_DEFAULT,
@@ -43,7 +49,10 @@ const json = (status, body, headers = {}) =>
   });
 
 const missingKey = () =>
-  json(503, { error: 'Add an API key in Provider Settings', code: 'API_KEY_MISSING' });
+  json(503, {
+    error: 'Add an API key in Provider Settings',
+    code: 'API_KEY_MISSING',
+  });
 
 // Only the app's own relative routes; never an absolute foreign URL.
 const routeOf = (input) => {
@@ -66,18 +75,24 @@ const readJson = (init) => {
 
 /** Mirror of server/providers/common/textChat.js's refusal codes. */
 async function refusalCode(response) {
-  const data = await response.clone().json().catch(() => null);
+  const data = await response
+    .clone()
+    .json()
+    .catch(() => null);
   if (response.status === 401) return 'API_KEY_REJECTED';
   if (response.status === 403) return 'ACCESS_DENIED';
   if (
     response.status === 400 &&
-    data?.error?.details?.some?.((detail) => detail?.reason === 'API_KEY_INVALID')
+    data?.error?.details?.some?.(
+      (detail) => detail?.reason === 'API_KEY_INVALID',
+    )
   )
     return 'API_KEY_REJECTED';
   // OpenAI also reports an empty balance as code 'credit_balance_exhausted'.
   if (
     response.status === 429 &&
-    (data?.error?.code === 'insufficient_quota' || data?.error?.type === 'insufficient_quota')
+    (data?.error?.code === 'insufficient_quota' ||
+      data?.error?.type === 'insufficient_quota')
   )
     return 'QUOTA_EXCEEDED';
   return null;
@@ -92,7 +107,10 @@ async function refusalCode(response) {
  *   resolves a Response for an AI route, or returns null for any other request.
  */
 export function createAiFetchShim({ fetchImpl, getKey }) {
-  const specs = { openai: createOpenAiChatSpec(), gemini: createGeminiChatSpec() };
+  const specs = {
+    openai: createOpenAiChatSpec(),
+    gemini: createGeminiChatSpec(),
+  };
   const keyIds = { openai: 'OPENAI_API_KEY', gemini: 'GEMINI_API_KEY' };
   const key = async (provider) => {
     try {
@@ -104,7 +122,11 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
   // A caller's abort still rejects; any other network fault becomes `fallback`.
   const send = async (url, init, request, fallback) => {
     try {
-      return await fetchImpl(url, { method: 'POST', signal: init?.signal, ...request });
+      return await fetchImpl(url, {
+        method: 'POST',
+        signal: init?.signal,
+        ...request,
+      });
     } catch (error) {
       if (init?.signal?.aborted) throw error;
       return fallback;
@@ -117,12 +139,16 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
     const spec = specs[provider];
     const prepared = spec.prepare(readJson(init));
     if (!prepared) return json(400, { error: 'Invalid chat request' });
-    if (prepared.errorStatus) return json(prepared.errorStatus, { error: FAILURE });
+    if (prepared.errorStatus)
+      return json(prepared.errorStatus, { error: FAILURE });
     const response = await send(
       prepared.endpoint,
       init,
       {
-        headers: { ...prepared.headers(apiKey), 'Content-Type': 'application/json' },
+        headers: {
+          ...prepared.headers(apiKey),
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify(prepared.body),
       },
       null,
@@ -135,7 +161,10 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
         const retry = response.headers.get('retry-after');
         return json(
           response.status,
-          { error: FAILURE, ...(response.status === 429 ? { code: 'RATE_LIMITED' } : {}) },
+          {
+            error: FAILURE,
+            ...(response.status === 429 ? { code: 'RATE_LIMITED' } : {}),
+          },
           retry ? { 'Retry-After': retry } : {},
         );
       }
@@ -169,7 +198,9 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
       truncation: {
         type: 'retention_ratio',
         retention_ratio: OPENAI_REALTIME_CONTEXT_RETENTION_DEFAULT,
-        token_limits: { post_instructions: OPENAI_REALTIME_CONTEXT_TOKENS_DEFAULT },
+        token_limits: {
+          post_instructions: OPENAI_REALTIME_CONTEXT_TOKENS_DEFAULT,
+        },
       },
       audio: {
         input: {
@@ -186,10 +217,12 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
       },
       instructions: realtimeInstructions(undefined, { overpass: false }),
       // Realtime now refuses \p{...} patterns too (400 invalid_function_parameters).
-      tools: offeredTools(GEV_REALTIME_TOOLS, { overpass: false }).map((tool) => ({
-        ...tool,
-        parameters: chatSchema(tool.parameters),
-      })),
+      tools: offeredTools(GEV_REALTIME_TOOLS, { overpass: false }).map(
+        (tool) => ({
+          ...tool,
+          parameters: chatSchema(tool.parameters),
+        }),
+      ),
       tool_choice: 'auto',
     };
     const response = await send(
@@ -205,9 +238,14 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
       },
       null,
     );
-    if (!response) return json(502, { error: 'Failed to create Realtime token' }, headers);
+    if (!response)
+      return json(502, { error: 'Failed to create Realtime token' }, headers);
     if (!response.ok)
-      return json(response.status, { error: 'Failed to create Realtime token' }, headers);
+      return json(
+        response.status,
+        { error: 'Failed to create Realtime token' },
+        headers,
+      );
     return new Response(await response.text(), {
       status: response.status,
       headers: { 'Content-Type': 'application/json', ...headers },
@@ -217,18 +255,30 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
   // Same token request as server/providers/gemini/realtime.js.
   async function geminiToken(init) {
     const apiKey = await key('gemini');
-    if (!apiKey) return json(503, { error: 'Add a Gemini API key in Provider Settings' });
-    const inputMode = readJson(init)?.inputMode === 'push-to-talk' ? 'push-to-talk' : 'open-mic';
+    if (!apiKey)
+      return json(503, { error: 'Add a Gemini API key in Provider Settings' });
+    const inputMode =
+      readJson(init)?.inputMode === 'push-to-talk'
+        ? 'push-to-talk'
+        : 'open-mic';
     const model = GEMINI_LIVE_MODEL_DEFAULT;
-    const config = createGeminiLiveConfig(undefined, inputMode, GEV_REALTIME_TOOLS, {
-      overpass: false,
-    });
+    const config = createGeminiLiveConfig(
+      undefined,
+      inputMode,
+      GEV_REALTIME_TOOLS,
+      {
+        overpass: false,
+      },
+    );
     const issuedAt = Date.now();
     const response = await send(
       GEMINI_TOKEN_ENDPOINT,
       init,
       {
-        headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
+        headers: {
+          'x-goog-api-key': apiKey,
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           uses: 1,
           expireTime: new Date(issuedAt + 30 * 60_000).toISOString(),
@@ -248,26 +298,41 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
         );
       if (response.status === 401 || response.status === 403)
         return json(503, {
-          error: 'Gemini access was refused. Check the API key and model access.',
+          error:
+            'Gemini access was refused. Check the API key and model access.',
         });
       if (response.status === 400 || response.status === 404)
-        return json(502, { error: 'Gemini Live is unavailable for the configured model.' });
+        return json(502, {
+          error: 'Gemini Live is unavailable for the configured model.',
+        });
       return json(502, { error: GEMINI_FAILURE });
     }
     const data = await response.json().catch(() => null);
-    if (typeof data?.name !== 'string' || !/^auth_tokens\/[A-Za-z0-9._~+/=-]+$/.test(data.name))
+    if (
+      typeof data?.name !== 'string' ||
+      !/^auth_tokens\/[A-Za-z0-9._~+/=-]+$/.test(data.name)
+    )
       return json(502, { error: GEMINI_FAILURE });
-    return json(200, { token: data.name, model, config, websocketUrl: GEMINI_LIVE_WEBSOCKET_URL });
+    return json(200, {
+      token: data.name,
+      model,
+      config,
+      websocketUrl: GEMINI_LIVE_WEBSOCKET_URL,
+    });
   }
 
   return (input, init) => {
     const url = routeOf(input);
     if (!url) return null;
     const method = String(init?.method || input?.method || 'GET').toUpperCase();
-    if (method === 'POST' && url.pathname === '/api/openai/chat') return chat('openai', init);
-    if (method === 'POST' && url.pathname === '/api/gemini/chat') return chat('gemini', init);
-    if (method === 'GET' && url.pathname === '/api/realtime/token') return realtimeToken(url, init);
-    if (method === 'POST' && url.pathname === '/api/gemini/token') return geminiToken(init);
+    if (method === 'POST' && url.pathname === '/api/openai/chat')
+      return chat('openai', init);
+    if (method === 'POST' && url.pathname === '/api/gemini/chat')
+      return chat('gemini', init);
+    if (method === 'GET' && url.pathname === '/api/realtime/token')
+      return realtimeToken(url, init);
+    if (method === 'POST' && url.pathname === '/api/gemini/token')
+      return geminiToken(init);
     return null;
   };
 }
@@ -286,10 +351,14 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
 export function installAiFetchShim({ globalRef = globalThis, getKey }) {
   if (globalRef[INSTALLED]) return true;
   let raw = globalRef.fetch;
-  const shim = createAiFetchShim({ fetchImpl: (...args) => raw(...args), getKey });
+  const shim = createAiFetchShim({
+    fetchImpl: (...args) => raw(...args),
+    getKey,
+  });
   const wrapper = (input, init) =>
-    (globalRef.Capacitor?.isNativePlatform?.() === true ? shim(input, init) : null) ??
-    raw(input, init);
+    (globalRef.Capacitor?.isNativePlatform?.() === true
+      ? shim(input, init)
+      : null) ?? raw(input, init);
   Object.defineProperty(globalRef, 'fetch', {
     configurable: true,
     enumerable: true,

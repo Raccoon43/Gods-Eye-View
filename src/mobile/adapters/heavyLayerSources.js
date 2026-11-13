@@ -147,9 +147,7 @@ export function createWindDirectLayerSource({ fetchImpl, ...options } = {}) {
         grid,
         u,
         v,
-        ...(snapshot.scalar
-          ? { scalar: { ...snapshot.scalar, values } }
-          : {}),
+        ...(snapshot.scalar ? { scalar: { ...snapshot.scalar, values } } : {}),
       };
     },
   };
@@ -631,7 +629,9 @@ export function createVesselDirectLayerSource({
         ...(keyless && open
           ? {
               lastMessageAt: open.at,
-              ...(snapshot.records.length === 0 ? { freshness: 'current' } : {}),
+              ...(snapshot.records.length === 0
+                ? { freshness: 'current' }
+                : {}),
             }
           : { lastMessageAt: null }),
         transportStatus: 'live',

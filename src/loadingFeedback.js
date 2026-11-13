@@ -96,8 +96,7 @@ function terminalFromParticipantStats(summary, participantIds) {
   if (!participantIds?.length) return null;
   const participants = new Set(participantIds);
   return summary.records.some(
-    (record) =>
-      participants.has(record.id) && record.failed,
+    (record) => participants.has(record.id) && record.failed,
   )
     ? 'error'
     : null;

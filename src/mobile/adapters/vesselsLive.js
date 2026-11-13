@@ -198,7 +198,8 @@ export function createVesselsLiveSource({
 
   // In the background the stream only costs data; the next poll's connect() reopens it.
   const onVisibility = () => {
-    if (disposed || !socket || visibilityTarget?.visibilityState !== 'hidden') return;
+    if (disposed || !socket || visibilityTarget?.visibilityState !== 'hidden')
+      return;
     closeSocket();
     setStatus('idle');
   };

@@ -258,7 +258,11 @@ for (const side of ['left', 'right']) {
     const remove = f.stack.classList.remove;
     f.stack.classList.remove = (name) => (writes.push(name), remove(name));
     f.stack.dataset = new Proxy(f.stack.dataset, {
-      set: (target, key, value) => (writes.push(key), (target[key] = value), true),
+      set: (target, key, value) => (
+        writes.push(key),
+        (target[key] = value),
+        true
+      ),
     });
     f.run();
     assert.deepEqual(writes, []);

@@ -84,67 +84,67 @@ export function createGeminiChatSpec({
   resolveChatModel = () => 'gemini-3.5-flash-lite',
 } = {}) {
   return {
-  prepare(input) {
-    const model = normalizeGeminiModel(resolveChatModel());
-    if (!model || /live|audio|tts/i.test(model)) return { errorStatus: 503 };
-    if (
-      !object(input) ||
-      !keys(input, ['contents']) ||
-      !validChatContents(input.contents, null)
-    )
-      return null;
-    if (!pairedContents(input.contents)) return null;
-    const overpass = overpassConfigured();
-    return {
-      endpoint: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      headers: (key) => ({ 'x-goog-api-key': key }),
-      body: {
-        contents: input.contents,
-        systemInstruction: {
-          parts: [
-            { text: textInstructions(annotationGuidance, { overpass }) },
-          ],
-        },
-        tools: [
-          {
-            functionDeclarations: offeredTools(tools, { overpass }).map(
-              ({ name, description, parameters }) => ({
-                name,
-                description,
-                parametersJsonSchema: parameters,
-              }),
-            ),
+    prepare(input) {
+      const model = normalizeGeminiModel(resolveChatModel());
+      if (!model || /live|audio|tts/i.test(model)) return { errorStatus: 503 };
+      if (
+        !object(input) ||
+        !keys(input, ['contents']) ||
+        !validChatContents(input.contents, null)
+      )
+        return null;
+      if (!pairedContents(input.contents)) return null;
+      const overpass = overpassConfigured();
+      return {
+        endpoint: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        headers: (key) => ({ 'x-goog-api-key': key }),
+        body: {
+          contents: input.contents,
+          systemInstruction: {
+            parts: [
+              { text: textInstructions(annotationGuidance, { overpass }) },
+            ],
           },
-        ],
-        generationConfig: {
-          responseModalities: ['TEXT'],
-          maxOutputTokens: 4096,
-          thinkingConfig: { thinkingLevel: 'LOW' },
+          tools: [
+            {
+              functionDeclarations: offeredTools(tools, { overpass }).map(
+                ({ name, description, parameters }) => ({
+                  name,
+                  description,
+                  parametersJsonSchema: parameters,
+                }),
+              ),
+            },
+          ],
+          generationConfig: {
+            responseModalities: ['TEXT'],
+            maxOutputTokens: 4096,
+            thinkingConfig: { thinkingLevel: 'LOW' },
+          },
         },
-      },
-    };
-  },
-  parse(data) {
-    const candidate = data?.candidates?.[0];
-    const content = candidate?.content;
-    if (
-      !content ||
-      !validChatContents([content], null) ||
-      content.role !== 'model'
-    )
-      return null;
-    const calls = content.parts
-      .filter((part) => part.functionCall)
-      .map((part) => part.functionCall);
-    return {
-      content,
-      finishReason: candidate.finishReason,
-      invalidCalls: invalidCalls(
-        calls,
-        offeredTools(tools, { overpass: overpassConfigured() }),
-      ),
-    };
-  },
+      };
+    },
+    parse(data) {
+      const candidate = data?.candidates?.[0];
+      const content = candidate?.content;
+      if (
+        !content ||
+        !validChatContents([content], null) ||
+        content.role !== 'model'
+      )
+        return null;
+      const calls = content.parts
+        .filter((part) => part.functionCall)
+        .map((part) => part.functionCall);
+      return {
+        content,
+        finishReason: candidate.finishReason,
+        invalidCalls: invalidCalls(
+          calls,
+          offeredTools(tools, { overpass: overpassConfigured() }),
+        ),
+      };
+    },
   };
 }
 

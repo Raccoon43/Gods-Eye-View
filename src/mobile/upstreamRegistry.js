@@ -78,7 +78,9 @@ export const FAMILY_HOSTS = Object.freeze({
   },
   droneAirspace: {
     hosts: ['services6.arcgis.com'],
-    paths: [/^\/ssFJjBXIUyZDrSYZ\/arcgis\/rest\/services\/Special_Use_Airspace\//],
+    paths: [
+      /^\/ssFJjBXIUyZDrSYZ\/arcgis\/rest\/services\/Special_Use_Airspace\//,
+    ],
   },
   cyclones: {
     hosts: [

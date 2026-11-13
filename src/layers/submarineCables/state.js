@@ -7,7 +7,8 @@ import { BASE_CABLE_COLOR, BASE_LANDING_COLOR } from './policy.js';
 
 // Ground-clamped polylines for every cable cost hundreds of MiB of
 // classification geometry; the phone build draws plain lines instead.
-export const onDevice = () => globalThis.Capacitor?.isNativePlatform?.() === true;
+export const onDevice = () =>
+  globalThis.Capacitor?.isNativePlatform?.() === true;
 
 export function createState({ sweepClock, overlayHost }) {
   const state = {};

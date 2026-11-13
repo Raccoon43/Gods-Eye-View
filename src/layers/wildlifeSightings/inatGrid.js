@@ -1,10 +1,7 @@
 // iNaturalist's operational /v1/grid/{z}/{x}/{y}.grid.json endpoint is not
 // covered by its v1 Swagger contract. Validate the entire UTFGrid shape before
 // accepting any cell; callers preserve the last good sample on schema drift.
-import {
-  wildlifeGridCellId,
-  WILDLIFE_GRID_MAX_ZOOM,
-} from './gridViewport.js';
+import { wildlifeGridCellId, WILDLIFE_GRID_MAX_ZOOM } from './gridViewport.js';
 
 const INAT_GRID_SIZE = 64;
 export const INAT_GRID_DECODE_MEASURE = 'wildlife:server:tile-decode';

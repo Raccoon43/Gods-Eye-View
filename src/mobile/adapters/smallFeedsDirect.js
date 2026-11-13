@@ -1,4 +1,7 @@
-import { launchLibraryRecentUrl, celestrakTleUrl } from '../../data/spaceProviderRequests.js';
+import {
+  launchLibraryRecentUrl,
+  celestrakTleUrl,
+} from '../../data/spaceProviderRequests.js';
 import { normalizeDroneAirspaceSnapshot } from '../../layers/droneAirspace/records.js';
 import {
   GNSS_CLASSIFIER,
@@ -87,9 +90,12 @@ export function createSmallFeedsFetchShim({
     const features = [];
     for (let page = 0; page < FAA_MAX_PAGES; page++) {
       const url =
-        page === 0 ? FAA_SUA_URL : `${FAA_SUA_URL}&resultOffset=${features.length}`;
+        page === 0
+          ? FAA_SUA_URL
+          : `${FAA_SUA_URL}&resultOffset=${features.length}`;
       const payload = await upstream(url);
-      if (!Array.isArray(payload?.features)) throw new Error('invalid_snapshot');
+      if (!Array.isArray(payload?.features))
+        throw new Error('invalid_snapshot');
       features.push(...payload.features);
       if (!exceededTransferLimit(payload)) {
         const rows = normalizeDroneAirspaceSnapshot({ features });
@@ -153,12 +159,19 @@ export function createSmallFeedsFetchShim({
     } else if (parsed.pathname === '/api/gnss-integrity') {
       const lat = Math.round(Number(parsed.searchParams.get('lat')));
       const lon = Math.round(Number(parsed.searchParams.get('lon')));
-      if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180)
+      if (
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lon) ||
+        Math.abs(lat) > 90 ||
+        Math.abs(lon) > 180
+      )
         return new Response('{"error":"bad_anchor"}', { status: 400 });
       // Like the server route, date the snapshot on this clock so the layer
       // can age its rows; an undated snapshot is refused by the client.
-      answer = cached(`gnss:${lat},${lon}`, TTL.gnss, () => gnss(lat, lon)).then(
-        (body) => reply({ ...body, ageMs: Math.max(0, now() - body.fetchedAt) }),
+      answer = cached(`gnss:${lat},${lon}`, TTL.gnss, () =>
+        gnss(lat, lon),
+      ).then((body) =>
+        reply({ ...body, ageMs: Math.max(0, now() - body.fetchedAt) }),
       );
     } else {
       return fetchImpl(url, init);
@@ -170,10 +183,13 @@ export function createSmallFeedsFetchShim({
       return response;
     } catch (error) {
       if (init?.signal?.aborted) throw error;
-      return new Response(JSON.stringify({ error: String(error?.message || error) }), {
-        status: error?.status === 429 ? 429 : 502,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({ error: String(error?.message || error) }),
+        {
+          status: error?.status === 429 ? 429 : 502,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
     }
   };
 }

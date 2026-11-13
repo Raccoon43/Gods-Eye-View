@@ -140,7 +140,9 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
                 fetchImpl: createWildlifeFetchShim({ fetchImpl: deviceFetch }),
               })
             : null,
-          'gnss-integrity': smallFeeds ? createAdsbGnssSource(smallFeeds) : null,
+          'gnss-integrity': smallFeeds
+            ? createAdsbGnssSource(smallFeeds)
+            : null,
         }
       : {}),
     directions: useDirect
@@ -173,7 +175,10 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
       : createRadioSource(transport),
     traffic:
       useDirect && tomtomFetch
-        ? createTrafficSource({ fetchImpl: tomtomFetch, mapTiles: trafficTiles })
+        ? createTrafficSource({
+            fetchImpl: tomtomFetch,
+            mapTiles: trafficTiles,
+          })
         : createTrafficSource({ mapTiles: trafficTiles }),
     transit: useDirect
       ? createTransitDirectLayerSource(transport)
@@ -209,7 +214,9 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
       ? createFirmsDirectSource({ ...transport, getKey: firmsKey })
       : createFirmsSource(transport),
     's2-ghostmaps': useDirect ? null : createGhostMapsSource(),
-    wind: useDirect ? createWindDirectLayerSource(transport) : createWindSource(),
+    wind: useDirect
+      ? createWindDirectLayerSource(transport)
+      : createWindSource(),
     weather: useDirect
       ? createWeatherDirectLayerSource(transport)
       : createWeatherSource(transport),

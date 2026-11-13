@@ -95,82 +95,82 @@ export function createOpenAiChatSpec({
   resolveChatModel = () => 'gpt-4.1-mini',
 } = {}) {
   return {
-  prepare(input) {
-    const model = String(resolveChatModel()).trim();
-    if (
-      !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,119}$/.test(model) ||
-      /realtime|audio|tts/i.test(model)
-    )
-      return { errorStatus: 503 };
-    if (
-      !object(input) ||
-      !keys(input, ['messages']) ||
-      !validMessages(input.messages)
-    )
-      return null;
-    const overpass = overpassConfigured();
-    return {
-      endpoint: 'https://api.openai.com/v1/chat/completions',
-      headers: (key) => ({ Authorization: `Bearer ${key}` }),
-      body: {
-        model,
-        n: 1,
-        stream: false,
-        store: false,
-        max_completion_tokens: 4096,
-        messages: [
-          {
-            role: 'system',
-            content: textInstructions(annotationGuidance, { overpass }),
-          },
-          ...input.messages,
-        ],
-        tools: offeredTools(tools, { overpass }).map(
-          ({ name, description, parameters }) => ({
-            type: 'function',
-            function: {
-              name,
-              description,
-              parameters: chatSchema(parameters),
-              strict: false,
+    prepare(input) {
+      const model = String(resolveChatModel()).trim();
+      if (
+        !/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,119}$/.test(model) ||
+        /realtime|audio|tts/i.test(model)
+      )
+        return { errorStatus: 503 };
+      if (
+        !object(input) ||
+        !keys(input, ['messages']) ||
+        !validMessages(input.messages)
+      )
+        return null;
+      const overpass = overpassConfigured();
+      return {
+        endpoint: 'https://api.openai.com/v1/chat/completions',
+        headers: (key) => ({ Authorization: `Bearer ${key}` }),
+        body: {
+          model,
+          n: 1,
+          stream: false,
+          store: false,
+          max_completion_tokens: 4096,
+          messages: [
+            {
+              role: 'system',
+              content: textInstructions(annotationGuidance, { overpass }),
             },
-          }),
+            ...input.messages,
+          ],
+          tools: offeredTools(tools, { overpass }).map(
+            ({ name, description, parameters }) => ({
+              type: 'function',
+              function: {
+                name,
+                description,
+                parameters: chatSchema(parameters),
+                strict: false,
+              },
+            }),
+          ),
+        },
+      };
+    },
+    parse(data) {
+      const choice = data?.choices?.[0];
+      const raw = choice?.message;
+      if (!raw) return null;
+      const content = {
+        role: raw.role,
+        content: raw.content ?? null,
+        ...(raw.tool_calls?.length ? { tool_calls: raw.tool_calls } : {}),
+      };
+      if (
+        !assistantShape(content) ||
+        (!content.content && !content.tool_calls?.length)
+      )
+        return null;
+      const calls = (content.tool_calls || []).map((call) => {
+        try {
+          return {
+            name: call.function.name,
+            args: JSON.parse(call.function.arguments),
+          };
+        } catch {
+          return { name: call.function.name, parseError: true };
+        }
+      });
+      return {
+        content,
+        finishReason: choice.finish_reason,
+        invalidCalls: invalidCalls(
+          calls,
+          offeredTools(tools, { overpass: overpassConfigured() }),
         ),
-      },
-    };
-  },
-  parse(data) {
-    const choice = data?.choices?.[0];
-    const raw = choice?.message;
-    if (!raw) return null;
-    const content = {
-      role: raw.role,
-      content: raw.content ?? null,
-      ...(raw.tool_calls?.length ? { tool_calls: raw.tool_calls } : {}),
-    };
-    if (
-      !assistantShape(content) ||
-      (!content.content && !content.tool_calls?.length)
-    )
-      return null;
-    const calls = (content.tool_calls || []).map((call) => {
-      try {
-        return {
-          name: call.function.name,
-          args: JSON.parse(call.function.arguments),
-        };
-      } catch {
-        return { name: call.function.name, parseError: true };
-      }
-    });
-    return {
-      content,
-      finishReason: choice.finish_reason,
-      invalidCalls: invalidCalls(
-        calls,
-        offeredTools(tools, { overpass: overpassConfigured() }),
-      ),
-    };
-  },
+      };
+    },
   };
 }
