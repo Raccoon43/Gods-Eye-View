@@ -145,7 +145,11 @@ function transportDataToBytes(data, status, headers) {
     return new TextEncoder().encode(JSON.stringify(data));
   }
   if (data === '') return new Uint8Array(0);
-  if (status >= 400 || /json/i.test(headers.get('content-type') ?? '')) {
+  // Only a literal `application/json` skips base64; `application/geo+json` does not.
+  if (
+    status >= 400 ||
+    (headers.get('content-type') ?? '').includes('application/json')
+  ) {
     return new TextEncoder().encode(data);
   }
   return base64ToBytes(data);

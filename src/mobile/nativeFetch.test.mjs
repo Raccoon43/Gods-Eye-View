@@ -118,6 +118,11 @@ test('Android raw-text bodies (error status, unparsable JSON) decode as text, no
     transport: rawTransport(200, { 'Content-Type': 'application/json' }, { a: 1 }),
   })(url);
   assert.deepEqual(await parsed.json(), { a: 1 });
+  // Other JSON media types (Open Waters GeoJSON) still arrive base64-encoded.
+  const geo = await createNativeFetch({
+    transport: rawTransport(200, { 'Content-Type': 'application/geo+json' }, btoa('{"a":1}')),
+  })(url);
+  assert.deepEqual(await geo.json(), { a: 1 });
 });
 
 test('unlisted host is refused before any network traffic', async () => {
