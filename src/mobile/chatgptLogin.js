@@ -96,13 +96,10 @@ export function createChatGptLogin({
     queue = run.catch(() => {});
     return run;
   };
-  const read = async () => {
-    try {
-      return JSON.parse((await store.get({ key: RECORD })).value) ?? {};
-    } catch {
-      return {};
-    }
-  };
+  const load = async () =>
+    JSON.parse((await store.get({ key: RECORD })).value) ?? {};
+  // For showing and starting over; a broken record must not block either.
+  const read = () => load().catch(() => ({}));
   const write = async (record) => {
     await store.set({ key: RECORD, value: JSON.stringify(record) });
     onChange(Boolean(record.refreshToken));
@@ -213,12 +210,15 @@ export function createChatGptLogin({
      */
     async signIn({ otherAccount = false, message = '' } = {}) {
       const before = await read();
-      const saved = registration(before);
-      const hostId = saved.hostId ?? `urn:uuid:${crypto.randomUUID()}`;
+      if (!before.hostId) {
+        // Names this install for good, so it is saved before OpenAI sees it.
+        before.hostId = `urn:uuid:${crypto.randomUUID()}`;
+        await serial(() => write(before));
+      }
       // Until this attempt succeeds, an ended sign-in stays ended: the API key
       // must not step in unnoticed.
-      const { ended } = before;
-      const known = otherAccount ? {} : saved;
+      const { hostId, ended } = before;
+      const known = otherAccount ? {} : registration(before);
       const state = randomText();
       const nonce = randomText();
       const verifier = randomText();
@@ -314,7 +314,9 @@ export function createChatGptLogin({
      */
     accessToken: ({ rejected } = {}) =>
       serial(async () => {
-        const record = await read();
+        // Unreadable storage is an error, not "signed out": chat would go on
+        // with the API key.
+        const record = await load();
         if (record.ended) throw failure('SIGN_IN_AGAIN');
         if (!record.refreshToken) return null;
         const usable =

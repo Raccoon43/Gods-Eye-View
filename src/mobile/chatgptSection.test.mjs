@@ -18,7 +18,7 @@ async function dialog(status) {
     attempts: [],
     told: true,
   };
-  const section = await buildChatGptSection({
+  const { section, refresh } = await buildChatGptSection({
     documentRef: document,
     say: (text) => world.said.push(text),
     login: {
@@ -33,6 +33,7 @@ async function dialog(status) {
       },
     },
   });
+  world.refresh = refresh;
   world.text = () => section.querySelector('p').textContent;
   world.actions = () =>
     [...section.querySelectorAll('button, a')].map((node) => node.textContent);
@@ -68,7 +69,20 @@ test('signing in and out changes what the block offers', async () => {
 test('an expired sign-in can be renewed or dropped', async () => {
   const world = await dialog({ ended: true, known: true });
   assert.match(world.text(), /expired/);
-  assert.deepEqual(world.actions(), ['Continue with ChatGPT', 'Sign out']);
+  assert.deepEqual(world.actions(), [
+    'Continue with ChatGPT',
+    'Use another account',
+    'Sign out',
+  ]);
+});
+
+test('a sign-in that ended during a chat shows when the dialog opens again', async () => {
+  const world = await dialog({ signedIn: true, known: true });
+  assert.ok(!world.actions().includes('Continue with ChatGPT'));
+  world.status = { signedIn: false, ended: true, known: true };
+  await world.refresh();
+  assert.match(world.text(), /expired/);
+  assert.ok(world.actions().includes('Continue with ChatGPT'));
 });
 
 test('starting over keeps the replaced attempt silent', async () => {

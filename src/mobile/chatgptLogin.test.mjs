@@ -46,15 +46,16 @@ function phone({ answer = {}, claims = {}, scope = PLAN } = {}) {
     expires_in: 3600,
     scope,
   });
+  world.store = {
+    get: async ({ key }) => ({ value: world.saved.get(key) ?? null }),
+    set: async ({ key, value }) => void world.saved.set(key, value),
+  };
   world.login = createChatGptLogin({
     now: () => world.now,
     onChange: (value) => {
       world.signedIn = value;
     },
-    store: {
-      get: async ({ key }) => ({ value: world.saved.get(key) ?? null }),
-      set: async ({ key, value }) => void world.saved.set(key, value),
-    },
+    store: world.store,
     browser: {
       listen: async () => ({ port: 4321 }),
       authorize: async ({ url, state }) => {
@@ -150,6 +151,29 @@ test('saying no in the browser is reported as such', async () => {
   const world = phone({ answer: { error: 'access_denied' } });
   await assert.rejects(world.login.signIn(), { code: 'DECLINED' });
   assert.equal(world.posts.length, 0);
+});
+
+test('the install keeps one name, even when its first sign-in is given up', async () => {
+  const world = phone({ answer: { error: 'access_denied' } });
+  await assert.rejects(world.login.signIn(), { code: 'DECLINED' });
+  const { hostId } = world.record();
+  assert.equal(world.opened.get('ext_agent_host_id'), hostId);
+  await assert.rejects(world.login.signIn(), { code: 'DECLINED' });
+  assert.equal(world.opened.get('ext_agent_host_id'), hostId);
+});
+
+test('storage that cannot be read is an error, not "signed out"', async () => {
+  const world = phone();
+  await world.login.signIn();
+  const { get } = world.store;
+  world.store.get = async () => {
+    throw new Error('keystore');
+  };
+  // Null would make chat go on with the paid API key.
+  await assert.rejects(world.login.accessToken(), /keystore/);
+  assert.equal((await world.login.status()).signedIn, false);
+  world.store.get = get;
+  assert.equal((await world.login.accessToken()).token, 'access-1');
 });
 
 test('two requests at once renew an old token only once', async () => {

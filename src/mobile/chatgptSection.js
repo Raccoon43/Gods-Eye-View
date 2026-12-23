@@ -30,7 +30,7 @@ function failureText(code) {
 /**
  * Build the section in its current state.
  * @param {{ documentRef: Document, login: object, say: (text: string) => void }} options `login` comes from `loadChatGptLogin`; `say` writes the dialog's status line.
- * @returns {Promise<HTMLElement>}
+ * @returns {Promise<{ section: HTMLElement, refresh: () => Promise<void> }>} `refresh` shows a sign-in that ended elsewhere, as chat can find out.
  */
 export async function buildChatGptSection({ documentRef, login, say }) {
   const section = documentRef.createElement('section');
@@ -117,17 +117,17 @@ export async function buildChatGptSection({ documentRef, login, say }) {
       buttons.push(
         button(t('Continue with ChatGPT'), 'key-setup-apply', () => signIn()),
       );
-    if (signedIn || ended)
-      buttons.push(button(t('Sign out'), 'key-setup-remove', signOut));
-    else if (known)
+    if (known && !signedIn)
       buttons.push(
         button(t('Use another account'), 'key-setup-remove', () =>
           signIn({ otherAccount: true }),
         ),
       );
+    if (signedIn || ended)
+      buttons.push(button(t('Sign out'), 'key-setup-remove', signOut));
     actions.replaceChildren(...buttons);
   }
 
   await render();
-  return section;
+  return { section, refresh: render };
 }

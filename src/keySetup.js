@@ -956,6 +956,7 @@ export async function initKeySetup({
   // stay null on the web, which never shows the backend row.
   let backendBase = null;
   let backendStorage = null;
+  let refreshChatGpt = null;
   const reloadPage = reloadImpl ?? (() => globalThis.location?.reload?.());
 
   const render = (nextStatus) => {
@@ -994,6 +995,7 @@ export async function initKeySetup({
   const openDialog = () => {
     if (disposed || open || !state.ready) return;
     open = true;
+    void refreshChatGpt?.();
     keyboard.activate();
     state.dialog = { hidden: false, visible: false };
     publish();
@@ -1316,9 +1318,13 @@ export async function initKeySetup({
           if (login) {
             const { buildChatGptSection } =
               await import('./mobile/chatgptSection.js');
-            rowsHost.prepend(
-              await buildChatGptSection({ documentRef, login, say }),
-            );
+            const chatGpt = await buildChatGptSection({
+              documentRef,
+              login,
+              say,
+            });
+            refreshChatGpt = chatGpt.refresh;
+            rowsHost.prepend(chatGpt.section);
           }
         } catch {
           // The key rows still work without the sign-in.

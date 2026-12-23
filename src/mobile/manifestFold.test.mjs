@@ -49,6 +49,10 @@ test('launcher activity declares configChanges with fold tokens', () => {
   }
 });
 
+test('returning by the icon keeps the browser tab of a running sign-in', () => {
+  assert.match(manifest, /android:launchMode="singleTop"/);
+});
+
 test('manifest declares both permissions Capacitor needs for the microphone', () => {
   for (const name of ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS'])
     assert.ok(manifest.includes(`"android.permission.${name}"`), name);
