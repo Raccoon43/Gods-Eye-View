@@ -75,35 +75,40 @@ export function createEventPointsLayer({
       const request = new AbortController();
       _request = request;
       try {
-        const rows = await source.getSnapshot({ signal: request.signal });
+        const snapshot = await source.getSnapshot({ signal: request.signal });
         if (request.signal.aborted || _request !== request || !_enabled)
           return false;
+        // A feed can list one event twice, and a repeated entity id throws.
+        const rows = [...new Map(snapshot.map((r) => [r.id, r])).values()];
         const entities = _dataSource.entities;
         entities.suspendEvents();
-        entities.removeAll();
-        for (const row of rows) {
-          if (row.lat == null || row.lon == null) continue;
-          const severity = clampSeverity(row.severity);
-          const aurora = row.kind === 'Aurora';
-          entities.add({
-            id: `${id}:${row.id}`,
-            name: row.title || row.kind,
-            description: row.detail,
-            position: Cesium.Cartesian3.fromDegrees(row.lon, row.lat),
-            point: {
-              pixelSize: aurora ? 5 : 7 + severity * 3,
-              color: aurora
-                ? AURORA_COLOR.withAlpha(0.25 + severity * 0.2)
-                : SEVERITY_COLOR[severity].withAlpha(0.9),
-              outlineColor: aurora ? undefined : Cesium.Color.BLACK,
-              outlineWidth: aurora ? 0 : 1,
-              heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-              // Near only: a long range lets far-side dots draw through the globe.
-              disableDepthTestDistance: aurora ? undefined : 5e4,
-            },
-          });
+        try {
+          entities.removeAll();
+          for (const row of rows) {
+            if (row.lat == null || row.lon == null) continue;
+            const severity = clampSeverity(row.severity);
+            const aurora = row.kind === 'Aurora';
+            entities.add({
+              id: `${id}:${row.id}`,
+              name: row.title || row.kind,
+              description: row.detail,
+              position: Cesium.Cartesian3.fromDegrees(row.lon, row.lat),
+              point: {
+                pixelSize: aurora ? 5 : 7 + severity * 3,
+                color: aurora
+                  ? AURORA_COLOR.withAlpha(0.25 + severity * 0.2)
+                  : SEVERITY_COLOR[severity].withAlpha(0.9),
+                outlineColor: aurora ? undefined : Cesium.Color.BLACK,
+                outlineWidth: aurora ? 0 : 1,
+                heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+                // Near only: a long range lets far-side dots draw through the globe.
+                disableDepthTestDistance: aurora ? undefined : 5e4,
+              },
+            });
+          }
+        } finally {
+          entities.resumeEvents();
         }
-        entities.resumeEvents();
         _rows = rows;
         _lastUpdate = Date.now();
         _lastError = null;

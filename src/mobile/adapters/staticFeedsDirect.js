@@ -870,7 +870,8 @@ export function createFirmsDirectSource({
       const key = typeof getKey === 'function' ? await getKey() : null;
       signal?.throwIfAborted();
       if (typeof key !== 'string' || !key) {
-        return { unavailable: 'KEY_REQUIRED' };
+        // `keyRequired` is the flag the fires layer reads.
+        return { unavailable: 'KEY_REQUIRED', keyRequired: true };
       }
       const fires = [];
       const sources = [];

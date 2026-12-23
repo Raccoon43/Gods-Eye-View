@@ -919,6 +919,7 @@ test('firms direct without a vault key is honestly unavailable (no fetch)', asyn
   });
   assert.deepEqual(await source.getSnapshot(), {
     unavailable: 'KEY_REQUIRED',
+    keyRequired: true,
   });
   assert.equal(calls.length, 0);
 });

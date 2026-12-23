@@ -10,6 +10,7 @@ import {
   kpRow,
   swpcAlertRows,
 } from './feeds.js';
+import { createEventPointsLayer } from './index.js';
 
 test('gdacsRows maps kind, alert level and a zoneless UTC date', () => {
   const [row] = gdacsRows({
@@ -133,6 +134,7 @@ test('faaRows places known airports and skips transient-GA notices', () => {
 </Ground_Stop_List></Delay_type>
 <Delay_type><Name>Airport Closures</Name><Airport_Closure_List>
 <Airport><ARPT>LAS</ARPT><Reason>!LAS NO TRANSIENT GA</Reason></Airport>
+<Airport><ARPT>HNL</ARPT><Reason>!HNL 11/427 HNL AD AP CLSD TO V-22 VTOL</Reason></Airport>
 </Airport_Closure_List></Delay_type>
 </AIRPORT_STATUS_INFORMATION>`;
   const rows = faaRows(xml, 5);
@@ -140,6 +142,27 @@ test('faaRows places known airports and skips transient-GA notices', () => {
   assert.equal(rows[0].title, 'SFO: Ground Stop');
   assert.equal(rows[0].severity, 3);
   assert.equal(rows[0].detail, 'weather · until 5 pm');
+});
+
+test('a feed that repeats an event still draws, and keeps updating', async () => {
+  const row = { lat: 21.3, lon: -157.9, title: 'HNL', kind: 'Airport delay' };
+  let rows = [{ ...row, id: 'a' }, { ...row, id: 'a' }, { ...row, id: 'b' }];
+  let sources;
+  const layer = createEventPointsLayer({
+    id: 'events',
+    name: 'Events',
+    source: { getSnapshot: async () => rows },
+  });
+  layer.init({ dataSources: { add: (dataSource) => (sources = dataSource) } });
+  layer.enable();
+  assert.equal(await layer.update(), true);
+  assert.equal(layer.getStats().count, 2);
+  let changes = 0;
+  sources.entities.collectionChanged.addEventListener(() => (changes += 1));
+  rows = [{ ...row, id: 'c' }];
+  assert.equal(await layer.update(), true);
+  assert.equal(sources.entities.values.length, 1);
+  assert.ok(changes > 0, 'the globe still hears about changes');
 });
 
 test('disaster source returns the healthy feed when the other fails', async () => {

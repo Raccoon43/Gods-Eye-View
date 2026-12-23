@@ -195,14 +195,19 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
       mapTiles: installationTiles,
       overpass: !useDirect,
       nearbySearch: googlePlaces
-        ? ({ latitude, longitude, radiusM }, { signal } = {}) =>
-            googlePlaces.textSearch({
+        ? async ({ latitude, longitude, radiusM }, { signal } = {}) => {
+            const found = await googlePlaces.textSearch({
               query: 'military installation',
               latitude,
               longitude,
               radiusM,
               signal,
-            })
+            });
+            // Without a Google key nothing was searched, so it is not "none here".
+            if (found?.unavailable)
+              throw new Error('Google Places needs an API key');
+            return found;
+          }
         : null,
     }),
     satellites: useDirect

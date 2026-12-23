@@ -360,8 +360,9 @@ export function faaRows(xml, now = Date.now()) {
     )) {
       const code = tag(body, 'ARPT');
       const reason = tag(body, 'Reason');
-      // Standing "no transient GA" NOTAMs are not disruptions.
-      if (!code || /TRANSIENT GA/i.test(reason)) continue;
+      // Standing NOTAMs that shut out one kind of aircraft ("no transient GA",
+      // "CLSD TO V-22 VTOL") are not disruptions.
+      if (!code || /TRANSIENT GA|\bCLSD TO (?!ALL\b)/i.test(reason)) continue;
       const [lat, lon] = US_AIRPORTS[code] ?? [];
       if (lat == null) continue;
       const parts = [
