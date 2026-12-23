@@ -42,6 +42,7 @@ test('FAMILY_HOSTS covers every on-device family from the upstream inventory', (
   assert.deepEqual(families, [
     'adsbdb',
     'cctv',
+    'chatgptLogin',
     'cyclones',
     'droneAirspace',
     'earthquakes',

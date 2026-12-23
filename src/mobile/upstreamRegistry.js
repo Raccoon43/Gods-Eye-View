@@ -148,6 +148,13 @@ export const FAMILY_HOSTS = Object.freeze({
     hosts: ['api.openai.com'],
     paths: [/^\/v1\//],
   },
+  chatgptLogin: {
+    hosts: ['auth.openai.com'],
+    paths: [
+      /^\/api\/accounts\/oauth\/(?:token|revoke)$/,
+      /^\/\.well-known\/jwks\.json$/,
+    ],
+  },
   transit: {
     hosts: [
       'api.entur.io',

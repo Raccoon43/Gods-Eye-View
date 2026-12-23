@@ -39,3 +39,26 @@ export function writeStoredCloudVoiceAuthMode(mode, storage) {
   }
   return resolved;
 }
+
+const CHATGPT_PLAN_STORAGE_KEY = 'godsEyeView.chat.chatGptPlan';
+
+/**
+ * Whether typed OpenAI chat runs on a signed-in ChatGPT account (Android app
+ * only). For display: the sign-in itself stays in encrypted storage.
+ */
+export function readStoredChatGptPlan(storage) {
+  try {
+    return storageRef(storage)?.getItem(CHATGPT_PLAN_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function writeStoredChatGptPlan(active, storage) {
+  try {
+    if (active) storageRef(storage)?.setItem(CHATGPT_PLAN_STORAGE_KEY, '1');
+    else storageRef(storage)?.removeItem(CHATGPT_PLAN_STORAGE_KEY);
+  } catch {
+    /* best effort */
+  }
+}

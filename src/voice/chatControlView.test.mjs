@@ -5,7 +5,10 @@ import '../testSupport/registerDom.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bindChatControl } from './chatControl.js';
-import { CLOUD_VOICE_AUTH_STORAGE_KEY } from './cloudVoiceAuth.js';
+import {
+  CLOUD_VOICE_AUTH_STORAGE_KEY,
+  writeStoredChatGptPlan,
+} from './cloudVoiceAuth.js';
 import { createTestVoiceUi } from '../testSupport/voiceUi.mjs';
 import { mountVoiceView } from '../testSupport/voiceView.mjs';
 
@@ -185,6 +188,19 @@ test('with ChatGPT sign-in chosen for OpenAI voice, chat says it uses the API ke
   localStorage.setItem(CLOUD_VOICE_AUTH_STORAGE_KEY, 'oauth');
   ui.emit('chat-button');
   assert.equal(ui.state.chat.authNote, note);
+  ui.emit('chat-close');
+  ui.update('root', { provider: 'gemini' });
+  ui.emit('chat-button');
+  assert.equal(ui.state.chat.authNote, '');
+});
+
+test('on a signed-in phone, OpenAI chat says it uses the ChatGPT plan', (t) => {
+  t.after(() => writeStoredChatGptPlan(false));
+  const { ui } = chat(t);
+  writeStoredChatGptPlan(true);
+  ui.update('root', { provider: 'openai' });
+  ui.emit('chat-button');
+  assert.equal(ui.state.chat.authNote, 'Using ChatGPT plan');
   ui.emit('chat-close');
   ui.update('root', { provider: 'gemini' });
   ui.emit('chat-button');

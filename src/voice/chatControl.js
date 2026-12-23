@@ -1,6 +1,9 @@
 import { bindChatAttachments } from './chatAttachments.js';
 import { bindChatPreferences } from './chatPreferences.js';
-import { readStoredCloudVoiceAuthMode } from './cloudVoiceAuth.js';
+import {
+  readStoredChatGptPlan,
+  readStoredCloudVoiceAuthMode,
+} from './cloudVoiceAuth.js';
 import { isStoppable } from './session.js';
 import { t } from '../i18n/index.js';
 
@@ -85,14 +88,17 @@ export function bindChatControl({ ui, session, onOpen, dataManager }) {
   }
   // Layout moves (yielding to a dock tray, say) pass `focus: false`, so they
   // never take focus from what the user is typing in.
-  // ChatGPT sign-in covers OpenAI voice only; typed chat still uses the key.
-  const authNote = () =>
-    ui.state.root.provider === 'openai' &&
-    readStoredCloudVoiceAuthMode() === 'oauth'
+  // On the phone a ChatGPT sign-in covers typed chat. The local server's one
+  // covers OpenAI voice only; typed chat still uses the key there.
+  const authNote = () => {
+    if (ui.state.root.provider !== 'openai') return '';
+    if (readStoredChatGptPlan()) return t('Using ChatGPT plan');
+    return readStoredCloudVoiceAuthMode() === 'oauth'
       ? t(
           'Typed chat uses your OpenAI API key. ChatGPT sign-in covers voice only.',
         )
       : '';
+  };
   function open({ focus = true } = {}) {
     leaveChatSettings();
     // Chat replaces voice, a stale voice error included, so the dock stops

@@ -125,6 +125,39 @@ holder per tile — on cell data an unfold or a long pan across the inner
 display can pull many high-resolution tiles, so prefer Wi-Fi or keep the
 metered source off when bandwidth matters.
 
+## Sign in with ChatGPT
+
+Typed chat can run on the user's own ChatGPT account instead of an
+`OPENAI_API_KEY`. **Continue with ChatGPT**, at the top of Provider Settings,
+opens OpenAI's sign-in in the phone's browser. The answer comes back to a
+listener on `127.0.0.1` (`BrowserLoginPlugin.java`), so the app never sees the
+password, and the tokens go into the Keystore-backed store only.
+
+- This is OpenAI's
+  [sign-in for open-source apps](https://developers.openai.com/siwc/token-sharing-open-source)
+  that run on the user's device. There is no client id or secret to configure:
+  the first sign-in registers the install. A paid or closed-source build has to
+  apply to OpenAI first.
+- It covers typed chat with the OpenAI provider. Voice still needs an OpenAI or
+  Gemini key, because the plan accepts no audio.
+- While signed in, chat never falls back to a saved API key. A reached limit or
+  a refusal is shown instead, so nothing is billed without asking.
+- **Sign out** ends the session at OpenAI and deletes the tokens. The app's
+  registration stays, so limits the user set for it in ChatGPT keep applying.
+
+The sign-in rules live in `src/mobile/chatgptLogin.js`, the request format in
+`src/mobile/adapters/chatgptDirect.js`.
+
+There is no such sign-in for Gemini or Claude (checked December 2026). Google
+opens its plans only to the
+[apps it lists](https://aistudio.google.com/docs/google-ai-plan-in-other-apps),
+and Anthropic
+[does not let other apps](https://code.claude.com/docs/en/legal-and-compliance)
+offer Claude.ai login or use a Claude plan. Do not reuse the client ids of
+Codex, Gemini CLI, Antigravity or Claude Code to get around this: it breaks
+their terms and can cost the user their access. Gemini works here with an API
+key; the app has no Claude provider.
+
 ## Permissions
 
 The manifest declares the following (runtime behavior on-device is not

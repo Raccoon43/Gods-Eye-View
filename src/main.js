@@ -15,8 +15,12 @@ import { installViewMemory } from './mobile/viewMemory.js';
 // Fire-and-forget; resolves false on web with no behavior change.
 void installSameOriginXhrBypassWhenReady();
 // The phone has no local server: answer typed chat and voice-token routes
-// on-device with the keys saved in the vault.
-installAiFetchShim({ getKey: createApplicationKeyReader() });
+// on-device, with the user's ChatGPT sign-in or the keys saved in the vault.
+installAiFetchShim({
+  getKey: createApplicationKeyReader(),
+  loadPlanChat: async () =>
+    (await import('./mobile/adapters/chatgptDirect.js')).loadPlanChat(),
+});
 // Restore the last view and layers on a bare launch, before the share link
 // reads the address.
 installViewMemory();

@@ -6,7 +6,7 @@ import {
   addTextUsage,
   boundedToolResult,
 } from './textProtocol.js';
-import { t } from '../i18n/index.js';
+import { msg, t } from '../i18n/index.js';
 import {
   isGlobeViewRefusal,
   responseInstructionForToolResult,
@@ -30,6 +30,21 @@ const STOPPED_RUNNING = {
 const NOT_RUN = { ok: false, skipped: true, reason: 'reply-stopped' };
 const PARTIAL_NOTE =
   'This reply stopped before it finished; the results above are final.';
+// Only the phone's ChatGPT sign-in answers with these.
+const CHATGPT_ERRORS = {
+  SIGN_IN_OR_KEY_MISSING: msg(
+    'Sign in with ChatGPT or add {envVars} in Provider Settings',
+  ),
+  CHATGPT_SIGN_IN: msg(
+    'ChatGPT sign-in has expired. Sign in again in Provider Settings.',
+  ),
+  CHATGPT_LIMIT: msg(
+    'Your ChatGPT plan has reached its limit. Check it in ChatGPT under Settings > Usage.',
+  ),
+  CHATGPT_REFUSED: msg(
+    'ChatGPT refused this request. Your plan may not cover this account or region.',
+  ),
+};
 
 /** Text-only HTTP turns: no Live token, socket, microphone or audio context. */
 export function createTextChat({
@@ -457,7 +472,11 @@ export function createTextChat({
                             : t(
                                 'That request needed too many steps. Try a simpler request.',
                               )
-                          : t('Could not connect. Try again.'),
+                          : CHATGPT_ERRORS[error?.code]
+                            ? t(CHATGPT_ERRORS[error.code], {
+                                envVars: protocol.keyEnv,
+                              })
+                            : t('Could not connect. Try again.'),
       );
     } finally {
       recordUsage(null);

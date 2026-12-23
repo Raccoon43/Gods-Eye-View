@@ -182,7 +182,7 @@ function toHeaders(headers) {
 /**
  * Create a `fetchImpl`-compatible fetch over a `CapacitorHttp`-shaped
  * transport with registry allowlists and shared byte caps.
- * @param {{ transport?: { request: Function }, registry?: Record<string, { hosts: string[], paths: RegExp[] }>, defaultCapBytes?: number, deadlineMs?: number }} options Transport, registry, default byte cap, and whole-request ceiling.
+ * @param {{ transport?: { request: Function }, registry?: Record<string, { hosts: string[], paths: RegExp[] }>, defaultCapBytes?: number, deadlineMs?: number, readTimeoutMs?: number }} options Transport, registry, default byte cap, whole-request ceiling, and how long a connection may stay silent.
  * @returns {(url: string|URL, init?: { method?: string, headers?: *, body?: string, signal?: AbortSignal, capBytes?: number }) => Promise<{ status: number, ok: boolean, headers: Headers, url: string, json: Function, text: Function, arrayBuffer: Function }>} fetchImpl with `(url, init)` signature.
  */
 export function createNativeFetch({
@@ -190,6 +190,7 @@ export function createNativeFetch({
   registry = FAMILY_HOSTS,
   defaultCapBytes = DEFAULT_CAP_BYTES,
   deadlineMs = DEFAULT_DEADLINE_MS,
+  readTimeoutMs = READ_TIMEOUT_MS,
 } = {}) {
   if (!transport || typeof transport.request !== 'function') {
     throw new TypeError('createNativeFetch needs a transport with request()');
@@ -232,7 +233,7 @@ export function createNativeFetch({
         // CapacitorHttp knows no fetch-style `redirect`; this is its switch.
         disableRedirects: redirect !== 'follow',
         connectTimeout: CONNECT_TIMEOUT_MS,
-        readTimeout: READ_TIMEOUT_MS,
+        readTimeout: readTimeoutMs,
       }),
       init.signal ? AbortSignal.any([init.signal, deadline]) : deadline,
     );

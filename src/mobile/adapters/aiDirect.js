@@ -5,7 +5,8 @@
  * `/api/gemini/chat`) and for voice session tokens (`/api/realtime/token`,
  * `/api/gemini/token`). The phone has no such server, so this shim answers
  * those four routes in the WebView with the keys saved in the on-device
- * vault, calling OpenAI and Google directly. Request and reply shapes come
+ * vault, calling OpenAI and Google directly. Typed OpenAI chat uses the
+ * ChatGPT sign-in instead when there is one. Request and reply shapes come
  * from the same modules the server routes use, so the client cannot tell
  * the difference. Every other request passes through untouched.
  *
@@ -48,11 +49,8 @@ const json = (status, body, headers = {}) =>
     headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers },
   });
 
-const missingKey = () =>
-  json(503, {
-    error: 'Add an API key in Provider Settings',
-    code: 'API_KEY_MISSING',
-  });
+const missingKey = (code = 'API_KEY_MISSING') =>
+  json(503, { error: 'Add an API key in Provider Settings', code });
 
 // Only the app's own relative routes; never an absolute foreign URL.
 const routeOf = (input) => {
@@ -100,13 +98,19 @@ async function refusalCode(response) {
 
 /**
  * Build the on-device handler for the four AI routes.
- * @param {{ fetchImpl: Function, getKey: (id: string) => Promise<string|null> }} deps
+ * @param {{ fetchImpl: Function, getKey: (id: string) => Promise<string|null>, loadPlanChat?: () => Promise<Function|null> }} deps
  *   `fetchImpl` reaches the providers (the bridge's native fetch on device);
- *   `getKey` reads one vault key and resolves null when it is not saved.
+ *   `getKey` reads one vault key and resolves null when it is not saved;
+ *   `loadPlanChat` resolves the ChatGPT sign-in's chat (chatgptDirect.js), or
+ *   null where that sign-in does not exist.
  * @returns {(input: any, init?: object) => Promise<Response>|null} Handler that
  *   resolves a Response for an AI route, or returns null for any other request.
  */
-export function createAiFetchShim({ fetchImpl, getKey }) {
+export function createAiFetchShim({
+  fetchImpl,
+  getKey,
+  loadPlanChat = async () => null,
+}) {
   const specs = {
     openai: createOpenAiChatSpec(),
     gemini: createGeminiChatSpec(),
@@ -133,11 +137,30 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
     }
   };
 
+  const chatReply = (provider, data) => {
+    const parsed = data && specs[provider].parse(data);
+    if (!parsed) return json(502, { error: FAILURE });
+    return json(200, { ...parsed, usage: parseUsage(provider, data) });
+  };
+
   async function chat(provider, init) {
+    const prepared = specs[provider].prepare(readJson(init));
+    const planChat = provider === 'openai' ? await loadPlanChat() : null;
+    if (planChat && prepared?.body) {
+      // A signed-in ChatGPT plan answers, or says why not: falling back to the
+      // API key would bill the user without asking.
+      const turn = await planChat(prepared.body, init?.signal);
+      if (turn?.data) return chatReply(provider, turn.data);
+      if (turn)
+        return json(
+          502,
+          { error: FAILURE, code: turn.code },
+          turn.retryAfter ? { 'Retry-After': turn.retryAfter } : {},
+        );
+    }
     const apiKey = await key(provider);
-    if (!apiKey) return missingKey();
-    const spec = specs[provider];
-    const prepared = spec.prepare(readJson(init));
+    if (!apiKey)
+      return missingKey(planChat ? 'SIGN_IN_OR_KEY_MISSING' : undefined);
     if (!prepared) return json(400, { error: 'Invalid chat request' });
     if (prepared.errorStatus)
       return json(prepared.errorStatus, { error: FAILURE });
@@ -170,10 +193,7 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
       }
       return json(502, { error: FAILURE });
     }
-    const data = await response.json().catch(() => null);
-    const parsed = data && spec.parse(data);
-    if (!parsed) return json(502, { error: FAILURE });
-    return json(200, { ...parsed, usage: parseUsage(provider, data) });
+    return chatReply(provider, await response.json().catch(() => null));
   }
 
   // Same session config as server/providers/openai/realtime.js, at its defaults.
@@ -345,15 +365,20 @@ export function createAiFetchShim({ fetchImpl, getKey }) {
  * fetch underneath instead of discarding the shim.
  * The bridge can appear after this runs, so nativeness is checked per call;
  * on the web every request passes straight through.
- * @param {{ globalRef?: object, getKey: Function }} options
+ * @param {{ globalRef?: object, getKey: Function, loadPlanChat?: Function }} options
  * @returns {boolean} True once installed.
  */
-export function installAiFetchShim({ globalRef = globalThis, getKey }) {
+export function installAiFetchShim({
+  globalRef = globalThis,
+  getKey,
+  loadPlanChat,
+}) {
   if (globalRef[INSTALLED]) return true;
   let raw = globalRef.fetch;
   const shim = createAiFetchShim({
     fetchImpl: (...args) => raw(...args),
     getKey,
+    loadPlanChat,
   });
   const wrapper = (input, init) =>
     (globalRef.Capacitor?.isNativePlatform?.() === true

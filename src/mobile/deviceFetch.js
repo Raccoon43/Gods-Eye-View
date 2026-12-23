@@ -32,7 +32,7 @@ function resolveTransport(transport) {
 
 /**
  * Create the on-device fetch for direct adapters.
- * @param {{ transport?: { request: Function }, registry?: Record<string, { hosts: string[], paths: RegExp[] }>, mirrors?: Array<string>|null, cctvCatalog?: Array<object>|null }} options Native transport override, registry override, and operator init (applied when provided).
+ * @param {{ transport?: { request: Function }, registry?: Record<string, { hosts: string[], paths: RegExp[] }>, mirrors?: Array<string>|null, cctvCatalog?: Array<object>|null, readTimeoutMs?: number }} options Native transport override, registry override, operator init (applied when provided), and how long a connection may stay silent.
  * @returns {(url: string|URL, init?: object) => Promise<Response>} fetchImpl returning real Responses.
  */
 export function createDeviceFetch({
@@ -40,12 +40,14 @@ export function createDeviceFetch({
   registry = FAMILY_HOSTS,
   mirrors = null,
   cctvCatalog = null,
+  readTimeoutMs,
 } = {}) {
   if (Array.isArray(mirrors)) setOverpassMirrors(mirrors);
   if (Array.isArray(cctvCatalog)) setCctvCatalog(cctvCatalog);
   const native = createNativeFetch({
     transport: resolveTransport(transport),
     registry,
+    readTimeoutMs,
   });
   /**
    * Fetch through the native registry-enforced transport, normalized to a

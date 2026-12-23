@@ -1310,6 +1310,19 @@ export async function initKeySetup({
         } catch {
           // Presence is a nicety; the backend field must still render.
         }
+        try {
+          const { loadChatGptLogin } = await import('./mobile/chatgptLogin.js');
+          const login = await loadChatGptLogin();
+          if (login) {
+            const { buildChatGptSection } =
+              await import('./mobile/chatgptSection.js');
+            rowsHost.prepend(
+              await buildChatGptSection({ documentRef, login, say }),
+            );
+          }
+        } catch {
+          // The key rows still work without the sign-in.
+        }
         let licenseText = '';
         try {
           licenseText = (await import('./mobile/aboutLicense.js')).default;

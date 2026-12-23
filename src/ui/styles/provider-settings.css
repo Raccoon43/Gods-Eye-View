@@ -412,6 +412,30 @@ body.scene-playback-mode #key-setup {
   outline: none;
 }
 
+.key-setup-chatgpt p {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.key-setup-chatgpt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.key-setup-chatgpt-actions > * {
+  min-height: 44px;
+}
+
+.key-setup-chatgpt-actions > a {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  font-size: 0.75rem;
+}
+
 .key-setup-about-link {
   min-height: 44px;
   padding: 0 0.5rem;
