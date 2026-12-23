@@ -539,9 +539,9 @@ test('cctvDirect port: HLS redirect refusal survives the device fetch', async ()
         status: 200,
         headers: { 'content-type': 'application/vnd.apple.mpegurl' },
         data: new TextEncoder().encode('#EXTM3U\n'),
-        // Transport followed the redirect: the refusal must trigger on the
-        // surfaced final URL, not the requested one.
-        url: 'https://elsewhere.example/stream.m3u8',
+        // Transport followed the redirect to another listed host: the refusal
+        // must trigger on the surfaced final URL, not the requested one.
+        url: 'https://cctv.austinmobility.io/stream.m3u8',
       };
     },
   };
@@ -553,7 +553,7 @@ test('cctvDirect port: HLS redirect refusal survives the device fetch', async ()
     }),
     /HLS upstream refused/,
   );
-  assert.equal(requests[0].redirect, 'error');
+  assert.equal(requests[0].disableRedirects, true);
 });
 
 test('noaaTilesDirect port: capabilities parse + time/bbox/size validation', () => {

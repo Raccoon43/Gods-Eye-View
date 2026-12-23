@@ -71,7 +71,6 @@ export function createTransitDirectSource({
               // No explicit Accept-Encoding: setting it stops Android HttpURLConnection from gunzipping the body.
               ...(feed.headers || {}),
             },
-            redirect: 'manual',
           });
 
           if (!response.ok) {

@@ -27,6 +27,10 @@ import { storedApiBase } from './runtimeConfig.js';
 /** Refusal code shared with `createNativeFetch` and every direct adapter. */
 export const UPSTREAM_NOT_ALLOWED = 'UPSTREAM_NOT_ALLOWED';
 
+/** How the phone names itself to feeds that ask clients to say who they are. */
+export const APP_USER_AGENT =
+  'gods-eye-view-android/1.0 (+https://github.com/bilawalsidhu/gods-eye-view)';
+
 /** Minimum gap between Nominatim requests (usage policy: max 1 req/s). */
 export const NOMINATIM_MIN_INTERVAL_MS = 1_100;
 
@@ -110,7 +114,7 @@ export function asUnavailable(error) {
  * @param {AbortSignal} signal Caller signal.
  * @returns {Promise} Settled value, or the abort rejection.
  */
-function untilAborted(promise, signal) {
+export function untilAborted(promise, signal) {
   return new Promise((resolve, reject) => {
     const onAbort = () => {
       try {

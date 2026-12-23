@@ -4,6 +4,7 @@ import {
   readResponseJsonCapped,
   readResponseTextCapped,
 } from '../sources/httpBody.js';
+import { untilAborted } from './sourcePolicy.js';
 import { FAMILY_HOSTS, isUrlAllowedByRegistry } from './upstreamRegistry.js';
 
 /**
@@ -31,6 +32,15 @@ import { FAMILY_HOSTS, isUrlAllowedByRegistry } from './upstreamRegistry.js';
 
 /** Default ceiling applied to any response body (bytes) when no cap is given. */
 export const DEFAULT_CAP_BYTES = 2 * 1024 * 1024;
+
+/** Android waits without limit on a silent socket unless told otherwise. */
+const CONNECT_TIMEOUT_MS = 10_000;
+const READ_TIMEOUT_MS = 30_000;
+
+/** Ceiling on a whole request, for a server that keeps trickling bytes. */
+export const DEFAULT_DEADLINE_MS = 120_000;
+
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 /**
  * Lowercase query-parameter names treated as credentials. Any URL carrying
@@ -172,13 +182,14 @@ function toHeaders(headers) {
 /**
  * Create a `fetchImpl`-compatible fetch over a `CapacitorHttp`-shaped
  * transport with registry allowlists and shared byte caps.
- * @param {{ transport?: { request: Function }, registry?: Record<string, { hosts: string[], paths: RegExp[] }>, defaultCapBytes?: number }} options Transport, registry, and default byte cap.
+ * @param {{ transport?: { request: Function }, registry?: Record<string, { hosts: string[], paths: RegExp[] }>, defaultCapBytes?: number, deadlineMs?: number }} options Transport, registry, default byte cap, and whole-request ceiling.
  * @returns {(url: string|URL, init?: { method?: string, headers?: *, body?: string, signal?: AbortSignal, capBytes?: number }) => Promise<{ status: number, ok: boolean, headers: Headers, url: string, json: Function, text: Function, arrayBuffer: Function }>} fetchImpl with `(url, init)` signature.
  */
 export function createNativeFetch({
   transport = CapacitorHttp,
   registry = FAMILY_HOSTS,
   defaultCapBytes = DEFAULT_CAP_BYTES,
+  deadlineMs = DEFAULT_DEADLINE_MS,
 } = {}) {
   if (!transport || typeof transport.request !== 'function') {
     throw new TypeError('createNativeFetch needs a transport with request()');
@@ -207,18 +218,34 @@ export function createNativeFetch({
       Number.isFinite(init.capBytes) && init.capBytes >= 0
         ? init.capBytes
         : defaultCapBytes;
-    const result = await transport.request({
-      url: parsed.href,
-      method: init.method ?? 'GET',
-      headers: normalizeRequestHeaders(init.headers),
-      data: init.body ?? undefined,
-      responseType: 'arraybuffer',
-      // Follow/fetch semantics are the transport's to honor; adapters that
-      // pin origins (HLS, TxDOT, same-host images) require the refusal to
-      // reach the transport instead of being silently followed.
-      redirect: init.redirect ?? 'follow',
-    });
+    const redirect = init.redirect ?? 'follow';
+    const deadline = AbortSignal.timeout(deadlineMs);
+    // CapacitorHttp cannot cancel in flight: stop waiting on a request the
+    // caller gave up on, or one that never answers, so its layer polls again.
+    const result = await untilAborted(
+      transport.request({
+        url: parsed.href,
+        method: init.method ?? 'GET',
+        headers: normalizeRequestHeaders(init.headers),
+        data: init.body ?? undefined,
+        responseType: 'arraybuffer',
+        // CapacitorHttp knows no fetch-style `redirect`; this is its switch.
+        disableRedirects: redirect !== 'follow',
+        connectTimeout: CONNECT_TIMEOUT_MS,
+        readTimeout: READ_TIMEOUT_MS,
+      }),
+      init.signal ? AbortSignal.any([init.signal, deadline]) : deadline,
+    );
     const status = Number(result?.status);
+    if (redirect === 'error' && REDIRECT_STATUSES.has(status))
+      throw new TypeError(`Redirect refused for host "${parsed.hostname}"`);
+    // Android has already followed the redirect by now; an unlisted final
+    // host still never reaches an adapter.
+    if (
+      typeof result?.url === 'string' &&
+      !isUrlAllowedByRegistry(result.url, registry)
+    )
+      throw refuseUpstream(parsed.hostname, 'redirected to an unlisted host');
     const headers = toHeaders(result?.headers);
     const bytes = transportDataToBytes(result?.data, status, headers);
     const bodyOf = () => new Response(bytes, { headers });

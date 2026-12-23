@@ -50,8 +50,8 @@ export function createDeviceFetch({
   /**
    * Fetch through the native registry-enforced transport, normalized to a
    * real Response for adapter body readers. Redirect identity is preserved:
-   * the `redirect` init option is forwarded to the transport, and the final
-   * URL surfaces on the rebuilt Response (`url`/`redirected`) so origin
+   * the `redirect` init option sets the transport's redirect switch, and the
+   * final URL surfaces on the rebuilt Response (`url`/`redirected`) so origin
    * pins (HLS, TxDOT, same-host images) keep refusing followed redirects.
    * @param {string|URL} url Request URL.
    * @param {object} [init] Fetch init (method, headers, body, signal, redirect).

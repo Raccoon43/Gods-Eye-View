@@ -194,6 +194,47 @@ test('transport errors surface as thrown errors instead of hanging', async () =>
   );
 });
 
+test('a request Android never answers is given up, with or without a caller signal', async () => {
+  const transport = { request: () => new Promise(() => {}) };
+  const url = 'https://api.adsb.lol/v2/mil';
+  // An AbortSignal.timeout alone does not keep Node running.
+  const awake = setTimeout(() => {}, 10_000);
+  try {
+    await assert.rejects(createNativeFetch({ transport, deadlineMs: 20 })(url), {
+      name: 'TimeoutError',
+    });
+    const controller = new AbortController();
+    const pending = createNativeFetch({ transport })(url, { signal: controller.signal });
+    controller.abort();
+    await assert.rejects(pending, { name: 'AbortError' });
+  } finally {
+    clearTimeout(awake);
+  }
+});
+
+test('redirects use the switch CapacitorHttp has, and never leave the allowlist', async () => {
+  const url = 'https://api.adsb.lol/v2/mil';
+  const calls = [];
+  const fetchAnswering = (status, finalUrl = url) =>
+    createNativeFetch({
+      transport: {
+        request: async (options) => {
+          calls.push(options);
+          return { data: '', headers: { location: 'https://evil.example/' }, status, url: finalUrl };
+        },
+      },
+    });
+  await assert.rejects(fetchAnswering(302)(url, { redirect: 'error' }), /Redirect refused/);
+  const manual = await fetchAnswering(302)(url, { redirect: 'manual' });
+  assert.equal(manual.status, 302);
+  assert.equal(manual.headers.get('location'), 'https://evil.example/');
+  await assert.rejects(fetchAnswering(200, 'https://evil.example/')(url), {
+    code: 'UPSTREAM_NOT_ALLOWED',
+  });
+  assert.deepEqual(calls.map((call) => call.disableRedirects), [true, true, false]);
+  assert.ok(calls.every((call) => call.connectTimeout > 0 && call.readTimeout > 0));
+});
+
 test('CelesTrak TLE flows through the native path to bytes (stubbed transport)', async () => {
   const tle =
     'ISS (ZARYA)\n' +

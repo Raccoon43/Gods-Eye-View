@@ -8,6 +8,7 @@ import {
   GNSS_WINDOW_MS,
   normalizeGnssAircraft,
 } from '../../layers/gnss/records.js';
+import { untilAborted } from '../sourcePolicy.js';
 
 /**
  * On-device stand-in for the dev server's small keyless feed routes, so the
@@ -178,9 +179,7 @@ export function createSmallFeedsFetchShim({
     }
     init?.signal?.throwIfAborted();
     try {
-      const response = await answer;
-      init?.signal?.throwIfAborted();
-      return response;
+      return await (init?.signal ? untilAborted(answer, init.signal) : answer);
     } catch (error) {
       if (init?.signal?.aborted) throw error;
       return new Response(

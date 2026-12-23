@@ -80,23 +80,19 @@ test('device fetch applies mirror and catalog init', async () => {  const { tran
   }
 });
 
-test('device fetch forwards redirect and surfaces the final URL', async () => {
-  const { calls, transport } = stubTransport((options) => ({
+test('device fetch surfaces the final URL of a followed redirect', async () => {
+  const { transport } = stubTransport(() => ({
     status: 200,
     headers: { 'content-type': 'text/plain' },
     data: new TextEncoder().encode('moved'),
     url: 'https://nowcoast.noaa.gov/final',
   }));
   const fetchImpl = createDeviceFetch({ transport });
-  const redirected = await fetchImpl('https://nowcoast.noaa.gov/start', {
-    redirect: 'error',
-  });
-  assert.equal(calls[0].redirect, 'error');
+  const redirected = await fetchImpl('https://nowcoast.noaa.gov/start');
   assert.equal(redirected.url, 'https://nowcoast.noaa.gov/final');
   assert.equal(redirected.redirected, true);
 
   const direct = await fetchImpl('https://nowcoast.noaa.gov/final', {});
-  assert.equal(calls[1].redirect, 'follow');
   assert.equal(direct.url, 'https://nowcoast.noaa.gov/final');
   assert.equal(direct.redirected, false);
 });
