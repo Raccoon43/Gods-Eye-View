@@ -463,9 +463,12 @@ test('cctv direct frame URL never returns null (placeholder fallback)', async ()
   const url = source.getFrameUrl({ id: 'cam-9', name: 'Ninth', city: 'Austin' });
   assert.equal(typeof url, 'string');
   assert.match(url, /^data:image\/svg\+xml,/);
-  const upstream = source.getFrameUrl({
-    id: 'cam-1',
-    snapshotUrl: 'https://example.com/snap.jpg',
-  });
-  assert.equal(upstream, 'https://example.com/snap.jpg');
+  // The native frame path skips nativeFetch, so an unlisted host stops here.
+  const { setCctvCatalog } = await import('./cctvDirect.js');
+  try {
+    setCctvCatalog([{ id: 'cam-1', url: 'https://example.com/snap.jpg' }]);
+    assert.match(source.getFrameUrl({ id: 'cam-1' }), /^data:image\/svg\+xml,/);
+  } finally {
+    setCctvCatalog([]);
+  }
 });

@@ -1,4 +1,6 @@
 import { UPSTREAM_NOT_ALLOWED, asUnavailable } from '../sourcePolicy.js';
+import { FAMILY_HOSTS, isUrlAllowedByRegistry } from '../upstreamRegistry.js';
+import { ACTIVE_FRAME_REFRESH_MS } from '../../layers/cctv/sourcePolicy.js';
 import { msg } from '../../i18n/index.js';
 import { createTransitDirectSource } from './transitDirect.js';
 import { createWindDirectSource } from './windDirect.js';
@@ -158,27 +160,10 @@ export function createWindDirectLayerSource({ fetchImpl, ...options } = {}) {
 }
 
 /**
- * Whether a camera publishes a video stream (vs a still image).
- * @param {object} camera Layer camera record.
- * @returns {boolean}
+ * Capacitor's GET proxy inside the page's own origin. Camera hosts send no
+ * CORS headers, which the 3D monitor's texture needs.
  */
-function isVideoCamera(camera) {
-  return camera?.feedType === 'hls' || camera?.feedType === 'mjpeg';
-}
-
-/**
- * Direct upstream frame URL for a camera (never an `/api` proxy path).
- * @param {object} camera Layer camera record.
- * @returns {string|null}
- */
-function directFrameUrl(camera) {
-  if (!camera || isVideoCamera(camera)) return null;
-  return (
-    camera.snapshotUrl ||
-    (!camera.feedType || camera.feedType === 'image' ? camera.url : null) ||
-    null
-  );
-}
+const NATIVE_GET_PATH = '/_capacitor_http_interceptor_';
 
 /**
  * CCTV layer source backed by direct camera fetches.
@@ -189,6 +174,14 @@ function directFrameUrl(camera) {
  */
 export function createCctvDirectLayerSource({ fetchImpl } = {}) {
   const direct = createCctvDirectSource(fetchImpl ? { fetchImpl } : {});
+  /** Registered upstream of a camera; the layer's own record drops its URLs. */
+  const upstreamOf = (camera) => {
+    try {
+      return direct.getStreamInfo(camera?.id);
+    } catch {
+      return null;
+    }
+  };
   return {
     /**
      * Read the camera catalog (legacy `{ sources }` envelope).
@@ -197,7 +190,7 @@ export function createCctvDirectLayerSource({ fetchImpl } = {}) {
      */
     async getCatalog({ signal } = {}) {
       signal?.throwIfAborted();
-      const sources = await direct.getCatalog();
+      const sources = await direct.getCatalog({ signal });
       signal?.throwIfAborted();
       return { sources };
     },
@@ -209,24 +202,29 @@ export function createCctvDirectLayerSource({ fetchImpl } = {}) {
       return { cameras: [] };
     },
     /**
-     * Direct upstream frame URL. The legacy contract always yields a string,
+     * Frame URL of the camera's registered upstream, with a tick so cards and
+     * the 3D monitor reload it. The legacy contract always yields a string,
      * so a camera without an upstream resolves to an honest synthetic
      * placeholder (data: URL, zero network) instead of null.
      * @param {object} camera Layer camera record.
+     * @param {number} [refreshMs] Reload cadence.
      * @returns {string}
      */
-    getFrameUrl(camera) {
-      return (
-        directFrameUrl(camera) ||
-        `data:image/svg+xml,${encodeURIComponent(
-          buildSyntheticCctvSvg({
-            cameraId: camera?.id ?? 'unknown',
-            label: camera?.name ?? camera?.id ?? 'camera',
-            city: camera?.city ?? '',
-            status: msg('NO UPSTREAM CONFIGURED'),
-          }),
-        )}`
-      );
+    getFrameUrl(camera, refreshMs = ACTIVE_FRAME_REFRESH_MS) {
+      const url = upstreamOf(camera)?.frameUrl;
+      // The proxy path does not pass nativeFetch, so its allowlist applies here.
+      if (url && isUrlAllowedByRegistry(url, FAMILY_HOSTS)) {
+        const tick = Math.floor(Date.now() / refreshMs);
+        return `${NATIVE_GET_PATH}?u=${encodeURIComponent(url)}&ts=${tick}`;
+      }
+      return `data:image/svg+xml,${encodeURIComponent(
+        buildSyntheticCctvSvg({
+          cameraId: camera?.id ?? 'unknown',
+          label: camera?.name ?? camera?.id ?? 'camera',
+          city: camera?.city ?? '',
+          status: msg('NO UPSTREAM CONFIGURED'),
+        }),
+      )}`;
     },
     /**
      * Direct upstream media URL for video cameras, else null.
@@ -234,7 +232,7 @@ export function createCctvDirectLayerSource({ fetchImpl } = {}) {
      * @returns {string|null}
      */
     getMediaUrl(camera) {
-      return isVideoCamera(camera) ? camera?.url || null : null;
+      return upstreamOf(camera)?.mediaUrl ?? null;
     },
     /**
      * Read one current frame through the direct adapter.
@@ -428,10 +426,10 @@ export function createFlightsDirectLayerSource({
 const VESSEL_DIRECT_STALE_MS = 30 * 60 * 1000;
 
 /** Keyless feeds are ~1 MB a poll; reuse a fetch this long (the feeds lag minutes anyway). */
+const VESSEL_OPEN_REUSE_MS = 2 * 60 * 1000;
+
 /** Whether a view lies in the waters the regional feeds reach (Norway, Baltic). */
 const inRegionalWaters = ({ lat, lon }) => lat > 53 && lon > -12 && lon < 45;
-
-const VESSEL_OPEN_REUSE_MS = 2 * 60 * 1000;
 
 /** Default poll cap mirrors the legacy `getSnapshot` default. */
 const VESSEL_DIRECT_DEFAULT_MAX_ROWS = 12000;

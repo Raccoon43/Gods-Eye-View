@@ -4,6 +4,7 @@ import {
   isUpstreamRefusal,
 } from '../sourcePolicy.js';
 import { msg } from '../../i18n/index.js';
+import { loadCameraPacks } from './cctvCatalogDirect.js';
 
 /**
  * On-device CCTV: direct camera frame/media access with in-memory HLS leases.
@@ -20,7 +21,7 @@ import { msg } from '../../i18n/index.js';
  * - Synthetic SVG fallback (Street View fallback OMITTED on-device: needs a
  *   server-side key, so on-device builds skip straight to synthetic)
  *
- * Camera catalog comes from bundled registry (mirror of server's CCTV catalogs).
+ * The camera catalog is loaded from public city lists (`cctvCatalogDirect.js`).
  *
  * @module mobile/adapters/cctvDirect
  */
@@ -46,11 +47,11 @@ const NSW_IMAGE_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const CCTV_PROXY_USER_AGENT = 'gods-eye-view-cctv-proxy/1.0';
 
-/** Bundled CCTV camera registry (subset of server catalogs, loaded at build time). */
+/** Camera registry: filled on first use, or by an operator through `setCctvCatalog`. */
 let CCTV_CATALOG = [];
 
 /**
- * Set the bundled CCTV catalog (called at app init with preloaded data).
+ * Set the CCTV catalog, in place of the public lists.
  * @param {Array<object>} catalog
  */
 export function setCctvCatalog(catalog) {
@@ -282,12 +283,18 @@ export function createCctvDirectSource({
   }
 
   /**
-   * Get the full camera catalog.
+   * Get the full camera catalog, loading the public lists on first use. An
+   * empty result is not kept: the next call asks again.
+   * @param {{ signal?: AbortSignal }} options
    * @returns {Promise<Array<object>>}
    */
-  async function getCatalog() {
+  async function getCatalog({ signal } = {}) {
+    if (!CCTV_CATALOG.length)
+      setCctvCatalog(await loadCameraPacks({ fetchImpl, signal }));
     return CCTV_CATALOG.map((c) => ({
       id: c.id,
+      // The layer marks a camera as having a feed by this field.
+      url: c.url,
       pack: c.pack,
       name: c.name,
       city: c.city,
