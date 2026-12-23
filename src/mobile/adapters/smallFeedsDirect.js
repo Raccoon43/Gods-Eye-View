@@ -49,7 +49,6 @@ const FAA_MAX_PAGES = 5;
 
 const TTL = {
   launches: 15 * 60_000,
-  tle: 2 * 3_600_000,
   drone: 3_600_000,
   gnss: 60_000,
 };
@@ -150,9 +149,10 @@ export function createSmallFeedsFetchShim({
         upstream(launchLibraryRecentUrl(new Date(now()))),
       ).then((body) => reply(body));
     } else if (parsed.pathname === '/api/celestrak/active') {
-      answer = cached('tle', TTL.tle, () =>
-        upstream(celestrakTleUrl('active'), 'text'),
-      ).then((body) => reply(body, 'text/plain'));
+      // `createCelestrakFetch` underneath keeps the saved copy.
+      answer = upstream(celestrakTleUrl('active'), 'text').then((body) =>
+        reply(body, 'text/plain'),
+      );
     } else if (parsed.pathname === '/api/drone-airspace') {
       answer = cached('drone', TTL.drone, droneAirspace).then((body) =>
         reply(body),

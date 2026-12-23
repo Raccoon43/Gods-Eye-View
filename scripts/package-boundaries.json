@@ -2530,6 +2530,7 @@
       "src/mobile/adapters/airQualityDirect.js",
       "src/mobile/adapters/adsbdbDirect.js",
       "src/mobile/adapters/cctvDirect.js",
+      "src/mobile/adapters/celestrakDirect.js",
       "src/mobile/adapters/flightsDirect.js",
       "src/mobile/adapters/geocodeDirect.js",
       "src/mobile/adapters/heavyLayerSources.js",

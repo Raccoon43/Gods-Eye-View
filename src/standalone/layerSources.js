@@ -16,6 +16,7 @@ import { createSatelliteSource } from '../layers/satellites/source.js';
 import { createLaunchSource } from '../layers/launches/source.js';
 import { createDroneAirspaceSource } from '../layers/droneAirspace/source.js';
 import { createAdsbGnssSource } from '../layers/gnss/source.js';
+import { createCelestrakFetch } from '../mobile/adapters/celestrakDirect.js';
 import { createSmallFeedsFetchShim } from '../mobile/adapters/smallFeedsDirect.js';
 import { createWildlifeFetchShim } from '../mobile/adapters/wildlifeDirect.js';
 import { createWildlifeSightingsSource } from '../layers/wildlifeSightings/source.js';
@@ -111,10 +112,14 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
       : null;
   // Launches, FAA SUA, and GNSS clients keep their /api paths; on-device the
   // shim answers them from the upstreams directly.
-  const smallFeeds =
+  // Satellites and Space Missions share one saved copy per CelesTrak group.
+  const tleFetch =
     useDirect && deviceFetch
-      ? { fetchImpl: createSmallFeedsFetchShim({ fetchImpl: deviceFetch }) }
+      ? createCelestrakFetch({ fetchImpl: deviceFetch })
       : null;
+  const smallFeeds = tleFetch
+    ? { fetchImpl: createSmallFeedsFetchShim({ fetchImpl: tleFetch }) }
+    : null;
   const trafficTiles = createMapTiles({
     selectDecoded: ({ roads }) => ({ roads }),
   });
@@ -202,7 +207,7 @@ export function createStandaloneLayerSources(overrides = {}, options = {}) {
     }),
     satellites: useDirect
       ? createSatelliteSource({
-          ...transport,
+          ...(tleFetch ? { fetchImpl: tleFetch } : {}),
           groupUrl: (group) => celestrakTleUrl(group).href,
         })
       : createSatelliteSource(),
