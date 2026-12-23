@@ -113,8 +113,10 @@ serving the backend over local https) before it will load. Do not set
 Keys are bring-your-own and live in an on-device Keystore-backed vault
 (`@aparajita/capacitor-secure-storage` plugin seam, `src/mobile/secureStorage.js`).
 Enter them in Provider Settings on the server the app points at; the vault
-ciphertext persists across app restarts and never leaves the device. The
-web build stays keyless; the debug APK contains no keys.
+ciphertext persists across app restarts and never leaves the device: cloud
+backup is off (`allowBackup="false"`) and `res/xml/data_extraction_rules.xml`
+keeps everything out of a transfer to a new phone. The web build stays keyless;
+the debug APK contains no keys.
 
 Google map tiles are metered and OFF by default: without a Google Maps API
 key the photoreal/3D source stays unavailable with a key-guided notice
@@ -132,6 +134,7 @@ verified in this branch — see the caveat below):
 | --- | --- | --- |
 | Internet | `android.permission.INTERNET` | Tile, feed, and backend requests |
 | Microphone | `android.permission.RECORD_AUDIO` | Voice control (push-to-talk) |
+| Audio settings | `android.permission.MODIFY_AUDIO_SETTINGS` | Voice control: Capacitor asks for both and denies the microphone unless both are granted |
 | Location | `android.permission.ACCESS_FINE_LOCATION` | Location search and nearby layers |
 
 Microphone and location hardware are declared `required="false"`, so the
@@ -186,11 +189,14 @@ each line has been observed on-device.
 
 - **OpenSky credit governor with real credentials** — `flightsDirect` uses the
   vault `OPENSKY_CLIENT_ID/SECRET` (or anon); adaptive polling 30/90/300 s
-  stretches on credit exhaustion; day rollover resets; adsb.lol fallback works.
+  stretches on credit exhaustion; day rollover resets. While OpenSky is stale,
+  rate limited or does not answer, adsb.fi serves 250 NM around the view.
 
 - **CelesTrak TLE CORS bypass** — `createNativeFetch` fetches
   `celestrak.org/NORAD/elements/gp.php` via `CapacitorHttp`; satellite layer
-  populates without the server proxy.
+  populates without the server proxy. `celestrakDirect.js` saves each group on
+  the phone for 6 hours and waits 2 hours after a refusal, because CelesTrak
+  updates every 2 hours and blocks addresses that ask more often.
   Verified 2026-10-19: 827 core satellites live on-device; dense starlink
   honors CelesTrak's 2-hour re-download window (403 "GP data has not
   updated" engages the dense-failure path and retries on the next rebuild).
@@ -210,9 +216,10 @@ each line has been observed on-device.
 - **CCTV direct (HLS leases + TxDOT decode)** — `createCctvDirectSource`
   streams registered camera frames/media; HLS leases create/access/expire in
   15 s; TxDOT base64-JSON payloads decode to JPEG; SSRF guard rejects non-catalog URLs.
-  Verified 2026-10-19: `CCTV ON` renders live frames on-device; cameras with
-  no upstream frame URL paint the synthetic placeholder instead of tripping a
-  null-URL crash in the projection/playback paths.
+  `cctvCatalogDirect.js` loads the camera list on first use from four public
+  city lists (Austin, London, Calgary, Sydney; up to 100 cameras each, still
+  images), and frames load through Capacitor's own GET path. A camera with no
+  upstream frame URL paints the synthetic placeholder.
 
 - **ALPR direct (DeFlock vector tiles)** — `createAlprTileSource` decodes
   `tiles.dontgetflocked.com` MVT client-side (z9–z12 detail gate, 16-tile
@@ -262,7 +269,10 @@ are unchanged. Remaining device-matrix work is the live proof checklist above
 
 - **Vessels** — wired: `createVesselDirectLayerSource` accumulates push
   frames into a latest-fix map and serves legacy poll snapshots plus
-  ring-backed tracks; keyless throws the legacy missing-key error.
+  ring-backed tracks. Keyless asks Open Waters AIS for the view, and the
+  Digitraffic and Kystverket feeds for a wide view or when Open Waters fails
+  over their waters. A refused key reports `auth-failed` and is not retried
+  until it changes.
 - **Military** — wired: `createMilitaryDirectLayerSource` serves the legacy
   identities/snapshot/track shape straight from adsb.lol
   (`src/standalone/layerSources.js` selects it when direct); keyless by

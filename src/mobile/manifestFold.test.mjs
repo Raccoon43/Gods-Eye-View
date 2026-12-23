@@ -49,6 +49,25 @@ test('launcher activity declares configChanges with fold tokens', () => {
   }
 });
 
+test('manifest declares both permissions Capacitor needs for the microphone', () => {
+  for (const name of ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS'])
+    assert.ok(manifest.includes(`"android.permission.${name}"`), name);
+});
+
+test('saved keys stay out of cloud backup and device transfer', () => {
+  assert.match(manifest, /android:allowBackup="false"/);
+  assert.match(manifest, /android:dataExtractionRules="@xml\/data_extraction_rules"/);
+  const rules = readFileSync(
+    path.resolve(path.dirname(manifestPath), 'res', 'xml', 'data_extraction_rules.xml'),
+    'utf8',
+  );
+  for (const part of ['cloud-backup', 'device-transfer'])
+    assert.match(
+      rules.split(`<${part}>`)[1].split(`</${part}>`)[0],
+      /exclude domain="sharedpref" path="\."/,
+    );
+});
+
 test('launcher adaptive icon uses the dark theme background (#0a0a0f)', () => {
   const resRoot = path.resolve(path.dirname(manifestPath), 'res');
   const valuesBg = readFileSync(
