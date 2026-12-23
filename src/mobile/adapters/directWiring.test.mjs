@@ -171,20 +171,37 @@ test('vessels direct without a key polls the keyless feeds', async () => {
   await source.getSnapshot({});
   assert.equal(fetches, 2);
   assert.deepEqual((await source.getTrack('230987000')).records, []);
-  // A view outside keyless coverage is current empty coverage, not a dead feed.
-  const austin = await source.getSnapshot({
-    area: { lat: 30.27, lon: -97.74, radiusKm: 50 },
+  // With the area feed down, the regional feeds stand in over their own waters.
+  const helsinki = await source.getSnapshot({
+    area: { lat: 60.1, lon: 24.9, radiusKm: 50 },
   });
-  assert.equal(austin.records.length, 0);
-  assert.equal(austin.freshness, 'current');
-  assert.equal(austin.lastMessageAt, at);
-  assert.match(austin.source, /Digitraffic/, 'area feed failed: regional rows');
+  assert.equal(helsinki.records[0].name, 'FINNLADY');
+  assert.match(helsinki.source, /Digitraffic/);
+  // Anywhere else they have nothing to say, so the failure shows.
+  const before = fetches;
+  await assert.rejects(
+    source.getSnapshot({ area: { lat: 30.27, lon: -97.74, radiusKm: 50 } }),
+    /Open Waters down/,
+  );
+  assert.equal(fetches, before, 'no regional download for a far view');
   // A view with an area asks Open Waters for that box.
   const muara = await source.getSnapshot({
     area: { lat: 5.03, lon: 115.07, radiusKm: 50 },
   });
   assert.equal(muara.records[0].name, 'STAR 1');
   assert.match(muara.source, /Open Waters/);
+});
+
+test('vessels direct reports a refused key instead of a live empty sea', async () => {
+  const source = createVesselDirectLayerSource({
+    getKey: async () => 'k',
+    createLive: () => ({
+      connect: async () => ({ status: 'auth-failed' }),
+      tick() {},
+      snapshot: () => ({ status: 'auth-failed', silentForMs: null, attempts: 0 }),
+    }),
+  });
+  assert.equal((await source.getSnapshot({})).transportStatus, 'auth-failed');
 });
 
 test('vessels direct keyless fetch outlives an aborted poll', async () => {

@@ -491,6 +491,35 @@ test('vessels live recycles a silent socket after 120s (5s-5min backoff)', async
   source.dispose();
 });
 
+test('vessels live connect parks a refused key and waits out the backoff', async () => {
+  let nowMs = 1_790_000_000_000;
+  let key = 'bad-key';
+  const host = stubSocketHost();
+  const source = createVesselsLiveSource({
+    getKey: async () => key,
+    createSocket: host.createSocket,
+    clock: () => nowMs,
+  });
+  await source.connect();
+  host.sockets[0].emit('message', JSON.stringify({ error: 'Api Key Is Not Valid' }));
+  // The layer connects on every poll.
+  for (let poll = 0; poll < 5; poll += 1) {
+    nowMs += 60_000;
+    assert.deepEqual(await source.connect(), { status: 'auth-failed' });
+  }
+  assert.equal(host.sockets.length, 1, 'a refused key is not tried again');
+  key = 'new-key';
+  await source.connect();
+  assert.equal(host.sockets.length, 2, 'a changed key is');
+  host.sockets[1].emit('close');
+  assert.deepEqual(await source.connect(), { status: 'reconnecting' });
+  assert.equal(host.sockets.length, 2);
+  nowMs += 6_000;
+  await source.connect();
+  assert.equal(host.sockets.length, 3);
+  source.dispose();
+});
+
 test('vessels live refuses a keyed socket URL over plain ws', async () => {
   const host = stubSocketHost();
   const source = createVesselsLiveSource({

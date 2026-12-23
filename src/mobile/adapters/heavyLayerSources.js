@@ -428,6 +428,9 @@ export function createFlightsDirectLayerSource({
 const VESSEL_DIRECT_STALE_MS = 30 * 60 * 1000;
 
 /** Keyless feeds are ~1 MB a poll; reuse a fetch this long (the feeds lag minutes anyway). */
+/** Whether a view lies in the waters the regional feeds reach (Norway, Baltic). */
+const inRegionalWaters = ({ lat, lon }) => lat > 53 && lon > -12 && lon < 45;
+
 const VESSEL_OPEN_REUSE_MS = 2 * 60 * 1000;
 
 /** Default poll cap mirrors the legacy `getSnapshot` default. */
@@ -545,7 +548,9 @@ export function createVesselDirectLayerSource({
           source: 'Digitraffic + Kystverket',
           coverage: 'keyless coastal AIS (Baltic, Norway)',
         }));
-      // Open Waters answers the view's box anywhere; the regional feeds are its fallback.
+      // Open Waters answers the view's box anywhere. The regional feeds stand in
+      // only over their own waters: elsewhere their empty answer would pass a
+      // failed feed off as a sea without ships.
       const load = bbox
         ? fetchAreaRows({ fetchImpl, bbox }).then(
             (rows) => ({
@@ -553,7 +558,10 @@ export function createVesselDirectLayerSource({
               source: 'Open Waters AIS',
               coverage: 'keyless community AIS (view area, up to 10°)',
             }),
-            regional,
+            (error) => {
+              if (!inRegionalWaters(area)) throw error;
+              return regional();
+            },
           )
         : regional();
       // Not bound to the poll's 10 s timeout: a slow feed still lands for the next poll.
@@ -661,7 +669,8 @@ export function createVesselDirectLayerSource({
                 : {}),
             }
           : { lastMessageAt: null }),
-        transportStatus: 'live',
+        // With a key the socket's own state counts: a refused key is not live.
+        transportStatus: keyless ? 'live' : (liveState.status ?? 'live'),
         silentForMs: liveState.silentForMs ?? null,
         reconnectAttempt: liveState.attempts ?? 0,
       };

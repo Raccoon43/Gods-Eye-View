@@ -335,9 +335,18 @@ export function createVesselsLiveSource({
         setStatus('missing-key');
         return { unavailable: 'KEY_REQUIRED' };
       }
-      key = candidate;
-      attempts = 0;
-      nextAttemptAt = 0;
+      if (candidate !== key) {
+        key = candidate;
+        attempts = 0;
+        nextAttemptAt = 0;
+      } else if (
+        status === 'auth-failed' ||
+        (status === 'reconnecting' && now() < nextAttemptAt)
+      ) {
+        // The layer calls this every poll: a refused key stays parked until it
+        // changes, and a dropped socket waits out its backoff.
+        return { status };
+      }
       openSocket();
       return { status };
     },
