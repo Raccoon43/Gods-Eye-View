@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  adsbLolRadiusForAltitude,
   createFlightsDirectSource,
+  regionalCoversView,
 } from './flightsDirect.js';
 import { createVesselsLiveSource } from './vesselsLive.js';
 import {
@@ -199,10 +199,10 @@ test('flights direct mints an OAuth token and retries after an anon 401', async 
   assertNoSecretLeak([...calls, ...tokenRequests]);
 });
 
-test('flights direct falls back to adsb.lol on stale snapshots and outages', async () => {
+test('flights direct falls back to adsb.fi on stale snapshots and outages', async () => {
   const stale = { time: 1_790_000_000 - 600, states: [] };
   const outageFetch = stubFetch((url) => {
-    if (url.includes('adsb.lol')) return jsonResponse(ADSB_LOL_FIXTURE);
+    if (url.includes('adsb.fi')) return jsonResponse(ADSB_LOL_FIXTURE);
     return jsonResponse(stale);
   });
   const staleSource = createFlightsDirectSource({
@@ -212,9 +212,9 @@ test('flights direct falls back to adsb.lol on stale snapshots and outages', asy
     now: () => 1_790_000_000_000,
   });
   const staleSnapshot = await staleSource.getStates({ lat: 37.7, lon: -122.4 });
-  assert.equal(staleSnapshot.source, 'adsb.lol');
+  assert.equal(staleSnapshot.source, 'adsb.fi');
   assert.equal(staleSnapshot.states.length, 1);
-  assert.ok(outageFetch.calls.some((call) => call.url.includes('api.adsb.lol')));
+  assert.ok(outageFetch.calls.some((call) => call.url.includes('opendata.adsb.fi')));
 
   const failingSource = createFlightsDirectSource({
     fetchImpl: stubFetch(() => {
@@ -226,20 +226,40 @@ test('flights direct falls back to adsb.lol on stale snapshots and outages', asy
   await assert.rejects(failingSource.getStates({}), /offline/);
 });
 
-test('flights direct sizes the adsb.lol radius to the visible horizon', () => {
-  assert.deepEqual(adsbLolRadiusForAltitude(null), { radiusNm: 250, coversView: false });
-  assert.deepEqual(adsbLolRadiusForAltitude(10_000), { radiusNm: 250, coversView: true });
-  assert.deepEqual(adsbLolRadiusForAltitude(100_000), { radiusNm: 1000, coversView: true });
-  assert.deepEqual(adsbLolRadiusForAltitude(1_000_000), { radiusNm: 2500, coversView: true });
-  assert.deepEqual(adsbLolRadiusForAltitude(25_000_000), { radiusNm: 5000, coversView: true });
-  assert.deepEqual(adsbLolRadiusForAltitude(400_000_000), { radiusNm: 5000, coversView: false });
+test('flights direct uses adsb.fi while OpenSky does not answer', async () => {
+  let clock = 1_790_000_000_000;
+  const { calls, fetchImpl } = stubFetch((url) => {
+    if (url.includes('adsb.fi')) return jsonResponse(ADSB_LOL_FIXTURE);
+    throw new Error('Failed to connect');
+  });
+  const source = createFlightsDirectSource({
+    fetchImpl,
+    getClientId: async () => null,
+    getClientSecret: async () => null,
+    now: () => clock,
+  });
+  const openskyCalls = () => calls.filter((call) => call.url.includes('opensky')).length;
+  const view = { lat: 37.7, lon: -122.4 };
+  assert.equal((await source.getStates(view)).source, 'adsb.fi');
+  clock += 60_000;
+  assert.equal((await source.getStates(view)).source, 'adsb.fi');
+  assert.equal(openskyCalls(), 1, 'OpenSky is left alone for a while');
+  clock += 120_000;
+  await source.getStates(view);
+  assert.equal(openskyCalls(), 2);
+});
+
+test('flights direct knows when 250 NM reaches the horizon', () => {
+  assert.equal(regionalCoversView(null), false);
+  assert.equal(regionalCoversView(10_000), true);
+  assert.equal(regionalCoversView(100_000), false);
 });
 
 test('flights direct honors the OpenSky 429 retry window and labels view-wide coverage', async () => {
   let clock = 1_790_000_000_000;
   const rateLimited = [];
   const { calls, fetchImpl } = stubFetch((url) => {
-    if (url.includes('adsb.lol')) return jsonResponse(ADSB_LOL_FIXTURE);
+    if (url.includes('adsb.fi')) return jsonResponse(ADSB_LOL_FIXTURE);
     return jsonResponse({ error: 'rate limited' }, 429, {
       'X-Rate-Limit-Retry-After-Seconds': '3600',
     });
@@ -251,18 +271,18 @@ test('flights direct honors the OpenSky 429 retry window and labels view-wide co
     governor: { reportRateLimited: async (ms) => rateLimited.push(ms) },
     now: () => clock,
   });
-  const first = await source.getStates({ lat: 37.7, lon: -122.4, altM: 25_000_000 });
-  assert.equal(first.source, 'adsb.lol');
+  const first = await source.getStates({ lat: 37.7, lon: -122.4, altM: 10_000 });
+  assert.equal(first.source, 'adsb.fi');
   assert.equal(first.fallback, false);
-  assert.match(first.coverage, /5000 nm/);
-  assert.match(calls.at(-1).url, /\/dist\/5000$/);
+  assert.match(first.coverage, /250 nm/);
+  assert.match(calls.at(-1).url, /\/dist\/250$/);
   assert.deepEqual(rateLimited, [3_600_000]);
   const openskyCalls = () => calls.filter((call) => call.url.includes('opensky')).length;
   assert.equal(openskyCalls(), 1);
 
   clock += 60_000;
   const second = await source.getStates({ lat: 37.7, lon: -122.4 });
-  assert.equal(second.source, 'adsb.lol');
+  assert.equal(second.source, 'adsb.fi');
   assert.equal('fallback' in second, false);
   assert.equal(openskyCalls(), 1);
   await assert.rejects(source.getStates({}), (error) => {

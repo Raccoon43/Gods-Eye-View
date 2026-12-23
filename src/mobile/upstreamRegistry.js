@@ -127,6 +127,7 @@ export const FAMILY_HOSTS = Object.freeze({
       'auth.opensky-network.org',
       'api.adsb.lol',
       'adsb.lol',
+      'opendata.adsb.fi',
     ],
     paths: [],
   },
@@ -152,9 +153,9 @@ export const FAMILY_HOSTS = Object.freeze({
       'api.entur.io',
       'cdn.mbta.com',
       'data.texas.gov',
-      'gtfs.ovapi.nl',
       // Where data.texas.gov redirects its downloads.
       'sa-core-blob-storage-us-east-1-fedramp-prod.s3-fips.us-east-1.amazonaws.com',
+      'gtfs.ovapi.nl',
       'gtfsrt.api.translink.com.au',
       'realtime.hsl.fi',
       'svc.metrotransit.org',
