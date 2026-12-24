@@ -29,7 +29,7 @@ export const UPSTREAM_NOT_ALLOWED = 'UPSTREAM_NOT_ALLOWED';
 
 /** How the phone names itself to feeds that ask clients to say who they are. */
 export const APP_USER_AGENT =
-  'gods-eye-view-android/1.0 (+https://github.com/bilawalsidhu/gods-eye-view)';
+  'gods-eye-view-android/1.0 (+https://github.com/Raccoon43/Gods-Eye-View)';
 
 /** Minimum gap between Nominatim requests (usage policy: max 1 req/s). */
 export const NOMINATIM_MIN_INTERVAL_MS = 1_100;

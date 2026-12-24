@@ -130,6 +130,18 @@ export function bindChatControl({ ui, session, onOpen, dataManager }) {
     close();
     void ui.focus(['chatButton']);
   }
+  // Android's Back button arrives as Escape (MainActivity.java) and closes the
+  // chat like its ×. With a keyboard, Escape leaves the chat alone. The listener
+  // sits on <body>, because the flight layers listen on the document and let go
+  // of the followed aircraft unless they see the key as used.
+  function onBack(event) {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (globalThis.Capacitor?.isNativePlatform?.() !== true) return;
+    if (!chat().open || chat().minimized || !ui.visible('chatPanel')) return;
+    event.preventDefault();
+    dismiss();
+  }
+  globalThis.document?.body.addEventListener('keydown', onBack);
   const publishMessages = () => ui.setChatMessages([...messages]);
   function message(role, text) {
     const entry = { id: ++nextId, role, text };
@@ -469,6 +481,7 @@ export function bindChatControl({ ui, session, onOpen, dataManager }) {
       disposed = true;
       for (const abort of [...aborts]) abort();
       finishTyping();
+      globalThis.document?.body.removeEventListener('keydown', onBack);
       for (const off of offs) off();
       unsubscribe();
       preferences.destroy();

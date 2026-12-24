@@ -50,7 +50,7 @@ unfold tokens on the launcher activity). With `--require-apk` (or automatically 
 detected) it additionally requires
 `android/app/build/outputs/apk/debug/app-debug.apk` to exist.
 
-Release APK (v0.1 was made this way):
+Release APK:
 
 ```sh
 npm run build && npx cap sync android
@@ -177,7 +177,8 @@ key; the app has no Claude provider.
 Selecting an aircraft opens a card above the voice bar: flight number, airline,
 aircraft, route, and how far it still has to go. Tapping the card or swiping it
 up shows the photo and every reading. Closing the card stops tracking. Back
-first makes a full card small, then stops tracking.
+first makes a full card small, then stops tracking. An open chat hides the card;
+Back closes the chat, and the card returns. A minimized chat stays below it.
 
 - `src/ui/flightDetailCard.js` runs the card, `flightDetailModel.js` words it,
   and `styles/flight-detail.css` places it. The card belongs to the phone shell,

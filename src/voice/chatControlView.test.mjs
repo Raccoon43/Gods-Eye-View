@@ -376,6 +376,38 @@ test('a message sent from higher up a full, capped log is still followed', async
   assert.equal(top, 800, 'the new request is brought into view');
 });
 
+test('Back closes the chat in the phone app, a keyboard Escape does not', async (t) => {
+  const { pinia, settle } = mountVoiceView(t);
+  const { ui } = chat(t, { pinia });
+  // The flight layers listen here and let go of the aircraft on an unused key.
+  const seenByLayers = [];
+  const layer = (event) => seenByLayers.push(event.defaultPrevented);
+  document.addEventListener('keydown', layer);
+  t.after(() => {
+    document.removeEventListener('keydown', layer);
+    delete globalThis.Capacitor;
+  });
+  const back = () => {
+    const event = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+    document.body.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  ui.emit('chat-button');
+  await settle();
+  assert.equal(back(), false);
+  assert.equal(ui.state.chat.open, true);
+
+  globalThis.Capacitor = { isNativePlatform: () => true };
+  assert.equal(back(), true);
+  assert.equal(ui.state.chat.open, false);
+  assert.deepEqual(seenByLayers, [false, true]);
+  assert.equal(back(), false, 'the next Back may leave the app');
+});
+
 test('the chat gear is named for the settings it opens', async (t) => {
   const { pinia, settle } = mountVoiceView(t);
   const { ui } = chat(t, { pinia });

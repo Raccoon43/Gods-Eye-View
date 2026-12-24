@@ -17,8 +17,8 @@ const CRUISE_ALTITUDE_M = 5000;
 /** The last stretch, flown slower and not in a straight line... */
 const APPROACH_M = 200_000;
 /**
- * ...costs about this much on top of the plain distance. Compared with 22
- * landings at six busy airports: median error one minute, at most six.
+ * ...costs about this much on top of the plain distance. Chosen to fit 22
+ * landings at five busy airports, whose estimates came four minutes short.
  */
 const APPROACH_EXTRA_S = 780;
 /** Slower than any airliner in flight. */

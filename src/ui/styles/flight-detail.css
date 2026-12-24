@@ -2,10 +2,20 @@
  * Small, the card floats between the voice bar and the globe. Full, it takes
  * the place of a tab's sheet. Other surfaces that own the screen hide it.
  */
+body.mobile-shell {
+  /* How far the voice bar reaches above the tab bar... */
+  --mobile-dock-clear: 106px;
+}
+
+/* ...and with the minimized chat's input row on top of it. */
+body.mobile-shell:has(#gev-chat-panel[data-minimized='true']) {
+  --mobile-dock-clear: 172px;
+}
+
 #flight-detail {
   position: fixed;
   right: 10px;
-  bottom: calc(var(--mobile-tab-space) + 106px);
+  bottom: calc(var(--mobile-tab-space) + var(--mobile-dock-clear));
   left: 10px;
   z-index: 90;
   display: none;
@@ -21,7 +31,10 @@ body[data-flight-card='full'] #flight-detail {
 body.mobile-shell[data-flight-card]:not([data-mobile-sheet]):not(
     .cockpit-mode
   ):not(.recording-mode):not(.scene-playback-mode):not(.ui-clean-view):not(
-    :has(#gev-voice-control[data-chat-open='true'])
+    :has(
+      #gev-voice-control[data-chat-open='true']
+        #gev-chat-panel:not([data-minimized='true'])
+    )
   )
   #flight-detail {
   display: block;
@@ -32,7 +45,7 @@ body.mobile-shell[data-flight-card]:not([data-mobile-sheet]):not(
 body.mobile-shell:not(.recording-mode):not(.cockpit-mode):not(.ui-clean-view)
   #cesium-credits {
   bottom: max(
-    calc(var(--mobile-tab-space) + 106px),
+    calc(var(--mobile-tab-space) + var(--mobile-dock-clear)),
     calc(var(--flight-card-cover, 0px) + 6px)
   ) !important;
 }

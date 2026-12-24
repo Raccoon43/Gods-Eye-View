@@ -7,7 +7,9 @@
 
 const UPSTREAM_URL = 'https://github.com/bilawalsidhu/gods-eye-view';
 const SHELL_PR_URL = `${UPSTREAM_URL}/pull/1127`;
-const DATA_SOURCES_URL = `${UPSTREAM_URL}/blob/main/DATA_SOURCES.md`;
+// The port's own list: it also names the sources only the phone uses.
+const DATA_SOURCES_URL =
+  'https://github.com/Raccoon43/Gods-Eye-View/blob/android/DATA_SOURCES.md';
 
 /**
  * Build the About section.
