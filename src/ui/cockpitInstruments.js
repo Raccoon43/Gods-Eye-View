@@ -31,7 +31,7 @@ import { createVisionState } from './cockpitInstrumentState.js';
 const emergencyLabel = ({ name }) => t(name).toUpperCase();
 
 /** The emergency line in the active language (see cockpitMath.js). */
-const LOCALIZED_EMERGENCY = Object.freeze({
+export const LOCALIZED_EMERGENCY = Object.freeze({
   squawk: (parts) =>
     t('SQUAWK {code} · {status}', {
       code: parts.squawk,

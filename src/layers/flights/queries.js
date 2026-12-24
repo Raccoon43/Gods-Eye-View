@@ -201,6 +201,11 @@ export function createQueries({
         info?.route && parts.tracking._routeIsPlausible(icao24, info.route)
           ? info.route.destination.code
           : null,
+      // The number passengers know ("TR443"); it belongs to the route.
+      flightNumber:
+        info?.route && parts.tracking._routeIsPlausible(icao24, info.route)
+          ? (info.route.flightNumber ?? null)
+          : null,
       route:
         info?.route && parts.tracking._routeIsPlausible(icao24, info.route)
           ? {
@@ -884,6 +889,29 @@ export function createQueries({
       if (!described) return null;
       const { position, ...rest } = described;
       return rest;
+    },
+
+    /**
+     * Values an aircraft reports beyond the live feed (airspeed, wind, ...).
+     * @param {string} icao24 - ICAO 24-bit transponder address.
+     * @param {{signal?: AbortSignal}} [options]
+     * @returns {Promise<object|null>} Null when the source has none.
+     */
+    async getAircraftExtras(icao24, options) {
+      const source = flightState.feed._source;
+      return (await source?.getAircraftExtras?.(icao24, options)) ?? null;
+    },
+
+    /**
+     * A credited photo of one airframe.
+     * @param {string} registration - Tail number.
+     * @param {{type?: string, signal?: AbortSignal}} [options] - Live type, to
+     *   tell a reused registration, and caller signal.
+     * @returns {Promise<{src: string, link: string, author: string, licence: string, year: string|null}|null>}
+     */
+    async getAircraftPhoto(registration, options) {
+      const source = flightState.feed._source;
+      return (await source?.getAircraftPhoto?.(registration, options)) ?? null;
     },
 
     /**

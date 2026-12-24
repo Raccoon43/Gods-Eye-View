@@ -18,9 +18,23 @@ export const ADSBDB_CALLSIGN_ROOT = 'https://api.adsbdb.com/v0/callsign/';
 export const ADSBDB_AIRCRAFT_ROOT = 'https://api.adsbdb.com/v0/aircraft/';
 
 /**
- * Normalize an adsbdb route payload (mirrors the server enrichment proxy).
+ * Airlines that adsbdb lists under a former, legal or wrong name, by ICAO code
+ * (compared on 2026-12-24 for flights around Brunei).
+ */
+const AIRLINE_NAMES = Object.freeze({
+  CTV: 'Citilink',
+  GAP: 'PAL Express',
+  LNI: 'Lion Air',
+  MXD: 'Batik Air Malaysia',
+  SRQ: 'Cebgo',
+  TGW: 'Scoot',
+});
+
+/**
+ * Normalize an adsbdb route payload (mirrors the server enrichment proxy,
+ * plus the flight number, airport name and country for the detail sheet).
  * @param {*} json Parsed upstream body.
- * @returns {{ airline: string|null, origin: object, destination: object }|null}
+ * @returns {{ airline: string|null, flightNumber: string|null, origin: object, destination: object }|null}
  */
 export function parseAdsbdbRoute(json) {
   const route = json?.response?.flightroute;
@@ -28,11 +42,14 @@ export function parseAdsbdbRoute(json) {
   const airport = (entry) => ({
     code: entry.iata_code || entry.icao_code || '',
     name: entry.municipality || entry.name || '',
+    airport: entry.name || '',
+    country: entry.country_name || '',
     lat: Number.isFinite(entry.latitude) ? entry.latitude : null,
     lon: Number.isFinite(entry.longitude) ? entry.longitude : null,
   });
   return {
-    airline: route.airline?.name || null,
+    airline: AIRLINE_NAMES[route.airline?.icao] || route.airline?.name || null,
+    flightNumber: route.callsign_iata || null,
     origin: airport(route.origin),
     destination: airport(route.destination),
   };

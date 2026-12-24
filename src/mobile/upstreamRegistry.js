@@ -64,6 +64,10 @@ export const FAMILY_HOSTS = Object.freeze({
     hosts: ['api.adsbdb.com'],
     paths: [/^\/v0\//],
   },
+  aircraftPhotos: {
+    hosts: ['commons.wikimedia.org'],
+    paths: [/^\/w\/api\.php$/],
+  },
   route: {
     hosts: ['routing.openstreetmap.de'],
     paths: [/^\/routed-/],

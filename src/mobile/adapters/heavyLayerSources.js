@@ -13,6 +13,7 @@ import { createOverpassDirectSource } from './overpassDirect.js';
 import { createNoaaTilesDirectSource } from './noaaTilesDirect.js';
 import { createFlightsDirectSource } from './flightsDirect.js';
 import { createAdsbdbDirectSource } from './adsbdbDirect.js';
+import { createAircraftDetailDirectSource } from './aircraftDetailDirect.js';
 import { createVesselsLiveSource } from './vesselsLive.js';
 import {
   fetchOpenVesselRows,
@@ -341,11 +342,12 @@ export { setCctvCatalog };
 
 /**
  * Flights layer source backed by direct OpenSky (+ adsb.lol fallback) reads.
- * Legacy shape: `{ label, getSnapshot, getTrack, getEnrichment }`.
+ * Legacy shape: `{ label, getSnapshot, getTrack, getEnrichment }`, plus the
+ * selected aircraft's extras and photo (`aircraftDetailDirect.js`).
  * Tracks have no direct endpoint: `getTrack` rejects honestly unavailable
  * (the direct module exposes states + enrichment only).
  * @param {{ fetchImpl?: Function, getClientId?: Function|null, getClientSecret?: Function|null, governor?: object|null }} transport Caller-owned transport, vault readers, and credit governor.
- * @returns {{ label: string, getSnapshot: Function, getTrack: Function, getEnrichment: Function }}
+ * @returns {{ label: string, getSnapshot: Function, getTrack: Function, getEnrichment: Function, getAircraftExtras: Function, getAircraftPhoto: Function }}
  */
 export function createFlightsDirectLayerSource({
   fetchImpl,
@@ -361,6 +363,7 @@ export function createFlightsDirectLayerSource({
   });
   const adsbdb = createAdsbdbDirectSource(fetchImpl ? { fetchImpl } : {});
   return {
+    ...createAircraftDetailDirectSource(fetchImpl ? { fetchImpl } : {}),
     label: msg('Flights'),
     /**
      * Read the current airborne snapshot around an optional anchor.

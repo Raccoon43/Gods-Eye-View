@@ -159,6 +159,29 @@ Codex, Gemini CLI, Antigravity or Claude Code to get around this: it breaks
 their terms and can cost the user their access. Gemini works here with an API
 key; the app has no Claude provider.
 
+## Flight details
+
+Selecting an aircraft opens a card above the voice bar: flight number, airline,
+aircraft, route, and how far it still has to go. Tapping the card or swiping it
+up shows the photo and every reading. Closing the card stops tracking. Back
+first makes a full card small, then stops tracking.
+
+- `src/ui/flightDetailCard.js` runs the card, `flightDetailModel.js` words it,
+  and `styles/flight-detail.css` places it. The card belongs to the phone shell,
+  so it does not show above 720 px (for example in landscape).
+- Position, height, speed and route come from the flight layers' own record. The
+  card adds two keyless requests (`src/mobile/adapters/aircraftDetailDirect.js`):
+  one for a photo per aircraft, and one to adsb.fi every 10 seconds, only while
+  the full card is visible.
+- Photos come from the aircraft's category on Wikimedia Commons. Registrations
+  are reused, so a photo whose title names another model is dropped. Many
+  aircraft have no photo, and the card then has no empty space for one.
+- The route is looked up by callsign and shown only when it fits the aircraft's
+  position. No free source has timetables, so the time left is an estimate from
+  distance and speed. It is left out while a far aircraft is still climbing.
+- The owner of an aircraft is never read or shown, because it can be a private
+  person.
+
 ## Permissions
 
 The manifest declares the following (runtime behavior on-device is not

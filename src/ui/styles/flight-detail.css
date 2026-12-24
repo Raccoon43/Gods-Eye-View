@@ -1,0 +1,277 @@
+/* ── Flight details (phone shell; src/ui/flightDetailCard.js) ──────────────
+ * Small, the card floats between the voice bar and the globe. Full, it takes
+ * the place of a tab's sheet. Other surfaces that own the screen hide it.
+ */
+#flight-detail {
+  position: fixed;
+  right: 10px;
+  bottom: calc(var(--mobile-tab-space) + 106px);
+  left: 10px;
+  z-index: 90;
+  display: none;
+}
+
+body[data-flight-card='full'] #flight-detail {
+  right: 0;
+  bottom: var(--mobile-tab-space);
+  left: 0;
+  z-index: 160;
+}
+
+body.mobile-shell[data-flight-card]:not([data-mobile-sheet]):not(
+    .cockpit-mode
+  ):not(.recording-mode):not(.scene-playback-mode):not(.ui-clean-view):not(
+    :has(#gev-voice-control[data-chat-open='true'])
+  )
+  #flight-detail {
+  display: block;
+}
+
+/* The required map credits stay above the card, like above any sheet. The
+   card reports how far up it reaches, and only while it shows. */
+body.mobile-shell:not(.recording-mode):not(.cockpit-mode):not(.ui-clean-view)
+  #cesium-credits {
+  bottom: max(
+    calc(var(--mobile-tab-space) + 106px),
+    calc(var(--flight-card-cover, 0px) + 6px)
+  ) !important;
+}
+
+.flight-detail {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  color: var(--text-primary);
+  font: 400 13px/1.35 var(--font-sans);
+  background: rgba(8, 14, 22, 0.94);
+  border: 1px solid var(--glass-border-hover);
+  border-radius: 14px;
+}
+
+.flight-detail.full {
+  max-height: var(--mobile-sheet-max-height);
+  background: rgba(8, 14, 22, 0.98);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+}
+
+.flight-detail :is(h2, p, dl, dd, figure) {
+  margin: 0;
+}
+
+/* The whole header is the handle: tap it or swipe it up and down. */
+.flight-detail-head {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  padding-block: 16px 6px;
+  padding-inline: 12px 4px;
+  touch-action: none;
+}
+
+.flight-detail-toggle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.flight-detail-toggle::before {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  content: '';
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+}
+
+.flight-detail :is(button, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.flight-detail-thumb {
+  flex: none;
+  width: 84px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.flight-detail-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.flight-detail-name > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flight-detail-name h2 {
+  font: 700 18px/1.25 var(--font-mono);
+}
+
+.flight-detail-name h2 small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.flight-detail-name h2 em {
+  padding: 1px 5px;
+  font-size: 10px;
+  font-style: normal;
+  color: #ffb74d;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+}
+
+.flight-detail-name p + p {
+  color: var(--text-secondary);
+}
+
+.flight-detail-close {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+}
+
+.flight-detail-alert {
+  flex: none;
+  padding: 6px 12px;
+  font-weight: 700;
+  color: #ff8a80;
+}
+
+.flight-detail-body {
+  padding: 0 12px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.flight-detail-photo {
+  margin-bottom: 12px !important;
+}
+
+.flight-detail-photo a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.flight-detail-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.flight-detail-photo figcaption {
+  margin-top: 4px;
+  font-size: 10px;
+}
+
+.flight-detail-route {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+}
+
+.flight-detail-airport {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.flight-detail-airport.to {
+  text-align: end;
+}
+
+.flight-detail-airport strong {
+  font: 700 20px/1.2 var(--font-mono);
+}
+
+.flight-detail-airport small {
+  color: var(--text-secondary);
+}
+
+.flight-detail-progress {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 3px;
+  margin: 13px 10px 11px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+.flight-detail-progress::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--flown);
+  content: '';
+  background: var(--accent);
+  border-radius: inherit;
+}
+
+.flight-detail-progress span {
+  position: absolute;
+  top: 50%;
+  left: var(--flown);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--accent);
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* The icon font is always left to right, so logical offsets do not turn it. */
+[dir='rtl'] .flight-detail-progress span {
+  right: var(--flown);
+  left: auto;
+  transform: translate(50%, -50%) rotate(-90deg);
+}
+
+.flight-detail-route > p,
+.flight-detail-note {
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+}
+
+.flight-detail-readings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  padding-top: 12px;
+  margin-top: 12px !important;
+  border-top: 1px solid var(--glass-border);
+}
+
+.flight-detail-readings dt {
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.flight-detail-readings dd {
+  overflow-wrap: anywhere;
+}
+
+.flight-detail-readings + .flight-detail-note {
+  margin-top: 12px;
+  font-size: 11px;
+}

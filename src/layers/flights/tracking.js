@@ -1119,6 +1119,8 @@ export function createTracking({
    */
 
   function _onKeyDown(e) {
+    // An Escape that closed a sheet or panel is spent.
+    if (e.defaultPrevented) return;
     if (e.key === 'Escape' && flightState._trackedIcao) {
       _cancelPendingTrackingRestore();
       _clearTracking(false, { origin: 'user' });

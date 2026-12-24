@@ -232,6 +232,28 @@ test('adsbdb direct normalizes callsign routes and aircraft records', async () =
   assert.match(calls[1].url, /^https:\/\/api\.adsbdb\.com\/v0\/aircraft\//);
 });
 
+test('adsbdb direct keeps the flight number and corrects outdated airline names', async () => {
+  const { flightroute } = ADSBDB_ROUTE_FIXTURE.response;
+  const airport = { ...flightroute.origin, name: 'Test Field', country_name: 'Testland' };
+  const { fetchImpl } = stubFetch(() =>
+    jsonResponse({
+      response: {
+        flightroute: {
+          ...flightroute,
+          callsign_iata: 'TR443',
+          airline: { name: 'Tiger Airways', icao: 'TGW' },
+          origin: airport,
+        },
+      },
+    }),
+  );
+  const route = await createAdsbdbDirectSource({ fetchImpl }).lookupRoute('TGW443');
+  assert.equal(route.airline, 'Scoot');
+  assert.equal(route.flightNumber, 'TR443');
+  assert.equal(route.origin.airport, 'Test Field');
+  assert.equal(route.origin.country, 'Testland');
+});
+
 test('adsbdb direct returns null on 404 (known-missing key)', async () => {
   const { fetchImpl } = stubFetch(() => jsonResponse({}, 404));
   const source = createAdsbdbDirectSource({ fetchImpl });

@@ -35,6 +35,7 @@
 @import './src/ui/styles/cjk.css';
 @import './src/ui/styles/rtl.css';
 @import './src/ui/styles/mobile-shell.css';
+@import './src/ui/styles/flight-detail.css';
 @import './src/ui/styles/annotations.css';
 @import './src/ui/styles/ai-chat.css';
 @import './src/ui/styles/cyber.css';

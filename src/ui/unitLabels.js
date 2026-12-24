@@ -10,6 +10,7 @@ const UNIT_LABELS = Object.freeze({
   kt: msg('kt'),
   kts: msg('kts'),
   ft: msg('ft'),
+  'ft/min': msg('ft/min'),
   km: msg('km'),
   m: msg('m'),
   h: msg('h'),
@@ -44,6 +45,25 @@ export function formatQuantity(value, unit, options) {
   return label
     ? isolate(`${number}${quantitySeparator(label)}${label}`)
     : number;
+}
+
+/**
+ * Localized "40 s", "12 min", "1 h 5 min" (the rounding of
+ * `formatRouteDuration` in src/data/routeSteps.js); never broken apart.
+ * @param {number} seconds
+ * @returns {string}
+ */
+export function routeDurationText(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '';
+  const wholeSeconds = Math.round(seconds);
+  if (wholeSeconds < 60) return formatQuantity(wholeSeconds, 's');
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return formatQuantity(minutes, 'min');
+  const hours = formatQuantity(Math.floor(minutes / 60), 'h');
+  const rest = minutes % 60;
+  if (!rest) return hours;
+  // "1 h 5 min"; Japanese runs the parts together: 1時間5分.
+  return `${hours}${quantitySeparator(unitLabel('h'))}${formatQuantity(rest, 'min')}`;
 }
 
 /**

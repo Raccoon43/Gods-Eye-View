@@ -1092,6 +1092,8 @@ test('standalone direct without a transport defaults to the device fetch', async
   // is built but makes no requests until a source polls).
   const sources = createStandaloneLayerSources({}, { direct: true });
   assert.deepEqual(Object.keys(sources.flights).sort(), [
+    'getAircraftExtras',
+    'getAircraftPhoto',
     'getEnrichment',
     'getSnapshot',
     'getTrack',
@@ -1182,8 +1184,11 @@ test('standalone selection: web keeps legacy sources, direct selects adapters', 
   ]) {
     assert.notEqual(direct[name], null, name);
   }
+  // Only the phone can look up the selected aircraft's extras and photo.
   assert.deepEqual(
-    Object.keys(direct.flights).sort(),
+    Object.keys(direct.flights)
+      .filter((key) => !key.startsWith('getAircraft'))
+      .sort(),
     Object.keys(web.flights).sort(),
   );
   await assert.rejects(

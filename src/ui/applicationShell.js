@@ -17,6 +17,7 @@ import { CockpitCoordinator } from './cockpitCoordinator.js';
 import { ContextControls } from './context.js';
 import { CctvControls } from './cctv.js';
 import { StreetLevelControls } from './streetLevelControls.js';
+import { createFlightDetailCard } from './flightDetailCard.js';
 import { createWildlifeSightingCard } from './wildlifeSightingCard.js';
 import { RadioControls } from './radio.js';
 import { LocalSdrControls } from './localSdrControls.js';
@@ -592,6 +593,7 @@ export class StyleManager extends ShellFacade {
     this._initCctvPanel();
     this._initStreetLevelPanel();
     this._initWildlifeSightingCard();
+    this._initFlightDetailCard();
     this._initGlobalContextPanel();
     this._initLocationBar();
     this._initMobileShell();
@@ -1096,6 +1098,18 @@ export class StyleManager extends ShellFacade {
       layer,
       ui: this._ui,
       viewer: this.viewer,
+    });
+  }
+
+  /** Show the details of the tracked aircraft in the phone shell. */
+  _initFlightDetailCard() {
+    this._flightDetailCard?.destroy();
+    this._flightDetailCard = null;
+    const { flightsLayer, militaryFlightsLayer } = this.services;
+    if (!flightsLayer || !militaryFlightsLayer) return;
+    this._flightDetailCard = createFlightDetailCard({
+      layers: { flights: flightsLayer, military: militaryFlightsLayer },
+      ui: this._ui,
     });
   }
 
@@ -1865,6 +1879,7 @@ export class StyleManager extends ShellFacade {
     this._mobileShell?.destroy();
     this._panelNavigation?.destroy();
     this._wildlifeSightingCard?.destroy();
+    this._flightDetailCard?.destroy();
     this._ui.destroy();
     this._panelChrome.destroy();
     this._feedback.destroy();

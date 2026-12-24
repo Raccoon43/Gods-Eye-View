@@ -26,11 +26,7 @@ import {
   translateKnown,
 } from '../../i18n/index.js';
 import { pointerOwnerName } from '../../data/pointerOwnerNames.js';
-import {
-  formatQuantity,
-  quantitySeparator,
-  unitLabel,
-} from '../../ui/unitLabels.js';
+import { formatQuantity, routeDurationText } from '../../ui/unitLabels.js';
 import { distanceParts } from '../../data/distanceFormat.js';
 
 export const DIRECTIONS_STEP_OVERLAY_SOURCE_ID = 'directions-step';
@@ -117,24 +113,7 @@ export function routeDistanceText(meters) {
   });
 }
 
-/**
- * Localized "40 s", "12 min", "1 h 5 min" (the rounding of
- * `formatRouteDuration` in src/data/routeSteps.js); never broken apart.
- * @param {number} seconds
- * @returns {string}
- */
-export function routeDurationText(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return '';
-  const wholeSeconds = Math.round(seconds);
-  if (wholeSeconds < 60) return formatQuantity(wholeSeconds, 's');
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return formatQuantity(minutes, 'min');
-  const hours = formatQuantity(Math.floor(minutes / 60), 'h');
-  const rest = minutes % 60;
-  if (!rest) return hours;
-  // "1 h 5 min"; Japanese runs the parts together: 1時間5分.
-  return `${hours}${quantitySeparator(unitLabel('h'))}${formatQuantity(rest, 'min')}`;
-}
+export { routeDurationText };
 
 /** "left", "slightly right", … as it reads inside a maneuver sentence. */
 function directionWord(modifier) {

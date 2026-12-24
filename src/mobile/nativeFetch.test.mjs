@@ -41,6 +41,7 @@ test('FAMILY_HOSTS covers every on-device family from the upstream inventory', (
   const families = Object.keys(FAMILY_HOSTS).sort();
   assert.deepEqual(families, [
     'adsbdb',
+    'aircraftPhotos',
     'cctv',
     'chatgptLogin',
     'cyclones',

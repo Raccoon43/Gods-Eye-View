@@ -126,7 +126,7 @@ export const DATA_CREDITS = [
   {
     key: 'adsbfi',
     html:
-      'Regional flight fallback on Android: ' +
+      'Regional flight fallback &amp; readings of the selected aircraft on Android: ' +
       '<a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a> ' +
       '(personal, non-commercial use)',
   },
@@ -140,6 +140,13 @@ export const DATA_CREDITS = [
       'David Taylor, Edinburgh, and Jim Mason, Glasgow, and may not be ' +
       'copied, published, or incorporated into other databases without the ' +
       'explicit permission of David J Taylor, Edinburgh',
+  },
+  {
+    key: 'commons-aircraft',
+    html:
+      'Aircraft photos on Android: ' +
+      '<a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> ' +
+      'contributors (author and licence shown with each photo)',
   },
   {
     key: 'aisstream',

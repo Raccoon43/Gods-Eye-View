@@ -121,7 +121,11 @@ export function createEnrichment({
         if (!meta) return;
         meta.airline = data.airline || meta.airline;
         if (data.origin && data.destination)
-          meta.route = { origin: data.origin, destination: data.destination };
+          meta.route = {
+            origin: data.origin,
+            destination: data.destination,
+            flightNumber: data.flightNumber ?? null,
+          };
         if (icao24 === flightState._trackedIcao && flightState._trackedEntity)
           parts.tracking._updateTrackedLabelModel(icao24);
       },
