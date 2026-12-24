@@ -25,6 +25,7 @@ test('the frame rate follows what moves on the globe', () => {
   assert.equal(rate({}, 'flights', 'satellites'), drift);
   assert.equal(rate({ asked: true }, 'flights'), motion);
   assert.equal(rate({ cameraMoving: true }, 'flights'), touch);
+  assert.equal(rate({ cameraMoving: true }, 'flights', 'traffic'), touch);
   assert.equal(rate({ touched: true }, 'flights'), touch);
   // The camera of a followed aircraft never rests.
   assert.equal(

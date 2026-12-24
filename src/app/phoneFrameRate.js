@@ -12,8 +12,8 @@ import { continuousRenderHolds } from '../renderGovernor.js';
 /**
  * Frames per second. Each sits just above a whole part of 60 Hz, because Cesium
  * skips a frame that arrives exactly on time. `drift` is one frame for each
- * 80 ms step of the aircraft layers: any faster repeats a picture, and 15 would
- * miss every second step.
+ * step of the aircraft layers: any faster repeats a picture, and 15 would miss
+ * every second step.
  */
 export const PHONE_FRAME_RATES = Object.freeze({
   touch: 62,
@@ -21,8 +21,11 @@ export const PHONE_FRAME_RATES = Object.freeze({
   drift: 12.02,
 });
 
-/** Layers whose contacts move every 80 ms (aircraft) or every second (satellites). */
+/** Layers whose contacts move 12 times a second (aircraft) or once (satellites). */
 const DRIFTING_LAYERS = new Set(['flights', 'military', 'satellites']);
+
+/** Owners that keep the camera moving, so its motion is no flight to a place. */
+const CAMERA_OWNERS = ['tracked-entity', 'camera-orbit', 'cockpit'];
 
 /** Covers the glide after a finger leaves the globe. */
 const TOUCH_LINGER_MS = 1500;
@@ -48,11 +51,12 @@ const TOUCH_EVENTS = [
  */
 export function phoneFrameRate({ touched, cameraMoving, asked, holds }) {
   if (touched || holds.has('camera-verb')) return PHONE_FRAME_RATES.touch;
-  // Following a target moves the camera all the time, so this comes first.
+  if (cameraMoving && !CAMERA_OWNERS.some((owner) => holds.has(owner)))
+    return PHONE_FRAME_RATES.touch;
+  if (asked) return PHONE_FRAME_RATES.motion;
   for (const owner of holds)
     if (!DRIFTING_LAYERS.has(owner)) return PHONE_FRAME_RATES.motion;
-  if (cameraMoving) return PHONE_FRAME_RATES.touch;
-  return asked ? PHONE_FRAME_RATES.motion : PHONE_FRAME_RATES.drift;
+  return PHONE_FRAME_RATES.drift;
 }
 
 /**

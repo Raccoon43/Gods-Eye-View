@@ -5,9 +5,9 @@
  * `computeNewBuffersUsage` marks a property 'stream' in a frame that changed it
  * and 'static' again in the first frame that did not. `update` destroys every
  * vertex buffer and rewrites all contacts whenever a mark changes. Aircraft
- * step every 80 ms, so each step is followed by a still frame: a worldwide
- * fleet of 8,700 aircraft was rebuilt 25 times a second, which made the globe
- * stutter under a finger and heated phones.
+ * step 12 times a second, so each step is followed by a still frame: a
+ * worldwide fleet of 8,700 aircraft was rebuilt 24 times a second, which made
+ * the globe stutter under a finger and heated phones.
  *
  * Here a property that changed once stays 'stream'. The mark is only a hint to
  * the graphics driver, so the picture is the same.

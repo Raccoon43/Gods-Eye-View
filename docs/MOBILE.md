@@ -207,7 +207,8 @@ moves faster needs nothing special, a render hold or a requested frame is
 enough. Computers keep the fixed 60.
 
 `src/app/vertexBufferCompat.js` stops Cesium from rebuilding every aircraft on
-the globe after each 80 ms step. That was most of the work under a finger.
+the globe twice for each step they make. That was a third of the work under a
+finger.
 
 An animation without end costs power even when it is invisible, because the
 page is restyled on every screen refresh. Pause it where its element hides, as

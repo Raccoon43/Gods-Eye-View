@@ -190,9 +190,14 @@ export const LANDED_SPEED_MAX_MPS = 23;
 // is no far-side depth, so planes otherwise show through the planet.
 // ---------------------------------------------------------------------------
 
-/** @constant {number} Fleet dead-reckoning tick interval (ms) — ~12Hz, not per-frame. */
+/**
+ * @constant {number} Fleet dead-reckoning tick interval (ms) — ~12Hz, not
+ * per-frame. Some ms under five frames at 60 Hz (83 ms): the phone app draws no
+ * more often than that at rest, and a frame that comes a little early or late
+ * must not miss its step.
+ */
 
-export const FLEET_DR_INTERVAL_MS = 80;
+export const FLEET_DR_INTERVAL_MS = 76;
 
 /** @constant {number} Max ms between rotation passes while the camera is idle. */
 
