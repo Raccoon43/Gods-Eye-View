@@ -304,6 +304,9 @@ export function bindChatControl({ ui, session, onOpen, dataManager }) {
     finishTyping();
     replies.clear();
     latestReply = undefined;
+    // A new function, so the view reads it again: a sign-in since chat opened
+    // changes who answers.
+    ui.update('chat', { authNote: () => authNote() });
     sync();
     setStatus(() => t('Connecting…'));
     preview(t('Connecting…'));

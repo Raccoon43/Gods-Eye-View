@@ -69,10 +69,12 @@ function phone(answer) {
       });
     },
   });
-  world.send = async (messages) => {
-    const response = await shim('/api/openai/chat', {
+  world.send = async (messages, provider = 'openai') => {
+    const response = await shim(`/api/${provider}/chat`, {
       method: 'POST',
-      body: JSON.stringify({ messages }),
+      body: JSON.stringify(
+        provider === 'openai' ? { messages } : { contents: messages },
+      ),
     });
     return { status: response.status, ...(await response.json()) };
   };
@@ -211,4 +213,8 @@ test('signed out, chat uses the saved key, or says how to start', async () => {
   assert.equal((await world.send([user])).content.content, 'from the key');
   world.key = '';
   assert.equal((await world.send([user])).code, 'SIGN_IN_OR_KEY_MISSING');
+  // Signing in helps whichever provider voice uses, so both say it.
+  const asked = [{ role: 'user', parts: [{ text: 'Zoom out' }] }];
+  const reply = await world.send(asked, 'gemini');
+  assert.equal(reply.code, 'SIGN_IN_OR_KEY_MISSING');
 });

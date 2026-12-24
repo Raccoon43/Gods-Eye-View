@@ -490,13 +490,6 @@ export function createTextChat({
   return {
     start() {
       if (signal?.aborted) return;
-      if (!active) {
-        // A signed-in ChatGPT account answers typed chat, whichever provider
-        // voice uses. A running chat keeps its own: its history is in that
-        // provider's format.
-        provider = readStoredChatGptPlan() ? 'openai' : voiceProvider;
-        protocol = textProtocols[provider];
-      }
       active = true;
       const cancelRadioTurn = () => {
         if (radioPending && radioPending === turn) cancelTurn();
@@ -540,6 +533,15 @@ export function createTextChat({
         text.length > 16000
       )
         return false;
+      // A signed-in ChatGPT account answers typed chat, whichever provider
+      // voice uses. Signing in or out with the chat open starts its memory
+      // anew: the history is in the other provider's format.
+      const wanted = readStoredChatGptPlan() ? 'openai' : voiceProvider;
+      if (wanted !== provider) {
+        provider = wanted;
+        protocol = textProtocols[provider];
+        history = [];
+      }
       const owner = new AbortController();
       turn = owner;
       void respond(text.trim(), owner, `${provider}-chat-${++sequence}`);

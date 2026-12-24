@@ -145,8 +145,8 @@ export function createAiFetchShim({
 
   async function chat(provider, init) {
     const prepared = specs[provider].prepare(readJson(init));
-    const planChat = provider === 'openai' ? await loadPlanChat() : null;
-    if (planChat && prepared?.body) {
+    const planChat = await loadPlanChat();
+    if (planChat && provider === 'openai' && prepared?.body) {
       // A signed-in ChatGPT plan answers, or says why not: falling back to the
       // API key would bill the user without asking.
       const turn = await planChat(prepared.body, init?.signal);

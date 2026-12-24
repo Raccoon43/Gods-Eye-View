@@ -514,8 +514,8 @@ test('a request over the size cap drops old turns instead of failing', async () 
   assert.ok(request.contents[0].parts[0].text);
 });
 
-test('a ChatGPT sign-in answers typed chat even when voice uses Gemini', async (t) => {
-  const saved = new Map([['godsEyeView.chat.chatGptPlan', '1']]);
+test('signing in or out of ChatGPT changes who answers an open chat', async (t) => {
+  const saved = new Map();
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
     value: { getItem: (key) => saved.get(key) ?? null },
@@ -526,9 +526,11 @@ test('a ChatGPT sign-in answers typed chat even when voice uses Gemini', async (
     provider: 'gemini',
     emit() {},
     runAction: async () => ({ ok: true }),
-    fetchImpl: async (url) => {
-      asked.push(url);
-      return Response.json(wire[url.split('/')[2]].final('Hello'));
+    fetchImpl: async (url, init) => {
+      const name = url.split('/')[2];
+      const items = wire[name].items(JSON.parse(init.body));
+      asked.push([name, wire[name].userTexts(items)]);
+      return Response.json(wire[name].final('Hello'));
     },
   });
   const say = async (text) => {
@@ -536,17 +538,17 @@ test('a ChatGPT sign-in answers typed chat even when voice uses Gemini', async (
     await settle();
   };
   chat.start();
-  await say('Hi');
+  await say('one');
+  saved.set('godsEyeView.chat.chatGptPlan', '1');
+  await say('two');
+  await say('three');
   saved.clear();
-  // Signing out does not change a running chat, whose history is in one format.
-  chat.start();
-  await say('Again');
-  chat.stop();
-  chat.start();
-  await say('Hi');
+  await say('four');
+  // Each provider gets only what was said to it: the formats differ.
   assert.deepEqual(asked, [
-    '/api/openai/chat',
-    '/api/openai/chat',
-    '/api/gemini/chat',
+    ['gemini', ['one']],
+    ['openai', ['two']],
+    ['openai', ['two', 'three']],
+    ['gemini', ['four']],
   ]);
 });

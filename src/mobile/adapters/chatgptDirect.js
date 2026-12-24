@@ -211,7 +211,8 @@ export function createPlanChat({ login, fetchImpl }) {
     };
 
     if (catalog.account !== access.account) {
-      const response = await request('/models');
+      // The list was 0.9 MB in December 2026; the usual 2 MB cap is too close.
+      const response = await request('/models', { capBytes: REPLY_CAP_BYTES });
       if (!response.ok) return refused(response);
       const { models } = await response.json();
       const listed = models.filter(({ visibility }) => visibility === 'list');
