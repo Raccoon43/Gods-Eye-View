@@ -3157,7 +3157,6 @@
   "Manage usage": "管理用量",
   "Go back to World View to finish signing in.": "返回 World View 完成登录。",
   "Signed in. Typed chat now uses your ChatGPT plan.": "已登录。文字聊天现在使用你的 ChatGPT 套餐。",
-  "Signed in. To chat with ChatGPT, choose OpenAI as the AI Provider in the chat settings.": "已登录。要与 ChatGPT 聊天，请在聊天设置中将 AI 服务商选为 OpenAI。",
   "Signed out of ChatGPT.": "已退出 ChatGPT。",
   "Signed out on this phone, but ChatGPT could not be reached. Disconnect World View in the ChatGPT settings too.": "已在此手机上退出，但无法连接 ChatGPT。请同时在 ChatGPT 设置中断开 World View。",
   "Signed in as {email}. Typed chat uses your ChatGPT plan. Voice still needs an API key.": "已登录为 {email}。文字聊天使用你的 ChatGPT 套餐。语音仍需要 API 密钥。",
@@ -3167,5 +3166,6 @@
   "Using ChatGPT plan": "正在使用 ChatGPT 套餐",
   "Sign in with ChatGPT or add {envVars} in Provider Settings": "请使用 ChatGPT 登录，或在服务商设置中添加 {envVars}",
   "Your ChatGPT plan has reached its limit. Check it in ChatGPT under Settings > Usage.": "你的 ChatGPT 套餐已达上限。请在 ChatGPT 的“设置 > 用量”中查看。",
-  "ChatGPT refused this request. Your plan may not cover this account or region.": "ChatGPT 拒绝了此请求。你的套餐可能不支持此账号或地区。"
+  "ChatGPT refused this request. Your plan may not cover this account or region.": "ChatGPT 拒绝了此请求。你的套餐可能不支持此账号或地区。",
+  "Voice uses the selected AI provider. Typed chat uses your ChatGPT plan.": "语音使用所选的 AI 服务商。文字聊天使用你的 ChatGPT 套餐。"
 }

@@ -3157,7 +3157,6 @@
   "Manage usage": "使用状況を管理",
   "Go back to World View to finish signing in.": "World Viewに戻ってサインインを完了してください。",
   "Signed in. Typed chat now uses your ChatGPT plan.": "サインインしました。テキストチャットでChatGPTプランを使用します。",
-  "Signed in. To chat with ChatGPT, choose OpenAI as the AI Provider in the chat settings.": "サインインしました。ChatGPTとチャットするには、チャット設定のAIプロバイダーでOpenAIを選択してください。",
   "Signed out of ChatGPT.": "ChatGPTからサインアウトしました。",
   "Signed out on this phone, but ChatGPT could not be reached. Disconnect World View in the ChatGPT settings too.": "このスマートフォンではサインアウトしましたが、ChatGPTに接続できませんでした。ChatGPTの設定でもWorld Viewの接続を解除してください。",
   "Signed in as {email}. Typed chat uses your ChatGPT plan. Voice still needs an API key.": "{email}でサインイン中。テキストチャットはChatGPTプランを使用します。音声には引き続きAPIキーが必要です。",
@@ -3167,5 +3166,6 @@
   "Using ChatGPT plan": "ChatGPTプランを使用中",
   "Sign in with ChatGPT or add {envVars} in Provider Settings": "ChatGPTでサインインするか、プロバイダー設定で{envVars}を追加してください",
   "Your ChatGPT plan has reached its limit. Check it in ChatGPT under Settings > Usage.": "ChatGPTプランの上限に達しました。ChatGPTの［設定］>［使用状況］で確認してください。",
-  "ChatGPT refused this request. Your plan may not cover this account or region.": "ChatGPTがこのリクエストを拒否しました。プランがこのアカウントまたは地域に対応していない可能性があります。"
+  "ChatGPT refused this request. Your plan may not cover this account or region.": "ChatGPTがこのリクエストを拒否しました。プランがこのアカウントまたは地域に対応していない可能性があります。",
+  "Voice uses the selected AI provider. Typed chat uses your ChatGPT plan.": "音声は選択したAIプロバイダーを使用します。テキストチャットはChatGPTプランを使用します。"
 }

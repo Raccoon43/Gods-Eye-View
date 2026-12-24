@@ -26,7 +26,12 @@ const FLY = {
 
 /** The phone's chat route with a signed-in ChatGPT account and a saved API key. */
 function phone(answer) {
-  const world = { calls: [], keyCalls: 0, rejected: [] };
+  const world = {
+    calls: [],
+    keyCalls: 0,
+    rejected: [],
+    models: ['gpt-9-astra', 'gpt-9-luna', 'gpt-8-luna'],
+  };
   const login = {
     accessToken: async ({ rejected } = {}) => {
       if (rejected) world.rejected.push(rejected);
@@ -41,9 +46,8 @@ function phone(answer) {
       if (url.endsWith('/models'))
         return Response.json({
           models: [
-            { slug: 'hidden', visibility: 'hide' },
-            { slug: 'gpt-first', visibility: 'list' },
-            { slug: 'gpt-second', visibility: 'list' },
+            { slug: 'hidden-luna', visibility: 'hide' },
+            ...world.models.map((slug) => ({ slug, visibility: 'list' })),
           ],
         });
       world.calls.push({ ...init, url, body: JSON.parse(init.body) });
@@ -95,7 +99,7 @@ test('a signed-in plan answers chat in the shape the plan accepts', async () => 
     'stream',
     'tools',
   ]);
-  assert.equal(body.model, 'gpt-first');
+  assert.equal(body.model, 'gpt-9-luna');
   assert.equal(body.store, false);
   assert.equal(body.stream, true);
   assert.deepEqual(body.input, [user]);
@@ -104,6 +108,16 @@ test('a signed-in plan answers chat in the shape the plan accepts', async () => 
   assert.ok(body.tools[0].tools.length > 10);
   assert.equal(body.tools[0].tools[0].type, 'function');
   assert.ok(body.tools[0].tools[0].name);
+});
+
+test('an account without the small model gets the first one it lists', async () => {
+  const world = phone(() => new Response(events(say('Hello'), completed)));
+  world.models = ['gpt-9-astra', 'gpt-9-sol'];
+  await world.send([user]);
+  assert.equal(world.calls[0].body.model, 'gpt-9-astra');
+  const empty = phone(() => assert.fail('there is no model to ask'));
+  empty.models = [];
+  assert.equal((await empty.send([user])).code, 'CHATGPT_REFUSED');
 });
 
 test('reasoning goes back with the tool result, and only within the turn', async () => {

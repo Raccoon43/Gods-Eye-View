@@ -194,17 +194,23 @@ test('with ChatGPT sign-in chosen for OpenAI voice, chat says it uses the API ke
   assert.equal(ui.state.chat.authNote, '');
 });
 
-test('on a signed-in phone, OpenAI chat says it uses the ChatGPT plan', (t) => {
+test('on a signed-in phone, chat says it uses the ChatGPT plan with any voice', (t) => {
   t.after(() => writeStoredChatGptPlan(false));
   const { ui } = chat(t);
+  // Switching the provider mounts this anew with Settings already open.
+  assert.match(ui.state.provider.note, /shared by voice and chat/);
   writeStoredChatGptPlan(true);
-  ui.update('root', { provider: 'openai' });
-  ui.emit('chat-button');
-  assert.equal(ui.state.chat.authNote, 'Using ChatGPT plan');
-  ui.emit('chat-close');
-  ui.update('root', { provider: 'gemini' });
-  ui.emit('chat-button');
-  assert.equal(ui.state.chat.authNote, '');
+  for (const provider of ['openai', 'gemini']) {
+    ui.update('root', { provider });
+    ui.emit('chat-button');
+    assert.equal(ui.state.chat.authNote, 'Using ChatGPT plan');
+    ui.emit('chat-close');
+  }
+  ui.emit('settings-button');
+  assert.match(ui.state.provider.note, /^Voice uses the selected AI provider/);
+  writeStoredChatGptPlan(false);
+  ui.emit('settings-button');
+  assert.match(ui.state.provider.note, /shared by voice and chat/);
 });
 
 test('the conversation is busy for screen readers while a reply types out', async (t) => {

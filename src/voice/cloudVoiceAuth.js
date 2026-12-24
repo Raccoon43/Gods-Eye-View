@@ -43,8 +43,10 @@ export function writeStoredCloudVoiceAuthMode(mode, storage) {
 const CHATGPT_PLAN_STORAGE_KEY = 'godsEyeView.chat.chatGptPlan';
 
 /**
- * Whether typed OpenAI chat runs on a signed-in ChatGPT account (Android app
- * only). For display: the sign-in itself stays in encrypted storage.
+ * Whether typed chat belongs to a ChatGPT account (Android app only). It stays
+ * so after the sign-in has expired, until the user signs out: chat then asks
+ * to sign in again instead of moving to an API key. Only this mark is here;
+ * the sign-in itself stays in encrypted storage.
  */
 export function readStoredChatGptPlan(storage) {
   try {

@@ -513,3 +513,40 @@ test('a request over the size cap drops old turns instead of failing', async () 
   assert.equal(request.contents[0].role, 'user');
   assert.ok(request.contents[0].parts[0].text);
 });
+
+test('a ChatGPT sign-in answers typed chat even when voice uses Gemini', async (t) => {
+  const saved = new Map([['godsEyeView.chat.chatGptPlan', '1']]);
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: (key) => saved.get(key) ?? null },
+  });
+  t.after(() => delete globalThis.localStorage);
+  const asked = [];
+  const chat = createTextChat({
+    provider: 'gemini',
+    emit() {},
+    runAction: async () => ({ ok: true }),
+    fetchImpl: async (url) => {
+      asked.push(url);
+      return Response.json(wire[url.split('/')[2]].final('Hello'));
+    },
+  });
+  const say = async (text) => {
+    assert.equal(chat.sendText(text), true);
+    await settle();
+  };
+  chat.start();
+  await say('Hi');
+  saved.clear();
+  // Signing out does not change a running chat, whose history is in one format.
+  chat.start();
+  await say('Again');
+  chat.stop();
+  chat.start();
+  await say('Hi');
+  assert.deepEqual(asked, [
+    '/api/openai/chat',
+    '/api/openai/chat',
+    '/api/gemini/chat',
+  ]);
+});

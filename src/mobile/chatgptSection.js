@@ -9,7 +9,6 @@
  */
 
 import { t } from '../i18n/index.js';
-import { readVoiceProvider } from '../voice/providerCommands.js';
 
 const USAGE_URL = 'https://chatgpt.com/settings/usage';
 
@@ -72,12 +71,7 @@ export async function buildChatGptSection({ documentRef, login, say }) {
         ...options,
         message: t('Go back to World View to finish signing in.'),
       });
-      result =
-        readVoiceProvider() === 'openai'
-          ? t('Signed in. Typed chat now uses your ChatGPT plan.')
-          : t(
-              'Signed in. To chat with ChatGPT, choose OpenAI as the AI Provider in the chat settings.',
-            );
+      result = t('Signed in. Typed chat now uses your ChatGPT plan.');
     } catch (error) {
       console.warn('[chatgpt] sign-in failed', error?.code, error?.message);
       result = failureText(error?.code);

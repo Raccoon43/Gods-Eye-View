@@ -80,6 +80,7 @@ function initialState(panel) {
       options: [],
       value: '',
       title: () => t('Changing provider reconnects voice if it is on.'),
+      note: '',
     },
     tier: {
       hidden: false,

@@ -139,8 +139,8 @@ password, and the tokens go into the Keystore-backed store only.
   that run on the user's device. There is no client id or secret to configure:
   the first sign-in registers the install. A paid or closed-source build has to
   apply to OpenAI first.
-- It covers typed chat with the OpenAI provider. Voice still needs an OpenAI or
-  Gemini key, because the plan accepts no audio.
+- It covers typed chat, whichever AI provider is selected for voice. Voice still
+  needs an OpenAI or Gemini key, because the plan accepts no audio.
 - While signed in, chat never falls back to a saved API key. A reached limit or
   a refusal is shown instead, so nothing is billed without asking.
 - **Sign out** ends the session at OpenAI and deletes the tokens. The app's

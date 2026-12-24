@@ -211,6 +211,8 @@ test('an ended session asks to sign in again; a network fault keeps the sign-in'
   await assert.rejects(world.login.signIn(), { code: 'FAILED' });
   await assert.rejects(world.login.accessToken(), { code: 'SIGN_IN_AGAIN' });
   assert.equal((await world.login.status()).ended, true);
+  // Chat still belongs to ChatGPT, so it asks to sign in again.
+  assert.equal(world.signedIn, true);
   world.claims = {};
   await world.login.signIn();
   assert.equal((await world.login.status()).ended, false);

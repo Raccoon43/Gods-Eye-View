@@ -214,8 +214,12 @@ export function createPlanChat({ login, fetchImpl }) {
       const response = await request('/models');
       if (!response.ok) return refused(response);
       const { models } = await response.json();
-      // shortcut: the account's first listed model, add a picker when people ask for one.
-      const model = models.find(({ visibility }) => visibility === 'list');
+      const listed = models.filter(({ visibility }) => visibility === 'list');
+      // Luna is OpenAI's small, fast model, also listed for free accounts. The
+      // first one listed is the most capable; it took 7 s for one map action.
+      // shortcut: no choice for the user, add a picker when people ask for one.
+      const model =
+        listed.find(({ slug }) => slug.includes('luna')) ?? listed[0];
       if (!model) return { code: 'CHATGPT_REFUSED' };
       catalog = { account: access.account, model: model.slug };
     }

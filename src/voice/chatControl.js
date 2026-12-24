@@ -91,14 +91,24 @@ export function bindChatControl({ ui, session, onOpen, dataManager }) {
   // On the phone a ChatGPT sign-in covers typed chat. The local server's one
   // covers OpenAI voice only; typed chat still uses the key there.
   const authNote = () => {
-    if (ui.state.root.provider !== 'openai') return '';
     if (readStoredChatGptPlan()) return t('Using ChatGPT plan');
-    return readStoredCloudVoiceAuthMode() === 'oauth'
+    return ui.state.root.provider === 'openai' &&
+      readStoredCloudVoiceAuthMode() === 'oauth'
       ? t(
           'Typed chat uses your OpenAI API key. ChatGPT sign-in covers voice only.',
         )
       : '';
   };
+  // Read whenever Settings open: a sign-in in between changes who answers chat.
+  const showProviderNote = () =>
+    ui.update('provider', {
+      note: readStoredChatGptPlan()
+        ? () =>
+            t(
+              'Voice uses the selected AI provider. Typed chat uses your ChatGPT plan.',
+            )
+        : () => t('The selected AI provider is shared by voice and chat.'),
+    });
   function open({ focus = true } = {}) {
     leaveChatSettings();
     // Chat replaces voice, a stale voice error included, so the dock stops
@@ -392,6 +402,7 @@ export function bindChatControl({ ui, session, onOpen, dataManager }) {
     // The voice panel's own handler runs first; a second click has just
     // closed it. Otherwise Settings open from chat, in chat's frame.
     ui.on('settings-button', () => {
+      showProviderNote();
       if (ui.state.voicePanel.hidden || !chat().open) {
         leaveChatSettings();
         return sync();
@@ -413,6 +424,7 @@ export function bindChatControl({ ui, session, onOpen, dataManager }) {
       sync();
     }),
   ];
+  showProviderNote();
   sync();
   // Settings shown from chat, in chat's frame when it has one.
   function showChatSettings(frame) {

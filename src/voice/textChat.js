@@ -7,6 +7,7 @@ import {
   boundedToolResult,
 } from './textProtocol.js';
 import { msg, t } from '../i18n/index.js';
+import { readStoredChatGptPlan } from './cloudVoiceAuth.js';
 import {
   isGlobeViewRefusal,
   responseInstructionForToolResult,
@@ -48,7 +49,7 @@ const CHATGPT_ERRORS = {
 
 /** Text-only HTTP turns: no Live token, socket, microphone or audio context. */
 export function createTextChat({
-  provider,
+  provider: voiceProvider,
   emit,
   runAction,
   signal,
@@ -58,7 +59,8 @@ export function createTextChat({
   dataManager = null,
   timeoutMs = 90000,
 }) {
-  const protocol = textProtocols[provider];
+  let provider = voiceProvider;
+  let protocol = textProtocols[provider];
   const sessionUsage = emptyTextUsage();
   let active = false;
   let turn = null;
@@ -488,6 +490,13 @@ export function createTextChat({
   return {
     start() {
       if (signal?.aborted) return;
+      if (!active) {
+        // A signed-in ChatGPT account answers typed chat, whichever provider
+        // voice uses. A running chat keeps its own: its history is in that
+        // provider's format.
+        provider = readStoredChatGptPlan() ? 'openai' : voiceProvider;
+        protocol = textProtocols[provider];
+      }
       active = true;
       const cancelRadioTurn = () => {
         if (radioPending && radioPending === turn) cancelTurn();

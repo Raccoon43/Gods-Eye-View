@@ -77,7 +77,7 @@ const registration = ({ hostId, clientId, subject, email, askAgain }) => ({
 
 /**
  * Build the sign-in over its storage, browser and network.
- * @param {{ store: { get: Function, set: Function }, browser: { listen: Function, authorize: Function }, fetchImpl: Function, now?: () => number, onChange?: (signedIn: boolean) => void }} deps
+ * @param {{ store: { get: Function, set: Function }, browser: { listen: Function, authorize: Function }, fetchImpl: Function, now?: () => number, onChange?: (chatBelongsToChatGpt: boolean) => void }} deps
  *   `store` must be the encrypted one; `browser` is the native BrowserLogin plugin.
  * @returns {{ status: Function, signIn: Function, signOut: Function, accessToken: Function }}
  */
@@ -102,7 +102,7 @@ export function createChatGptLogin({
   const read = () => load().catch(() => ({}));
   const write = async (record) => {
     await store.set({ key: RECORD, value: JSON.stringify(record) });
-    onChange(Boolean(record.refreshToken));
+    onChange(Boolean(record.refreshToken || record.ended));
   };
   const post = (url, fields, init) =>
     fetchImpl(url, {

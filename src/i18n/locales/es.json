@@ -3307,7 +3307,6 @@
   "Manage usage": "Gestionar el uso",
   "Go back to World View to finish signing in.": "Vuelve a World View para terminar de iniciar sesión.",
   "Signed in. Typed chat now uses your ChatGPT plan.": "Sesión iniciada. El chat escrito ya usa tu plan de ChatGPT.",
-  "Signed in. To chat with ChatGPT, choose OpenAI as the AI Provider in the chat settings.": "Sesión iniciada. Para chatear con ChatGPT, elige OpenAI como Proveedor de IA en los ajustes del chat.",
   "Signed out of ChatGPT.": "Sesión de ChatGPT cerrada.",
   "Signed out on this phone, but ChatGPT could not be reached. Disconnect World View in the ChatGPT settings too.": "Se cerró la sesión en este teléfono, pero no se pudo contactar con ChatGPT. Desconecta también World View en los ajustes de ChatGPT.",
   "Signed in as {email}. Typed chat uses your ChatGPT plan. Voice still needs an API key.": "Sesión iniciada como {email}. El chat escrito usa tu plan de ChatGPT. La voz sigue necesitando una clave de API.",
@@ -3317,5 +3316,6 @@
   "Using ChatGPT plan": "Usando el plan de ChatGPT",
   "Sign in with ChatGPT or add {envVars} in Provider Settings": "Inicia sesión con ChatGPT o añade {envVars} en Ajustes de proveedores",
   "Your ChatGPT plan has reached its limit. Check it in ChatGPT under Settings > Usage.": "Tu plan de ChatGPT ha llegado a su límite. Compruébalo en ChatGPT, en Ajustes > Uso.",
-  "ChatGPT refused this request. Your plan may not cover this account or region.": "ChatGPT rechazó esta solicitud. Puede que tu plan no cubra esta cuenta o región."
+  "ChatGPT refused this request. Your plan may not cover this account or region.": "ChatGPT rechazó esta solicitud. Puede que tu plan no cubra esta cuenta o región.",
+  "Voice uses the selected AI provider. Typed chat uses your ChatGPT plan.": "La voz usa el proveedor de IA elegido. El chat escrito usa tu plan de ChatGPT."
 }

@@ -3532,7 +3532,6 @@
   "Manage usage": "إدارة الاستخدام",
   "Go back to World View to finish signing in.": "ارجع إلى World View لإكمال تسجيل الدخول.",
   "Signed in. Typed chat now uses your ChatGPT plan.": "تم تسجيل الدخول. تستخدم الدردشة النصية الآن خطتك في ChatGPT.",
-  "Signed in. To chat with ChatGPT, choose OpenAI as the AI Provider in the chat settings.": "تم تسجيل الدخول. للدردشة مع ChatGPT، اختر OpenAI في «مزوّد الذكاء الاصطناعي» ضمن إعدادات الدردشة.",
   "Signed out of ChatGPT.": "تم تسجيل الخروج من ChatGPT.",
   "Signed out on this phone, but ChatGPT could not be reached. Disconnect World View in the ChatGPT settings too.": "تم تسجيل الخروج على هذا الهاتف، لكن تعذّر الوصول إلى ChatGPT. افصل World View من إعدادات ChatGPT أيضًا.",
   "Signed in as {email}. Typed chat uses your ChatGPT plan. Voice still needs an API key.": "تم تسجيل الدخول باسم {email}. تستخدم الدردشة النصية خطتك في ChatGPT. لا يزال الصوت يحتاج إلى مفتاح API.",
@@ -3542,5 +3541,6 @@
   "Using ChatGPT plan": "يتم استخدام خطة ChatGPT",
   "Sign in with ChatGPT or add {envVars} in Provider Settings": "سجّل الدخول باستخدام ChatGPT أو أضف {envVars} في «إعدادات المزوّدين»",
   "Your ChatGPT plan has reached its limit. Check it in ChatGPT under Settings > Usage.": "بلغت خطتك في ChatGPT حدّها. تحقق منها في ChatGPT ضمن الإعدادات > الاستخدام.",
-  "ChatGPT refused this request. Your plan may not cover this account or region.": "رفض ChatGPT هذا الطلب. قد لا تشمل خطتك هذا الحساب أو هذه المنطقة."
+  "ChatGPT refused this request. Your plan may not cover this account or region.": "رفض ChatGPT هذا الطلب. قد لا تشمل خطتك هذا الحساب أو هذه المنطقة.",
+  "Voice uses the selected AI provider. Typed chat uses your ChatGPT plan.": "يستخدم الصوت مزوّد الذكاء الاصطناعي المحدد. تستخدم الدردشة النصية خطتك في ChatGPT."
 }
