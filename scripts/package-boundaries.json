@@ -166,6 +166,7 @@
     "exports": ["./application/viewer"],
     "modules": [
       "src/app/viewer.js",
+      "src/app/vertexBufferCompat.js",
       "src/app/atmosphereCompat.js",
       "src/globeInView.js",
       "src/sky/starrySky.js",
@@ -2363,6 +2364,7 @@
       "src/app/layers/submarineCables.js",
       "src/app/layers/traffic.js",
       "src/app/operations.js",
+      "src/app/phoneFrameRate.js",
       "src/app/scene.js",
       "src/app/zoomOutGuard.js",
       "src/sources/sourceSlot.js",
@@ -2372,6 +2374,7 @@
       "src/app/surfaceServices.js",
       "src/app/tools.js",
       "src/app/viewer.js",
+      "src/app/vertexBufferCompat.js",
       "src/sky/starrySky.js",
       "src/sky/stars.js",
       "src/app/atmosphereCompat.js",

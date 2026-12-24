@@ -196,6 +196,23 @@ Back closes the chat, and the card returns. A minimized chat stays below it.
 - The owner of an aircraft is never read or shown, because it can be a private
   person.
 
+## Frame rate and heat
+
+The globe is drawn only as often as something on it moves
+(`src/app/phoneFrameRate.js`): about 60 frames a second under a finger and
+while the camera flies, 30 while it follows something or anything asks for
+frames (wind, fades, arriving map tiles), and 12 when only aircraft or
+satellites drift, because their positions change no more often. A layer that
+moves faster needs nothing special, a render hold or a requested frame is
+enough. Computers keep the fixed 60.
+
+`src/app/vertexBufferCompat.js` stops Cesium from rebuilding every aircraft on
+the globe after each 80 ms step. That was most of the work under a finger.
+
+An animation without end costs power even when it is invisible, because the
+page is restyled on every screen refresh. Pause it where its element hides, as
+`#loading-screen.hidden` does.
+
 ## Permissions
 
 The manifest declares the following (runtime behavior on-device is not

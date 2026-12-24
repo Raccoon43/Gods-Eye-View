@@ -16,6 +16,7 @@ import {
 import { KEYHOLE_OUTER_RADIUS } from '../celestialRing.js';
 import { installGlobeInViewRecovery } from './viewer.js';
 import { installLayerReleaseTrim } from '../sceneCommandRelease.js';
+import { installPhoneFrameRate } from './phoneFrameRate.js';
 import {
   installRenderGovernor,
   getRenderGovernorDiagnostics,
@@ -143,6 +144,8 @@ export function createApplicationTools({
   // nothing animates per frame. Installed AFTER every module above has had
   // its chance to register pre-install holds. (perf wave 2)
   installRenderGovernor(viewer);
+  if (globalThis.Capacitor?.isNativePlatform?.() === true)
+    defer(installPhoneFrameRate(viewer));
   // Cesium keeps a turned-off layer's draw commands (and so all its entities)
   // alive in reused per-pass arrays; trim them after each disable.
   defer(

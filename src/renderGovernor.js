@@ -98,6 +98,11 @@ export function releaseContinuousRender(ownerId) {
   applyMode();
 }
 
+/** @returns {ReadonlySet<string>} The live set of current hold owners. */
+export function continuousRenderHolds() {
+  return _holds;
+}
+
 /**
  * One-shot render request for a discrete scene mutation (layer tick, slider
  * write, annotation change). Always forwards to scene.requestRender() — in

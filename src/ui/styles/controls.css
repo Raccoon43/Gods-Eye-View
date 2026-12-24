@@ -394,6 +394,11 @@ html:not([lang='en']):not(:lang(zh)):not(:lang(ja))
   pointer-events: none;
 }
 
+/* A hidden animation still restyles the page on every screen refresh. */
+#loading-screen.hidden * {
+  animation-play-state: paused;
+}
+
 .loader-content {
   text-align: center;
 }
