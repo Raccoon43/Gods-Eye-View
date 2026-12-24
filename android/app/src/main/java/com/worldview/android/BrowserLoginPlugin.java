@@ -1,7 +1,12 @@
 package com.worldview.android;
 
 import android.app.Activity;
+import android.app.job.JobInfo;
+import android.app.job.JobParameters;
+import android.app.job.JobScheduler;
+import android.app.job.JobService;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -34,8 +39,28 @@ public class BrowserLoginPlugin extends Plugin {
     private static final int SIGN_IN_TIMEOUT_MS = 10 * 60 * 1000;
     private static final int CLIENT_TIMEOUT_MS = 5000;
     private static final int REQUEST_HEAD_LIMIT = 32 * 1024;
+    private static final int STAY_AWAKE_JOB = 1;
 
     private ServerSocket listener;
+
+    /**
+     * Android freezes an app some ten seconds after another one covers it, here the login page, and a
+     * frozen app cannot answer the browser. A running job keeps this process awake, without a
+     * notification, until the sign-in ends or Android's own limit of several minutes.
+     */
+    public static class StayAwake extends JobService {
+
+        @Override
+        public boolean onStartJob(JobParameters job) {
+            return true;
+        }
+
+        @Override
+        public boolean onStopJob(JobParameters job) {
+            // Samsung stops every job when another app opens, here the browser: ask to run again.
+            return true;
+        }
+    }
 
     /** Start listening and answer with the port. A new attempt ends the one before it. */
     @PluginMethod
@@ -62,23 +87,38 @@ public class BrowserLoginPlugin extends Plugin {
         }
         String page = pageFor(call.getString("message", ""));
         AtomicBoolean done = new AtomicBoolean();
+        jobs().schedule(
+            new JobInfo.Builder(STAY_AWAKE_JOB, new ComponentName(getContext(), StayAwake.class)).setOverrideDeadline(0).build()
+        );
         new Thread(() -> waitForAnswer(socket, call, path, state, page, done), "browser-login").start();
         try {
             openBrowser(url);
         } catch (ActivityNotFoundException error) {
             if (done.compareAndSet(false, true)) call.reject("This phone has no browser", "NO_BROWSER");
-            close(socket);
+            finish(socket);
         }
     }
 
     @Override
     protected void handleOnDestroy() {
-        replaceListener(null);
+        finish(listener);
+    }
+
+    private JobScheduler jobs() {
+        return getContext().getSystemService(JobScheduler.class);
     }
 
     private synchronized void replaceListener(ServerSocket next) {
         close(listener);
         listener = next;
+    }
+
+    /** End one attempt. A newer one keeps its own listener and stays awake. */
+    private synchronized void finish(ServerSocket socket) {
+        close(socket);
+        if (socket == null || socket != listener) return;
+        listener = null;
+        jobs().cancel(STAY_AWAKE_JOB);
     }
 
     private void waitForAnswer(ServerSocket socket, PluginCall call, String path, String state, String page, AtomicBoolean done) {
@@ -91,8 +131,8 @@ public class BrowserLoginPlugin extends Plugin {
                 new Thread(() -> answer(client, socket, call, path, state, page, done), "browser-login-client").start();
             }
         } catch (IOException closedOrTimedOut) {
-            close(socket);
             if (done.compareAndSet(false, true)) call.reject("Sign-in was not finished", "UNFINISHED");
+            finish(socket);
         }
     }
 
@@ -107,9 +147,9 @@ public class BrowserLoginPlugin extends Plugin {
             // A browser that hangs up early has still delivered the answer.
         }
         if (query == null || !done.compareAndSet(false, true)) return;
-        close(socket);
         returnToApp();
         call.resolve(new JSObject().put("query", query));
+        finish(socket);
     }
 
     /** The request's first line. The whole head is read: closing on unread bytes resets the browser's connection. */
