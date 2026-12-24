@@ -27,13 +27,14 @@ plus build-tools (`ANDROID_HOME` or `ANDROID_SDK_ROOT`).
 
 ```sh
 ./scripts/mobile/build-apk.sh
-adb install android/app/build/outputs/apk/debug/app-debug.apk
+adb install -r --user 0 android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 `build-apk.sh` runs `npm run build`, `npx cap sync android`, then
-`./gradlew assembleDebug`. `adb install` reinstalls over the previous
+`./gradlew assembleDebug`. `adb install -r` reinstalls over the previous
 debug build; uninstall first (`adb uninstall com.worldview.android`) if the
-signing key changed.
+signing key changed. Keep `--user 0`: without it adb installs into every
+profile, and a Samsung phone with Dual Messenger shows the app twice.
 
 ## Smoke check and release pipeline
 
