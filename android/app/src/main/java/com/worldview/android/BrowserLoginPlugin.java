@@ -194,7 +194,7 @@ public class BrowserLoginPlugin extends Plugin {
     private static String pageFor(String message) {
         return (
             "<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">" +
-            "<title>World View</title><p style=\"font:18px system-ui;margin:25vh 24px;text-align:center\">" +
+            "<title>Gods Eye View</title><p style=\"font:18px system-ui;margin:25vh 24px;text-align:center\">" +
             TextUtils.htmlEncode(message)
         );
     }

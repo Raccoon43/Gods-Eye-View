@@ -52,8 +52,8 @@ const settle = async () => {
 test('route progress estimates the time left only when the speed means something', () => {
   const cruising = routeProgress(plane('abc123'));
   assert.ok(Math.abs(cruising.fraction - 0.5) < 1e-9);
-  // 556 km at 250 m/s, plus ten minutes for the approach.
-  assert.ok(Math.abs(cruising.secondsLeft - (cruising.leftM / 250 + 600)) < 1);
+  // 556 km at 250 m/s, plus thirteen minutes for the approach.
+  assert.ok(Math.abs(cruising.secondsLeft - (cruising.leftM / 250 + 780)) < 1);
   const climbing = plane('abc123', { altitudeM: 2000, velocityMps: 120 });
   assert.equal(routeProgress(climbing).secondsLeft, null);
   const landing = plane('abc123', {
@@ -84,7 +84,7 @@ test('the model leaves out what is not known', () => {
   assert.equal(full.callsign, 'TST12');
   assert.match(
     full.route.left,
-    /^556\u00a0km left · about 45\u00a0min \(estimate\)$/,
+    /^556\u00a0km left · about 50\u00a0min \(estimate\)$/,
   );
   const labels = (rows) => rows.map((row) => row.label);
   assert.ok(labels(full.live).includes('MACH'));

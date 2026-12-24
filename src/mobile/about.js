@@ -21,7 +21,7 @@ export function buildAboutSection(documentRef, licenseText = '') {
   section.dataset.about = '';
   const heading = documentRef.createElement('h3');
   // i18n-ignore: credit and license text stay in English, as the LICENSE does.
-  heading.textContent = 'About World View';
+  heading.textContent = 'About Gods Eye View';
   section.append(heading);
   const paragraph = (...parts) => {
     const p = documentRef.createElement('p');
@@ -40,7 +40,7 @@ export function buildAboutSection(documentRef, licenseText = '') {
     section.append(p);
   };
   paragraph(
-    'World View is an unofficial Android build of ',
+    'Gods Eye View is an unofficial Android build of ',
     { href: UPSTREAM_URL, text: "God's Eye View" },
     ' by Bilawal Sidhu and Sameh Khamis. It is not made, endorsed or supported by them or by Halfpixel.',
   );

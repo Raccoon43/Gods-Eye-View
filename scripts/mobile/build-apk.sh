@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the installable Android debug APK for World View.
+# Build the installable Android debug APK for Gods Eye View.
 #
 # Usage: ./scripts/mobile/build-apk.sh
 #

@@ -69,7 +69,7 @@ export async function buildChatGptSection({ documentRef, login, say }) {
     try {
       await login.signIn({
         ...options,
-        message: t('Go back to World View to finish signing in.'),
+        message: t('Go back to Gods Eye View to finish signing in.'),
       });
       result = t('Signed in. Typed chat now uses your ChatGPT plan.');
     } catch (error) {
@@ -86,7 +86,7 @@ export async function buildChatGptSection({ documentRef, login, say }) {
       told
         ? t('Signed out of ChatGPT.')
         : t(
-            'Signed out on this phone, but ChatGPT could not be reached. Disconnect World View in the ChatGPT settings too.',
+            'Signed out on this phone, but ChatGPT could not be reached. Disconnect Gods Eye View in the ChatGPT settings too.',
           ),
     );
     await render();

@@ -29,7 +29,7 @@ const PLAN_SCOPE = 'chatgpt.tokens.use.direct';
 const SCOPE = `openid profile email offline_access resource.invoke ${PLAN_SCOPE}`;
 // Asks OpenAI to register this install; the answer carries its own client id.
 const NEW_CLIENT = 'dynamic_agent_client';
-const APP_NAME = 'World View';
+const APP_NAME = 'Gods Eye View';
 const RECORD = 'CHATGPT_LOGIN';
 // Renew a little early, so a token does not run out on its way to OpenAI.
 const RENEW_BEFORE_MS = 60_000;

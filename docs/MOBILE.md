@@ -1,6 +1,6 @@
 # Mobile (Android Capacitor shell)
 
-Experimental: World View (an unofficial port of God's Eye View) wrapped as an installable Android app via
+Experimental: Gods Eye View for Android (an unofficial port of God's Eye View) wrapped as an installable Android app via
 Capacitor. App ID `com.worldview.android`, `capacitor.config.ts` at the repo root,
 native shell under `android/`.
 
@@ -49,6 +49,19 @@ permission, and the Fold resizability contract (no `screenOrientation`, no
 unfold tokens on the launcher activity). With `--require-apk` (or automatically when an Android SDK is
 detected) it additionally requires
 `android/app/build/outputs/apk/debug/app-debug.apk` to exist.
+
+Release APK (v0.1 was made this way):
+
+```sh
+npm run build && npx cap sync android
+./android/gradlew -p android assembleRelease
+```
+
+`android/app/build/outputs/apk/release/app-release.apk` is not debuggable. It is
+signed with the debug key of the PC that builds it, so it updates an app
+installed from the same PC and keeps its keys and sign-ins. An APK from another
+PC needs an uninstall first. Raise `versionName` and `versionCode` in
+`android/app/build.gradle` for every release.
 
 Release pipeline: on an SDK-36-capable runner, CI builds with
 `./scripts/mobile/build-apk.sh` and gates the release on

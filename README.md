@@ -1,3 +1,16 @@
+> [!IMPORTANT]
+> **Gods Eye View for Android** is an unofficial port of
+> [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) by Bilawal Sidhu
+> and its contributors. It is not made, endorsed or supported by them or by
+> Halfpixel. The Android base is the work of Razwerkz.
+>
+> **Install:** download the APK from
+> [Releases](https://github.com/Raccoon43/Gods-Eye-View/releases) and open it on
+> the phone (Android 7 or newer). Setup, sources and limits:
+> [docs/MOBILE.md](docs/MOBILE.md).
+>
+> Everything below is the README of the original project.
+
 <div align="center">
 
 # 🌐 God's Eye View
