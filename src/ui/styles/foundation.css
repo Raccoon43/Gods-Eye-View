@@ -664,3 +664,23 @@ body.cockpit-mode #cockpit-cloud-effects.active {
   text-shadow: 0 0 20px var(--accent-glow);
   transition: var(--transition-smooth);
 }
+
+/* Blur and glow make a phone compose the whole screen several times for every
+   picture. Without them, dragging the globe takes half the graphics power. The
+   denser glass keeps text readable over a sharp map. */
+@media (pointer: coarse) {
+  :root {
+    --glass-bg: rgba(12, 12, 20, 0.9);
+  }
+
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  #world-overlay-detection-surface {
+    filter: none !important;
+  }
+}

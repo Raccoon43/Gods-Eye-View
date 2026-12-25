@@ -210,6 +210,11 @@ enough. Computers keep the fixed 60.
 the globe twice for each step they make. That was a third of the work under a
 finger.
 
+Touch devices show no blur behind panels and no glow around target boxes
+(the `pointer: coarse` block in `src/ui/styles/foundation.css`). Either one makes
+the phone compose the whole screen again for every picture. On a Galaxy S25
+Ultra, dragging the globe without them needed about half the graphics power.
+
 An animation without end costs power even when it is invisible, because the
 page is restyled on every screen refresh. Pause it where its element hides, as
 `#loading-screen.hidden` does.
