@@ -207,8 +207,9 @@ moves faster needs nothing special, a render hold or a requested frame is
 enough. Computers keep the fixed 60.
 
 `src/app/vertexBufferCompat.js` stops Cesium from rebuilding every aircraft on
-the globe twice for each step they make. That was a third of the work under a
-finger.
+the globe twice for each step they make. In a test on a PC with 8,700 aircraft
+that was a third of the work under a finger. With a few hundred aircraft on the
+phone it made no measurable difference.
 
 Touch devices show no blur behind panels and no glow around target boxes
 (the `pointer: coarse` block in `src/ui/styles/foundation.css`). Either one makes
