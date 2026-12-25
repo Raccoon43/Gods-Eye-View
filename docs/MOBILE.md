@@ -221,9 +221,23 @@ Touch devices show no blur behind panels and no glow around target boxes
 the phone compose the whole screen again for every picture. On a Galaxy S25
 Ultra, dragging the globe without them halved the graphics load.
 
+`MainActivity` asks for a 60 Hz screen. Under a finger Android composes a new
+picture on every refresh, even when nothing changed, so a 120 Hz screen doubled
+that work. Lists scroll at 60 Hz too.
+
 An animation without end costs power even when it is invisible, because the
 page is restyled on every screen refresh. Pause it where its element hides, as
 `#loading-screen.hidden` does.
+
+Battery current of a Galaxy S25 Ultra without a charger, screen included, with
+live flights on (25 December 2026, both in one test build that could switch the
+behavior of v0.1.1 back on):
+
+| | v0.1.1 | now |
+| --- | --- | --- |
+| Not touched | 851 mA | 340 mA |
+| Following an aircraft | 860 mA | 427 mA |
+| Dragging the globe | 1,245 mA | 876 mA, mean of five runs from 699 to 1,329 |
 
 ## Permissions
 

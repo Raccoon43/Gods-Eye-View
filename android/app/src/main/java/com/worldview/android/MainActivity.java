@@ -1,6 +1,7 @@
 package com.worldview.android;
 
 import android.os.Bundle;
+import android.view.WindowManager;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
@@ -23,6 +24,11 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(BrowserLoginPlugin.class);
         super.onCreate(savedInstanceState);
+        // The globe draws 60 pictures a second at most. Under a finger, a 120 Hz
+        // screen would have every one of them composed twice.
+        WindowManager.LayoutParams window = getWindow().getAttributes();
+        window.preferredRefreshRate = 60f;
+        getWindow().setAttributes(window);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
