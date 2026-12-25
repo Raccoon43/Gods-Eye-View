@@ -1,5 +1,11 @@
 # README media provenance
 
+## Android pictures
+
+The files in `android/` show the Android app of this fork with live data on 25 December 2026, captured in a phone-sized window. The map in them is Esri World Imagery and Cesium ion, with the credits in the picture. The data comes from the providers in [DATA_SOURCES.md](../../DATA_SOURCES.md). The aircraft photo in `android/tour.webp` is [JA90AN at Haneda](https://commons.wikimedia.org/wiki/File:JA90AN_@_HND,_2021-10-28.jpg) by Steven Byles, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+
+Everything below is about the media of the original project, shown in [ORIGINAL-README.md](../ORIGINAL-README.md).
+
 ## Capture GIFs
 
 Bilawal Sidhu created and owns the following 17 GIFs and has authorized their inclusion and redistribution as part of this public repository and its project documentation. Any appearance by Bilawal Sidhu in these captures is included with his permission.

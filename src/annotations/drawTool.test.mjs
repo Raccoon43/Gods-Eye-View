@@ -172,7 +172,7 @@ test('nothing promises a GeoJSON export for drawn shapes', () => {
   }
   // Draw lives in UTILITIES; only the changelog's history still says DISPLAY.
   for (const [file, heading] of [
-    ['README.md', 'UTILITIES ▸ **Draw**'],
+    ['docs/ORIGINAL-README.md', 'UTILITIES ▸ **Draw**'],
     ['CHANGELOG.md', 'DISPLAY ▸ Draw'],
     ['docs/CURRENT-STATE.md', 'UTILITIES ▸ **Draw**'],
   ]) {
