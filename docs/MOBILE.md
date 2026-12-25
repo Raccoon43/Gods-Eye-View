@@ -235,9 +235,9 @@ behavior of v0.1.1 back on):
 
 | | v0.1.1 | now |
 | --- | --- | --- |
-| Not touched | 851 mA | 340 mA |
-| Following an aircraft | 860 mA | 427 mA |
-| Dragging the globe | 1,245 mA | 876 mA, mean of five runs from 699 to 1,329 |
+| Not touched, one run each | 851 mA | 340 mA |
+| Following an aircraft, one run each | 860 mA | 427 mA |
+| Dragging the globe | 1,245 mA, two runs | 876 mA, five runs from 699 to 1,329 |
 
 ## Permissions
 
