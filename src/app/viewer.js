@@ -1,5 +1,6 @@
 import * as Cesium from 'cesium';
 import { applyModelAtmosphereWorkaround } from './atmosphereCompat.js';
+import { keepCameraAtRest } from './cameraRestCompat.js';
 import { keepVertexBuffers } from './vertexBufferCompat.js';
 import { StarrySky } from '../sky/starrySky.js';
 import {
@@ -379,6 +380,7 @@ export function createApplicationViewer({ container, creditContainer }) {
     // render loop. See app/atmosphereCompat.js.
     applyModelAtmosphereWorkaround(viewer.scene);
     keepVertexBuffers();
+    keepCameraAtRest(viewer.camera);
     viewer.scene.globe.show = false;
     viewer.scene.skyAtmosphere.show = true;
     viewer.scene.skyAtmosphere.atmosphereLightIntensity = 18;

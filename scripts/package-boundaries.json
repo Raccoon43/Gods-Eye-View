@@ -166,6 +166,7 @@
     "exports": ["./application/viewer"],
     "modules": [
       "src/app/viewer.js",
+      "src/app/cameraRestCompat.js",
       "src/app/vertexBufferCompat.js",
       "src/app/atmosphereCompat.js",
       "src/globeInView.js",
@@ -2374,6 +2375,7 @@
       "src/app/surfaceServices.js",
       "src/app/tools.js",
       "src/app/viewer.js",
+      "src/app/cameraRestCompat.js",
       "src/app/vertexBufferCompat.js",
       "src/sky/starrySky.js",
       "src/sky/stars.js",

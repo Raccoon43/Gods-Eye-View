@@ -211,10 +211,15 @@ the globe twice for each step they make. In a test on a PC with 8,700 aircraft
 that was a third of the work under a finger. With a few hundred aircraft on the
 phone it made no measurable difference.
 
+`src/app/cameraRestCompat.js` lets a resting camera rest. Reading the heading
+shifts Cesium's camera by a rounding error, and at about 6% of all views that
+looked like endless motion: the globe was drawn without end, and `moveEnd`,
+which some layers wait for, never came.
+
 Touch devices show no blur behind panels and no glow around target boxes
 (the `pointer: coarse` block in `src/ui/styles/foundation.css`). Either one makes
 the phone compose the whole screen again for every picture. On a Galaxy S25
-Ultra, dragging the globe without them needed about half the graphics power.
+Ultra, dragging the globe without them halved the graphics load.
 
 An animation without end costs power even when it is invisible, because the
 page is restyled on every screen refresh. Pause it where its element hides, as
